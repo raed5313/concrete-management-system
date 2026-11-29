@@ -4220,9 +4220,10 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .sign{display:flex!important;justify-content:space-between!important;gap:10mm!important;margin-top:2mm!important}
           .atlas-load-receipt .sign>div{flex:1!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;font-size:11px!important;padding:2mm 1mm 5mm!important}
           .atlas-load-receipt .foot{border:0!important;border-top:1px solid #999!important;border-radius:0!important;background:#fff!important;padding:3mm 1mm 0!important;margin-top:3mm!important;font-size:9px!important;line-height:1.5!important}
+          @page{size:148mm 210mm portrait;margin:4mm}
           @media print{
-            @page{size:A5 portrait;margin:4mm}
-            .atlas-load-receipt{padding:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
+            html,body{width:140mm!important;min-height:202mm!important;margin:0!important;padding:0!important}
+            .atlas-load-receipt{width:100%!important;max-width:140mm!important;min-height:0!important;margin:0!important;padding:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
             .atlas-receipt-fields tr{height:7.5mm!important}
             .atlas-receipt-fields td{padding:1.7mm 1mm!important}
           }
