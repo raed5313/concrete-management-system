@@ -4178,60 +4178,62 @@ function receiptLoad(loadId) {
     const accumulatedQty = orderLoads.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
     const fmtQty = n => Number(n.toFixed(2)).toString();
     const d = dateOnly(l.date || o.date);
-    const receiptNumber = String(o.no).trim().padStart(7, '0'); // رقم كل وصل هو رقم أمر التجهيز المرتبط به، لكل الحمولات
+    const receiptNumber = String(l.no || '').trim() || String(data.loads.findIndex(x => String(x.id) === String(l.id)) + 1); // تسلسل الوصل مستقل عن رقم أمر التجهيز
     // في وصل التجهيز المطبوع فقط: إظهار حرف M ورقم الآلية دون بقية الاسم أو الوصف
     const vehicleText = String(l.vehicle || '').trim();
     const vehicleMatch = vehicleText.match(/M\s*[-#:]?\s*(\d+)/i);
     const vehicleDigits = vehicleMatch ? vehicleMatch[1] : ( /^\d+$/.test(vehicleText) ? vehicleText : '' );
     const vehicleReceiptCode = vehicleDigits ? 'M' + vehicleDigits : '—';
     const loadLabel = 'النقلة رقم ' + loadSequence;
-    printDocA5('وصل تجهيز ' + loadLabel + ' - أمر ' + receiptNumber, `
+    printDocA5('وصل تجهيز رقم ' + receiptNumber, `
       <div class="r atlas-load-receipt">
-        <div class="head"><div style="width:145px;height:46px;margin:0 auto 2px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" role="img" aria-label="أطلس للكونكريت ATLAS" style="width:100%;height:100%;display:block">
-<defs><linearGradient id="atlasGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9D77A"/><stop offset="0.5" stop-color="#C69A36"/><stop offset="1" stop-color="#8B641B"/></linearGradient></defs>
-<g transform="translate(35 20)"><path d="M105 12 L205 245 L165 245 L105 98 L45 245 L5 245 Z" fill="#20252B" stroke="url(#atlasGold)" stroke-width="8" stroke-linejoin="round"/><path d="M62 183 H148" stroke="url(#atlasGold)" stroke-width="12"/><path d="M20 255 H190" stroke="#20252B" stroke-width="5"/></g>
-<g transform="translate(250 55)"><path d="M0 88 H520" stroke="url(#atlasGold)" stroke-width="4"/><text x="260" y="165" text-anchor="middle" font-family="Arial,sans-serif" font-size="76" font-weight="bold" letter-spacing="9" fill="#20252B">ATLAS</text><text x="260" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="19" letter-spacing="4" fill="#A17B2C">READY MIX CONCRETE</text></g>
-</svg></div><h2 style="font-size:16px;color:#a47b20">شركة أطلس للكونكريت</h2><div style="font-weight:bold;font-size:12px">للخرسانة والكونكريت الجاهز</div><div class="en">ATLAS COMPANY FOR READY MIX CONCRETE</div></div>
-        <div class="title" style="font-size:16px;padding:5px;background:#f3eedf!important;color:#59451f!important;border:1px solid #b28a29">وصل تجهيز خرسانة ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
-        <div class="top" style="direction:rtl"><div>التاريخ<br><span class="no" style="color:#111">${esc(d)}</span></div><div>الوقت<br><span class="no" style="color:#111">${esc(l.time || '—')}</span></div><div>رقم الوصل<br><span class="no">${esc(receiptNumber)}</span></div></div>
-        <style>@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap");.atlas-load-receipt,.atlas-load-receipt *{font-family:'Cairo',Tahoma,Arial,sans-serif!important}.atlas-load-info td{font-size:13px!important;font-weight:700!important;padding:3px 5px!important;color:#20252b!important;line-height:1.15!important}.atlas-load-info{border:1px solid #000!important;border-collapse:separate!important;border-spacing:0!important}.atlas-load-info td{border:1px dashed #d0d0d0!important}.atlas-load-info td:last-child{font-size:13px!important;font-weight:800!important}.atlas-load-info tr:nth-child(4) td:last-child{color:#7f1d1d!important}.atlas-load-info tr:nth-child(7) td:last-child{color:#1565c0!important}.atlas-load-info tr:last-child td:last-child{font-size:15px!important;font-weight:900!important}
-.atlas-load-receipt .atlas-load-info td:last-child{font-weight:400!important}
-.atlas-load-receipt .atlas-load-info tr:nth-child(4) td:last-child{font-weight:800!important}
-.atlas-load-receipt .atlas-load-info tr:first-child td:last-child{font-size:15px!important;font-weight:800!important;color:#16813a!important;-webkit-text-fill-color:#16813a!important}
-.atlas-load-receipt .atlas-load-info tr:nth-child(7) td:last-child{font-size:15px!important;font-weight:800!important}
-.atlas-load-receipt .atlas-load-number{font-size:12px!important}
-.atlas-load-receipt .top>div{padding:3px 5px!important;border-radius:5px!important;font-size:11px!important;line-height:1.25!important}
-.atlas-load-receipt .top>div .no{display:inline-block!important;padding:2px 5px!important;margin-top:2px!important;font-size:12px!important;line-height:1.2!important}
-.atlas-load-receipt .sign>div{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0!important}
-@media print{
- .atlas-load-receipt .top>div{padding:2px 4px!important;font-size:10px!important}
- .atlas-load-receipt .top>div .no{padding:1px 4px!important;font-size:11px!important}
- .atlas-load-receipt .sign>div{border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important}
-}
-@media print{
- @page{size:A5 portrait;margin:3mm}
- .atlas-load-receipt{padding:2mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
- .atlas-load-receipt .head{padding-bottom:1mm!important;margin-bottom:2px!important}
- .atlas-load-receipt .title{padding:3px!important;margin:2px 0!important}
- .atlas-load-receipt .top{margin-bottom:2px!important}
- .atlas-load-receipt .top div{padding:3px!important}
- .atlas-load-receipt .data{margin-bottom:3px!important}
- .atlas-load-receipt .section{padding:3px!important;margin-bottom:3px!important}
- .atlas-load-receipt .big{padding:2px!important;margin-bottom:2px!important}
- .atlas-load-receipt .big b{padding:3px!important}
- .atlas-load-receipt .big strong{padding:3px!important;font-size:20px!important}
- .atlas-load-receipt .sign{margin-top:2px!important}
- .atlas-load-receipt .sign div{padding:6px 4px 10px!important}
- .atlas-load-receipt .foot{margin-top:3px!important;padding-top:2px!important}
-}</style><table class="data atlas-load-info"><tr><td>اسم الزبون</td><td>${esc(o.customer || '—')}</td></tr><tr><td>موقع الصب</td><td>${esc(o.site || '—')}</td></tr><tr><td>نوع الصب</td><td>${esc(o.pour || '—')}</td></tr><tr><td>المواصفة</td><td>${esc(o.grade || '—')}</td></tr><tr><td>رقم الآلية</td><td>${esc(vehicleReceiptCode)}</td></tr><tr><td>رقم المضخة</td><td>${esc(l.pump || '—')}</td></tr><tr><td>اسم السائق</td><td>${esc(l.driver || '—')}</td></tr><tr><td>الكمية</td><td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(3)}</bdi></td></tr></table>
-        
-        <div style="border:1px solid #b28a29;border-radius:4px;padding:5px 7px;margin:2px 0 4px;background:#fffdf6;color:#222;font-size:11px;line-height:1.5;min-height:24px"><b style="color:#805313">الملاحظات:</b> <span>${esc(l.note || o.note || '—')}</span></div>
-         <div class="big" style="padding:4px;gap:8px;direction:rtl;align-items:stretch">
-           <div style="flex:1;border:0;text-align:center"><b style="font-size:14px;font-weight:900">رقم الحمولة</b><strong class="atlas-load-number" style="font-size:13px;padding:3px;color:#a47b20">${loadLabel}</strong></div>
-           <div style="flex:1;border:0;border-right:1px solid #b28a29;text-align:center"><b style="font-size:16px;font-weight:800">الكمية المتراكمة (m³)</b><strong style="display:block;font-size:25px;font-weight:900;padding:3px;color:#991b1b">${fmtQty(accumulatedQty)}</strong></div>
-         </div>
-         
-         
+        <div class="head" style="text-align:center;margin:0 auto 3mm;line-height:1.65;font-size:12px;font-weight:700;color:#111">
+          <div>كربلاء المقدسة</div>
+          <div>الفرع الاول: الجمالية</div>
+          <div dir="ltr" style="font-size:13px;font-weight:900;letter-spacing:.3px">07703787978 / 07721252662</div>
+        </div>
+        <div class="title" style="font-size:16px;padding:5px 8px;margin:2px 0 5px;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900">وصل التجهيز <span style="font-size:17px"># ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
+        <style>
+          @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap");
+          .atlas-load-receipt,.atlas-load-receipt *{font-family:'Cairo',Tahoma,Arial,sans-serif!important;box-sizing:border-box}
+          .atlas-load-receipt{border:1px solid #333!important;padding:4mm!important;min-height:0!important;color:#111!important}
+          .atlas-load-receipt .atlas-doc-brand{margin:0 auto 2mm!important}
+          .atlas-load-receipt .atlas-doc-brand-line{gap:2mm!important}
+          .atlas-load-receipt .atlas-doc-brand-line img{max-height:25mm!important;max-width:78%!important}
+          .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{font-size:10pt!important}
+          .atlas-load-receipt .atlas-doc-tagline{display:none!important}
+          .atlas-load-receipt .head{padding:0 0 2mm!important;margin:0 auto 2mm!important;border-bottom:1px solid #333;width:100%}
+          .atlas-load-receipt .title{border:1px solid #222!important;background:#fff!important;color:#111!important}
+          .atlas-receipt-fields{width:100%;border-collapse:collapse!important;border:0!important;margin:0 0 3mm!important}
+          .atlas-receipt-fields tr{height:8mm!important}
+          .atlas-receipt-fields td{border:0!important;border-bottom:1px dashed #999!important;padding:2mm 1mm!important;font-size:12px!important;line-height:1.25!important;color:#111!important}
+          .atlas-receipt-fields td:first-child{width:34%;font-weight:800!important;text-align:right!important;white-space:nowrap}
+          .atlas-receipt-fields td:last-child{text-align:right!important;font-weight:500!important}
+          .atlas-receipt-total{border:1px solid #333!important;padding:4mm!important;margin:2mm 0 3mm!important;text-align:center!important;font-size:13px!important;font-weight:800!important}
+          .atlas-receipt-total strong{display:block;font-size:20px!important;font-weight:800!important;margin-top:2mm!important}
+          .atlas-load-receipt .sign{display:flex!important;justify-content:space-between!important;gap:10mm!important;margin-top:2mm!important}
+          .atlas-load-receipt .sign>div{flex:1!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;font-size:11px!important;padding:2mm 1mm 5mm!important}
+          .atlas-load-receipt .foot{border:0!important;border-top:1px solid #999!important;border-radius:0!important;background:#fff!important;padding:3mm 1mm 0!important;margin-top:3mm!important;font-size:9px!important;line-height:1.5!important}
+          @media print{
+            @page{size:A5 portrait;margin:4mm}
+            .atlas-load-receipt{padding:3mm!important;break-inside:avoid!important;page-break-inside:avoid!important}
+            .atlas-receipt-fields tr{height:7.5mm!important}
+            .atlas-receipt-fields td{padding:1.7mm 1mm!important}
+          }
+        </style>
+        <table class="atlas-receipt-fields">
+          <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
+          <tr><td>تاريخ التسجيل:</td><td>${esc(d)}</td></tr>
+          <tr><td>اسم الزبون:</td><td>${esc(o.customer || '—')}</td></tr>
+          <tr><td>العنوان:</td><td>${esc(o.site || '—')}</td></tr>
+          <tr><td>نوع الصب:</td><td>${esc(o.pour || '—')}</td></tr>
+          <tr><td>البيع:</td><td>${esc(o.price || o.pricePerMeter || '—')}</td></tr>
+          <tr><td>المواصفة (Mix):</td><td>${esc(o.grade || '—')}</td></tr>
+          <tr><td>الكمية المسلمة في هذه النقلة:</td><td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(3)} m³</bdi></td></tr>
+          <tr><td>اسم السائق:</td><td>${esc(l.driver || '—')}</td></tr>
+          <tr><td>رمز الآلية:</td><td>${esc(vehicleReceiptCode)}</td></tr>
+        </table>
+        <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong><div style="margin-top:3mm">التذكرة رقم: ${esc(receiptNumber)}</div></div>
          <div class="sign" style="direction:ltr;margin-top:3px"><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع الزبون<br><br>....................</div><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع المعمل<br><br>....................</div></div>
          <div class="foot" style="border:1px solid #b28a29;border-radius:5px;padding:9px 10px;margin-top:6px;color:#303030;font-size:12px;font-weight:700;line-height:1.9;text-align:center;background:#fffdf6">نشكركم على اختياركم لنا. نؤكد التزامنا بتقديم أعلى معايير الجودة والمواصفات المتفق عليها. لأي ملاحظات أو استفسارات، يرجى عدم التردد في التواصل معنا.</div>
       </div>`);
