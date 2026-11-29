@@ -3569,6 +3569,42 @@ body{font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;backgroun
 /* تنسيق عنوان وصل التجهيز: خط عادي وأرقام هاتف أصغر مع الحفاظ على نوع الخط */
 .atlas-load-receipt .atlas-doc-branch-info{font-weight:400!important}
 .atlas-load-receipt .atlas-doc-branch-info div[dir="ltr"]{font-size:11px!important;font-weight:400!important;font-family:inherit!important}
+
+/* تحسين وضوح الألوان وكثافة النص عند طباعة وصل التجهيز */
+@media print{
+ .atlas-load-receipt,.atlas-load-receipt *{
+  -webkit-print-color-adjust:exact!important;
+  print-color-adjust:exact!important;
+ }
+ .atlas-load-receipt .atlas-print-watermark{opacity:.10!important}
+ .atlas-load-receipt .atlas-receipt-fields td:first-child{
+  color:#111!important;font-weight:800!important;
+  -webkit-text-stroke:.12px currentColor!important;
+ }
+ .atlas-load-receipt .atlas-receipt-fields td:last-child{
+  color:#111!important;font-weight:700!important;
+  -webkit-text-stroke:.12px currentColor!important;
+ }
+ .atlas-load-receipt .atlas-receipt-fields tr:nth-child(1) td:last-child,
+ .atlas-load-receipt .atlas-receipt-fields tr:nth-child(7) td:last-child{
+  color:#c00018!important;font-weight:900!important;
+ }
+ .atlas-load-receipt .atlas-receipt-fields tr:nth-child(3) td:last-child{
+  color:#087a35!important;font-weight:900!important;
+ }
+ .atlas-load-receipt .atlas-receipt-fields tr:nth-child(9) td:last-child{
+  color:#075fc4!important;font-weight:900!important;
+ }
+ .atlas-load-receipt .atlas-receipt-total strong{
+  color:#c00018!important;font-weight:900!important;
+  -webkit-text-stroke:.2px currentColor!important;
+ }
+ .atlas-load-receipt .title{
+  color:#111!important;font-weight:900!important;
+  -webkit-text-stroke:.15px currentColor!important;
+ }
+ .atlas-load-receipt .foot{color:#333!important;font-weight:700!important}
+}
 </style>
 </head><body>${content}
 <script>window.onload=function(){setTimeout(function(){window.print();window.close();},300);};<\/script>
