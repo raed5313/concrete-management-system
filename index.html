@@ -4098,7 +4098,7 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
  .atlas-load-receipt .atlas-doc-brand{width:100%!important;max-width:100%!important;box-sizing:border-box!important;position:relative!important;z-index:2!important}
  .atlas-load-receipt .atlas-doc-brand-line{display:flex!important;align-items:center!important;justify-content:center!important;gap:1mm!important;width:100%!important}
  .atlas-load-receipt .atlas-doc-brand-line img{display:block!important;width:90%!important;max-width:90%!important;max-height:24mm!important;height:auto!important;object-fit:contain!important;flex:0 1 90%!important}
- .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 7mm!important;width:7mm!important;height:7mm!important;min-width:7mm!important;padding:0!important;border:1px solid #333!important;border-radius:1mm!important;background:#fff!important;color:#d71920!important;font-size:12pt!important;font-weight:900!important;line-height:1!important;box-shadow:none!important}
+ .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{display:none!important}
  .atlas-load-receipt .atlas-branch-info div[dir="ltr"]{font-size:10px!important;line-height:1.15!important;letter-spacing:0!important;font-weight:800!important}
  .atlas-load-receipt .atlas-doc-brand svg{height:17mm!important;max-height:17mm!important;width:auto!important;max-width:100%!important}
  .atlas-load-receipt .atlas-branch-info{font-size:10px!important;line-height:1.2!important;padding:0 0 1mm!important;margin:0 auto 1mm!important}
@@ -4109,7 +4109,7 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
  .atlas-load-receipt .atlas-receipt-fields tr{height:auto!important}
  .atlas-load-receipt .atlas-receipt-fields td{padding:0.8mm 1mm!important;line-height:1.15!important}
  .atlas-load-receipt .atlas-receipt-fields td:first-child{font-size:12px!important;line-height:1.15!important}
- .atlas-load-receipt .atlas-receipt-fields td:last-child{font-size:14px!important;line-height:1.15!important}
+ .atlas-load-receipt .atlas-receipt-fields td:last-child{font-size:13px!important;line-height:1.15!important;text-align:left!important} .atlas-load-receipt .atlas-receipt-fields tr:nth-child(3) td:last-child,.atlas-load-receipt .atlas-receipt-fields tr:nth-child(9) td:last-child{font-size:14px!important;text-align:left!important}
  .atlas-load-receipt .atlas-receipt-total{padding:1.2mm!important;margin:1mm 0!important;font-size:11px!important;line-height:1.15!important}
  .atlas-load-receipt .atlas-receipt-total strong{font-size:16px!important;margin-top:0.5mm!important;line-height:1.1!important}
  .atlas-load-receipt .atlas-receipt-load-sequence{font-size:10px!important;line-height:1.1!important;margin-top:0.5mm!important}
@@ -4225,7 +4225,7 @@ function receiptLoad(loadId) {
           <div style="font-weight:400">الفرع الاول: الجمالية</div>
           <div dir="ltr" style="font-size:13px;font-weight:900;letter-spacing:.3px">07703787978 / 07721252662</div>
         </div>
-        <div class="title" style="font-size:11px!important;padding:1px 3px!important;margin:0.5mm 0 1mm!important;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900;line-height:1.05!important">وصل التجهيز <span style="font-size:12px!important">رقم ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
+        <div class="title" style="font-size:11px!important;padding:1px 3px!important;margin:0.5mm 0 1mm!important;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900;line-height:1.05!important">وصل التجهيز <span style="font-size:12px!important">رقم ${esc(receiptNumber)}</span> <span class="atlas-receipt-branch-letter" style="color:${isBBranchLoad(l) ? "#16813a" : "#d71920"}">${isBBranchLoad(l) ? "B" : "A"}</span></div>
         <style>
           @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap");
           .atlas-load-receipt,.atlas-load-receipt *{font-family:'Cairo',Tahoma,Arial,sans-serif!important;box-sizing:border-box}
