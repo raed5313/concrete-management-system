@@ -4192,9 +4192,9 @@ function receiptLoad(loadId) {
     const loadLabel = 'النقلة رقم ' + loadSequence;
     printDocA5('وصل تجهيز رقم ' + receiptNumber, `
       <div class="r atlas-load-receipt">
-        <div class="atlas-branch-info" style="display:block!important;text-align:center;margin:0 auto 3mm;line-height:1.55;font-size:12px;font-weight:900;color:#111">
-          <div>كربلاء المقدسة</div>
-          <div>الفرع الاول: الجمالية</div>
+        <div class="atlas-branch-info" style="display:block!important;text-align:center;margin:0 auto 3mm;line-height:1.55;font-size:12px;font-weight:400;color:#111">
+          <div style="font-weight:400">كربلاء المقدسة</div>
+          <div style="font-weight:400">الفرع الاول: الجمالية</div>
           <div dir="ltr" style="font-size:13px;font-weight:900;letter-spacing:.3px">07703787978 / 07721252662</div>
         </div>
         <div class="title" style="font-size:11px!important;padding:1px 3px!important;margin:0.5mm 0 1mm!important;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900;line-height:1.05!important">وصل التجهيز <span style="font-size:12px!important">رقم ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
@@ -4204,7 +4204,7 @@ function receiptLoad(loadId) {
           .atlas-load-receipt{border:1px solid #333!important;padding:4mm!important;min-height:0!important;color:#111!important}
           .atlas-load-receipt .atlas-doc-brand{margin:0 auto 2mm!important}
           .atlas-load-receipt .atlas-doc-brand-line{gap:2mm!important}
-          .atlas-load-receipt .atlas-doc-brand-line img{max-height:31mm!important;max-width:88%!important;width:min(270px,88%)!important}
+          .atlas-load-receipt .atlas-doc-brand-line img{max-height:27mm!important;max-width:82%!important;width:min(245px,82%)!important}
           .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{font-size:10pt!important}
           .atlas-load-receipt .atlas-doc-brand{margin:0 auto 3mm!important}
           .atlas-load-receipt .atlas-doc-brand-line{gap:2mm!important}
