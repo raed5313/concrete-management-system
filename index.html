@@ -4186,7 +4186,7 @@ function receiptLoad(loadId) {
           <div>الفرع الاول: الجمالية</div>
           <div dir="ltr" style="font-size:13px;font-weight:900;letter-spacing:.3px">07703787978 / 07721252662</div>
         </div>
-        <div class="title" style="font-size:13px;padding:2px 5px;margin:1mm 0 2mm;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900;line-height:1.1">وصل التجهيز <span style="font-size:14px">رقم ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
+        <div class="title" style="font-size:11px!important;padding:1px 3px!important;margin:0.5mm 0 1mm!important;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900;line-height:1.05!important">وصل التجهيز <span style="font-size:12px!important">رقم ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
         <style>
           @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap");
           .atlas-load-receipt,.atlas-load-receipt *{font-family:'Cairo',Tahoma,Arial,sans-serif!important;box-sizing:border-box}
@@ -5910,7 +5910,8 @@ body{background:#ffffff!important}
 /* ضبط صندوق رقم وصل التجهيز وصندوق الكمية المتراكمة */
 .atlas-load-receipt .title{padding:2px 5px!important;margin:1mm 0 2mm!important;font-size:13px!important;line-height:1.1!important}
 .atlas-load-receipt .title span{font-size:14px!important}
-.atlas-load-receipt .title{padding:3px 6px!important;margin:1mm 0 3mm!important;font-size:14px!important;line-height:1.2!important}
+.atlas-load-receipt .title{padding:1px 3px!important;margin:0.5mm 0 1mm!important;font-size:11px!important;line-height:1.05!important;min-height:0!important}.atlas-load-receipt .title span{font-size:12px!important}
+.atlas-load-receipt .title{padding:1px 3px!important;margin:0.5mm 0 1mm!important;font-size:11px!important;line-height:1.05!important;min-height:0!important}.atlas-load-receipt .title span{font-size:12px!important}
 .atlas-load-receipt .atlas-receipt-total{padding:2.5mm!important;margin:1.5mm 0 2mm!important;font-size:12px!important;line-height:1.25!important}
 .atlas-load-receipt .atlas-receipt-total strong{font-size:17px!important;margin-top:1mm!important}
 .atlas-load-receipt .atlas-doc-brand{margin:0 auto 3mm!important}
