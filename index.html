@@ -4268,9 +4268,13 @@ function receiptLoad(loadId) {
             .atlas-receipt-fields tr{height:7.5mm!important}
             .atlas-receipt-fields td{padding:1.7mm 1mm!important}
           }
-          /* عناوين الحقول 12px مع إبقاء جميع بيانات الحقول 14px */
+          /* بيانات الوصل بمحاذاة اليسار: 13px، مع إبقاء اسم الزبون والسائق أكبر */
+          .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{display:none!important}
+          .atlas-receipt-fields{margin-bottom:4mm!important}
           .atlas-receipt-fields td:first-child{font-size:12px!important;line-height:1.35!important}
-          .atlas-receipt-fields td:last-child{font-size:14px!important;line-height:1.35!important}
+          .atlas-receipt-fields td:last-child{font-size:13px!important;line-height:1.35!important;text-align:left!important}
+          .atlas-receipt-fields tr:nth-child(3) td:last-child,
+          .atlas-receipt-fields tr:nth-child(9) td:last-child{font-size:14px!important;text-align:left!important}
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
