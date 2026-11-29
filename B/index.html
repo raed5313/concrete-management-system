@@ -4286,6 +4286,9 @@ function receiptLoad(loadId) {
           .atlas-receipt-fields td:last-child{font-size:13px!important;line-height:1.35!important;text-align:left!important}
           .atlas-receipt-fields tr:nth-child(3) td:last-child,
           .atlas-receipt-fields tr:nth-child(9) td:last-child{font-size:14px!important;text-align:left!important}
+          /* تثبيت ارتفاع كل سطر في جدول وصل التجهيز على 11 ملم داخل نافذة الطباعة */
+          .atlas-load-receipt .atlas-receipt-fields tr{height:11mm!important}
+          .atlas-load-receipt .atlas-receipt-fields td{height:11mm!important;padding:2mm 1mm!important;vertical-align:middle!important}
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
@@ -6004,13 +6007,3 @@ body{background:#ffffff!important}
 </style>
 
 
-<style id="atlas-receipt-field-row-spacing-11mm-20261129">
-/* جعل المسافة الرأسية بين سطور عناوين وبيانات وصل التجهيز 11 ملم */
-.atlas-load-receipt .atlas-receipt-fields tr{
-  height:11mm!important;
-}
-.atlas-load-receipt .atlas-receipt-fields td{
-  padding-top:2mm!important;
-  padding-bottom:2mm!important;
-}
-</style>
