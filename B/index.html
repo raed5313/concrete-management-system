@@ -2989,13 +2989,18 @@ async function openLoad(no, orderId) {
 
                 const loadNo = String(lastLoadNo + 1);
 
+                // رقم وصل موحد ومتزايد لكل النظام A وB، يولده عداد مركزي ذري في قاعدة البيانات.
+                const {data: nextReceiptNumber, error: receiptSequenceError} = await supabaseClient.rpc('atlas_next_receipt_number');
+                if (receiptSequenceError) throw new Error('تعذر إصدار رقم وصل موحد: ' + (receiptSequenceError.message || 'تحقق من الاتصال'));
+                const globalReceiptNo = String(nextReceiptNumber).padStart(7, '0');
+
                 // حفظ الحمولة فعلياً في قاعدة البيانات
                 const {data: savedLoad, error: saveError} =
                     await supabaseClient
                     .from('loads')
                     .insert({
                         load_no: loadNo,
-                        receipt_no: String(o.no),
+                        receipt_no: globalReceiptNo,
                         orderId: orderRow.id,
                         orderNo: String(o.no),
                         driver: v.driver || null,
@@ -3023,7 +3028,7 @@ async function openLoad(no, orderId) {
                     if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع A');
                     const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
                       method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-                      body:JSON.stringify({action:'send_load',load:{id:savedLoad.id,source_order_id:o.sourceOrderId,load_no:loadNo,qty:Number(v.qty),driver:v.driver||null,vehicle:v.vehicle||null,time:savedLoad.time||null,pump:o.pump||null,created_at:savedLoad.created_at}})
+                      body:JSON.stringify({action:'send_load',load:{id:savedLoad.id,source_order_id:o.sourceOrderId,load_no:loadNo,receipt_no:savedLoad.receipt_no,qty:Number(v.qty),driver:v.driver||null,vehicle:v.vehicle||null,time:savedLoad.time||null,pump:o.pump||null,created_at:savedLoad.created_at}})
                     });
                     const transferResult=await transfer.json();
                     if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل A');
@@ -4178,7 +4183,7 @@ function receiptLoad(loadId) {
     const accumulatedQty = orderLoads.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
     const fmtQty = n => Number(n.toFixed(2)).toString();
     const d = dateOnly(l.date || o.date);
-    const receiptNumber = String(l.no || '').trim() || String(data.loads.findIndex(x => String(x.id) === String(l.id)) + 1); // تسلسل الوصل مستقل عن رقم أمر التجهيز
+    const receiptNumber = String(l.receiptNo || '').trim() || String(data.loads.findIndex(x => String(x.id) === String(l.id)) + 1); // رقم وصل موحد للنظام كله، مستقل عن رقم الأمر ورقم النقلة
     // في وصل التجهيز المطبوع فقط: إظهار حرف M ورقم الآلية دون بقية الاسم أو الوصف
     const vehicleText = String(l.vehicle || '').trim();
     const vehicleMatch = vehicleText.match(/M\s*[-#:]?\s*(\d+)/i);
@@ -4199,17 +4204,22 @@ function receiptLoad(loadId) {
           .atlas-load-receipt{border:1px solid #333!important;padding:4mm!important;min-height:0!important;color:#111!important}
           .atlas-load-receipt .atlas-doc-brand{margin:0 auto 2mm!important}
           .atlas-load-receipt .atlas-doc-brand-line{gap:2mm!important}
-          .atlas-load-receipt .atlas-doc-brand-line img{max-height:25mm!important;max-width:78%!important}
+          .atlas-load-receipt .atlas-doc-brand-line img{max-height:31mm!important;max-width:88%!important;width:min(270px,88%)!important}
           .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{font-size:10pt!important}
+          .atlas-load-receipt .atlas-doc-brand{margin:0 auto 3mm!important}
+          .atlas-load-receipt .atlas-doc-brand-line{gap:2mm!important}
           .atlas-load-receipt .atlas-doc-tagline{display:none!important}
           .atlas-load-receipt .head{padding:0 0 2mm!important;margin:0 auto 2mm!important;border-bottom:1px solid #333;width:100%}
-          .atlas-load-receipt .title{border:1px solid #222!important;background:#fff!important;color:#111!important}
+          .atlas-load-receipt .title{border:1px solid #222!important;background:#fff!important;color:#111!important;padding:3px 6px!important;margin:1mm 0 3mm!important;font-size:14px!important;line-height:1.2!important}
           .atlas-receipt-fields{width:100%;border-collapse:collapse!important;border:0!important;margin:0 0 3mm!important}
           .atlas-receipt-fields tr{height:8mm!important}
           .atlas-receipt-fields td{border:0!important;border-bottom:1px dashed #999!important;padding:2mm 1mm!important;font-size:12px!important;line-height:1.25!important;color:#111!important}
           .atlas-receipt-fields td:first-child{width:34%;font-weight:800!important;text-align:right!important;white-space:nowrap}
           .atlas-receipt-fields td:last-child{text-align:right!important;font-weight:500!important}
-          .atlas-receipt-total{border:1px solid #333!important;padding:4mm!important;margin:2mm 0 3mm!important;text-align:center!important;font-size:13px!important;font-weight:800!important}
+          .atlas-receipt-fields tr:nth-child(1) td,
+          .atlas-receipt-fields tr:nth-child(8) td{border-bottom:2px solid #333!important}
+          .atlas-receipt-total{border:1px solid #333!important;padding:2.5mm!important;margin:1.5mm 0 2mm!important;text-align:center!important;font-size:12px!important;font-weight:800!important;line-height:1.25!important}
+          .atlas-receipt-total strong{font-size:17px!important;margin-top:1mm!important}
           .atlas-receipt-total strong{display:block;font-size:20px!important;font-weight:800!important;margin-top:2mm!important}
           .atlas-load-receipt .sign{display:flex!important;justify-content:space-between!important;gap:10mm!important;margin-top:2mm!important}
           .atlas-load-receipt .sign>div{flex:1!important;border:0!important;background:transparent!important;box-shadow:none!important;text-align:center!important;font-size:11px!important;padding:2mm 1mm 5mm!important}
@@ -4227,13 +4237,12 @@ function receiptLoad(loadId) {
           <tr><td>اسم الزبون:</td><td>${esc(o.customer || '—')}</td></tr>
           <tr><td>العنوان:</td><td>${esc(o.site || '—')}</td></tr>
           <tr><td>نوع الصب:</td><td>${esc(o.pour || '—')}</td></tr>
-          <tr><td>البيع:</td><td>${esc(o.price || o.pricePerMeter || '—')}</td></tr>
           <tr><td>المواصفة (Mix):</td><td>${esc(o.grade || '—')}</td></tr>
           <tr><td>الكمية المسلمة في هذه النقلة:</td><td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(3)} m³</bdi></td></tr>
           <tr><td>اسم السائق:</td><td>${esc(l.driver || '—')}</td></tr>
           <tr><td>رمز الآلية:</td><td>${esc(vehicleReceiptCode)}</td></tr>
         </table>
-        <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong><div style="margin-top:3mm">التذكرة رقم: ${esc(receiptNumber)}</div></div>
+        <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong></div>
          <div class="sign" style="direction:ltr;margin-top:3px"><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع الزبون<br><br>....................</div><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع المعمل<br><br>....................</div></div>
          <div class="foot" style="border:1px solid #b28a29;border-radius:5px;padding:9px 10px;margin-top:6px;color:#303030;font-size:12px;font-weight:700;line-height:1.9;text-align:center;background:#fffdf6">نشكركم على اختياركم لنا. نؤكد التزامنا بتقديم أعلى معايير الجودة والمواصفات المتفق عليها. لأي ملاحظات أو استفسارات، يرجى عدم التردد في التواصل معنا.</div>
       </div>`);
@@ -5904,4 +5913,16 @@ body{background:#ffffff!important}
 
 <style id="atlas-shared-order-recipe-required-20261128">
 /* إظهار زر تسجيل الحمولة بشكل طبيعي؛ المنع الفعلي يتم قبل فتح نموذج التسجيل */
+</style>
+
+
+<style id="atlas-receipt-global-sequence-layout-20261129">
+/* ضبط صندوق رقم وصل التجهيز وصندوق الكمية المتراكمة */
+.atlas-load-receipt .title{padding:3px 6px!important;margin:1mm 0 3mm!important;font-size:14px!important;line-height:1.2!important}
+.atlas-load-receipt .atlas-receipt-total{padding:2.5mm!important;margin:1.5mm 0 2mm!important;font-size:12px!important;line-height:1.25!important}
+.atlas-load-receipt .atlas-receipt-total strong{font-size:17px!important;margin-top:1mm!important}
+.atlas-load-receipt .atlas-doc-brand{margin:0 auto 3mm!important}
+.atlas-load-receipt .atlas-doc-brand-line img{max-height:31mm!important;max-width:88%!important;width:min(270px,88%)!important}
+.atlas-load-receipt .atlas-receipt-fields tr:nth-child(1) td,
+.atlas-load-receipt .atlas-receipt-fields tr:nth-child(8) td{border-bottom:2px solid #333!important}
 </style>
