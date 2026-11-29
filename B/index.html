@@ -4289,6 +4289,9 @@ function receiptLoad(loadId) {
           /* تثبيت ارتفاع كل سطر في جدول وصل التجهيز على 8 ملم داخل نافذة الطباعة */
           .atlas-load-receipt .atlas-receipt-fields tr{height:8mm!important}
           .atlas-load-receipt .atlas-receipt-fields td{height:8mm!important;padding:1mm 1mm!important;vertical-align:middle!important}
+          /* تكبير رمز الفرع بجانب رقم وصل التجهيز وتقوية خط الكليشة السفلية */
+          .atlas-load-receipt .title .atlas-receipt-branch-letter{font-size:16px!important;font-weight:900!important;line-height:1!important;display:inline-block!important;margin-inline:2px!important}
+          .atlas-load-receipt .foot{font-weight:800!important;-webkit-text-stroke:.12px currentColor!important}
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
