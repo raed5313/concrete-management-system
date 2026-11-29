@@ -3512,7 +3512,11 @@ function atlasManagerSignatureHTML(){
 }
 
 function printDocA5(title,content){
- const brand=atlasDocumentBrand();
+ let brand=atlasDocumentBrand();
+ if(content.includes('atlas-load-receipt')){
+  brand=brand.replace('font-weight:700!important;line-height:1.55!important','font-weight:400!important;line-height:1.55!important');
+  brand=brand.replace('font-size:13px!important;font-weight:900!important;letter-spacing:.3px!important','font-size:11px!important;font-weight:400!important;letter-spacing:.3px!important');
+ }
  content=content.replace(/<div class="r([^"]*)">/, (match)=>match+brand);
  let w=window.open('','_blank','width=700,height=900');
 if(!w){toast('اسمح بالنوافذ المنبثقة');return}
