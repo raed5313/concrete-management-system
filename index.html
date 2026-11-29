@@ -4201,8 +4201,8 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .atlas-branch-info{display:block!important;padding:0 0 2mm!important;margin:0 auto 2mm!important;border-bottom:1px solid #333;width:100%;font-weight:900!important;color:#111!important}
            .atlas-receipt-fields tr:nth-child(1) td:last-child{color:#d71920!important;font-weight:900!important}
            .atlas-receipt-fields tr:nth-child(3) td:last-child{color:#16813a!important;font-size:14px!important;font-weight:800!important}
-           .atlas-receipt-fields tr:nth-child(6) td:last-child{color:#d71920!important;font-weight:900!important}
-           .atlas-receipt-fields tr:nth-child(8) td:last-child{color:#1769d2!important;font-size:14px!important;font-weight:800!important}
+           .atlas-receipt-fields tr:nth-child(7) td:last-child{color:#d71920!important;font-weight:900!important}
+           .atlas-receipt-fields tr:nth-child(9) td:last-child{color:#1769d2!important;font-size:14px!important;font-weight:800!important}
            .atlas-receipt-total strong{color:#c40018!important;font-weight:900!important}
            .atlas-receipt-load-sequence{font-weight:400!important}
            .atlas-load-receipt .head{padding:0 0 2mm!important;margin:0 auto 2mm!important;border-bottom:1px solid #333;width:100%}
@@ -4213,7 +4213,7 @@ function receiptLoad(loadId) {
           .atlas-receipt-fields td:first-child{width:34%;font-weight:800!important;text-align:right!important;white-space:nowrap}
           .atlas-receipt-fields td:last-child{text-align:right!important;font-weight:500!important}
           .atlas-receipt-fields tr:nth-child(1) td,
-          .atlas-receipt-fields tr:nth-child(7) td{border-bottom:2px solid #333!important}
+          .atlas-receipt-fields tr:nth-child(8) td{border-bottom:2px solid #333!important}
           .atlas-receipt-total{border:1px solid #333!important;padding:2.5mm!important;margin:1.5mm 0 2mm!important;text-align:center!important;font-size:12px!important;font-weight:800!important;line-height:1.25!important}
           .atlas-receipt-total strong{font-size:17px!important;margin-top:1mm!important}
           .atlas-receipt-total strong{display:block;font-size:20px!important;font-weight:800!important;margin-top:2mm!important}
@@ -4233,6 +4233,7 @@ function receiptLoad(loadId) {
           <tr><td>اسم الزبون:</td><td>${esc(o.customer || '—')}</td></tr>
           <tr><td>العنوان:</td><td>${esc(o.site || '—')}</td></tr>
           <tr><td>نوع الصب:</td><td>${esc(o.pour || '—')}</td></tr>
+          <tr><td>رقم المضخة:</td><td>${esc(o.pump || '—')}</td></tr>
           <tr><td>المواصفة (Mix):</td><td>${esc(o.grade || '—')}</td></tr>
           <tr><td>الكمية المسلمة في هذه النقلة:</td><td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(3)} m³</bdi></td></tr>
           <tr><td>اسم السائق:</td><td>${esc(l.driver || '—')}</td></tr>
