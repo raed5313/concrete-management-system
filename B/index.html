@@ -4197,7 +4197,7 @@ function receiptLoad(loadId) {
           <div>الفرع الاول: الجمالية</div>
           <div dir="ltr" style="font-size:13px;font-weight:900;letter-spacing:.3px">07703787978 / 07721252662</div>
         </div>
-        <div class="title" style="font-size:16px;padding:5px 8px;margin:2px 0 5px;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900">وصل التجهيز <span style="font-size:17px"># ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
+        <div class="title" style="font-size:16px;padding:5px 8px;margin:2px 0 5px;background:#fff!important;color:#111!important;border:1px solid #222!important;text-align:center;font-weight:900">وصل التجهيز <span style="font-size:17px">رقم ${esc(receiptNumber)}</span> ${isSharedOrder ? (isBBranchLoad(l) ? '<span class="atlas-receipt-branch-letter" style="color:#16813a">B</span>' : '<span class="atlas-receipt-branch-letter" style="color:#d71920">A</span>') : ''}</div>
         <style>
           @import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap");
           .atlas-load-receipt,.atlas-load-receipt *{font-family:'Cairo',Tahoma,Arial,sans-serif!important;box-sizing:border-box}
@@ -4217,7 +4217,7 @@ function receiptLoad(loadId) {
           .atlas-receipt-fields td:first-child{width:34%;font-weight:800!important;text-align:right!important;white-space:nowrap}
           .atlas-receipt-fields td:last-child{text-align:right!important;font-weight:500!important}
           .atlas-receipt-fields tr:nth-child(1) td,
-          .atlas-receipt-fields tr:nth-child(8) td{border-bottom:2px solid #333!important}
+          .atlas-receipt-fields tr:nth-child(7) td{border-bottom:2px solid #333!important}
           .atlas-receipt-total{border:1px solid #333!important;padding:2.5mm!important;margin:1.5mm 0 2mm!important;text-align:center!important;font-size:12px!important;font-weight:800!important;line-height:1.25!important}
           .atlas-receipt-total strong{font-size:17px!important;margin-top:1mm!important}
           .atlas-receipt-total strong{display:block;font-size:20px!important;font-weight:800!important;margin-top:2mm!important}
@@ -4242,7 +4242,7 @@ function receiptLoad(loadId) {
           <tr><td>اسم السائق:</td><td>${esc(l.driver || '—')}</td></tr>
           <tr><td>رمز الآلية:</td><td>${esc(vehicleReceiptCode)}</td></tr>
         </table>
-        <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong></div>
+        <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong><div class="atlas-receipt-load-sequence">${esc(loadLabel)}</div></div>
          <div class="sign" style="direction:ltr;margin-top:3px"><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع الزبون<br><br>....................</div><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع المعمل<br><br>....................</div></div>
          <div class="foot" style="border:1px solid #b28a29;border-radius:5px;padding:9px 10px;margin-top:6px;color:#303030;font-size:12px;font-weight:700;line-height:1.9;text-align:center;background:#fffdf6">نشكركم على اختياركم لنا. نؤكد التزامنا بتقديم أعلى معايير الجودة والمواصفات المتفق عليها. لأي ملاحظات أو استفسارات، يرجى عدم التردد في التواصل معنا.</div>
       </div>`);
@@ -5913,7 +5913,8 @@ body{background:#ffffff!important}
 
 <style id="atlas-shared-order-recipe-required-20261128">
 /* إظهار زر تسجيل الحمولة بشكل طبيعي؛ المنع الفعلي يتم قبل فتح نموذج التسجيل */
-</style>
+          .atlas-load-receipt .atlas-receipt-load-sequence{display:block!important;margin-top:1mm!important;font-size:11px!important;font-weight:700!important;line-height:1.2!important;color:#222!important}
+        </style>
 
 
 <style id="atlas-receipt-global-sequence-layout-20261129">
