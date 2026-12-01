@@ -1235,30 +1235,27 @@ const fmt=n=>{
 };
 
 // تنسيق الأرقام الظاهرة بفواصل الآلاف العربية دون تغيير القيم المخزنة أو حقول الإدخال
+function formatAtlasNumberTextNode(node){
+  if(!node || node.nodeType!==Node.TEXT_NODE) return;
+  const parent=node.parentElement;
+  if(!parent || parent.closest('script,style,textarea,input,select,option,[contenteditable="true"]')) return;
+  const original=node.nodeValue;
+  const formatted=original.replace(/(^|[^\d،,./-])(\d{4,})(?=$|[^\d،,./-])/g,
+    (match,prefix,digits)=>prefix+(digits.length>1 && digits.startsWith('0') ? digits : Number(digits).toLocaleString('en-US').replace(/,/g,'،')));
+  if(formatted!==original) node.nodeValue=formatted;
+}
 function formatVisibleThousands(root=document.body){
   if(!root || !document.createTreeWalker) return;
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
-  const nodes=[];
-  while(walker.nextNode()){
-    const node=walker.currentNode;
-    const parent=node.parentElement;
-    if(!parent || parent.closest('script,style,textarea,input,select,option,[contenteditable="true"]')) continue;
-    nodes.push(node);
-  }
-  nodes.forEach(node=>{
-    const original=node.nodeValue;
-    const formatted=original.replace(/(^|[^\d،,./-])(\d{4,})(?=$|[^\d،,./-])/g,
-      (match,prefix,digits)=>prefix+(digits.length>1 && digits.startsWith('0') ? digits : Number(digits).toLocaleString('en-US').replace(/,/g,'،')));
-    if(formatted!==original) node.nodeValue=formatted;
-  });
+  while(walker.nextNode()) formatAtlasNumberTextNode(walker.currentNode);
 }
 const atlasNumberObserver=new MutationObserver(records=>{
   records.forEach(record=>{
     if(record.type==='childList') record.addedNodes.forEach(node=>{
-      if(node.nodeType===Node.TEXT_NODE) formatVisibleThousands(node.parentElement);
+      if(node.nodeType===Node.TEXT_NODE) formatAtlasNumberTextNode(node);
       else if(node.nodeType===Node.ELEMENT_NODE) formatVisibleThousands(node);
     });
-    else if(record.type==='characterData') formatVisibleThousands(record.target.parentElement);
+    else if(record.type==='characterData') formatAtlasNumberTextNode(record.target);
   });
 });
 if(document.body){
@@ -1660,13 +1657,17 @@ data.mixes = mixesResult.data || [];
     if (dashboardNav) dashboardNav.remove();
   }
 
-  // افتح الواجهة فوراً ولا تنتظر نقل البيانات بين الفرعين.
+  // تحميل أولي واحد، ثم مزامنة احتياطية متباعدة؛ التحديث الفوري يتولى التغييرات المعتادة.
   void syncCloudData();
   void syncSharedLoadsToOtherBranch();
   if(window.atlasSharedSyncTimerA)clearInterval(window.atlasSharedSyncTimerA);
   window.atlasSharedSyncTimerA=setInterval(()=>{
-    if(document.visibilityState==='visible'&&navigator.onLine){syncSharedLoadsToOtherBranch();syncCloudData();}
-  },5000);
+    if(document.visibilityState==='visible'&&navigator.onLine) syncSharedLoadsToOtherBranch();
+  },15000);
+  if(window.atlasCloudFallbackTimer)clearInterval(window.atlasCloudFallbackTimer);
+  window.atlasCloudFallbackTimer=setInterval(()=>{
+    if(document.visibilityState==='visible'&&navigator.onLine) syncCloudData();
+  },60000);
   if(!window.atlasSharedSyncEventsBoundA){
     window.atlasSharedSyncEventsBoundA=true;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){syncSharedLoadsToOtherBranch();syncCloudData();}});
@@ -1679,11 +1680,9 @@ data.mixes = mixesResult.data || [];
     if(lastBackupDay!==today) setTimeout(()=>createAtlasBackup(false),1800);
     else if($('atlasBackupStatus')) $('atlasBackupStatus').textContent='آخر نسخة سحابية ناجحة: '+(localStorage.getItem('atlas-last-cloud-backup-at-' + ATLAS_BRANCH_ID)||today);
   }
-  // مزامنة تلقائية بين حسابات المدير والمحاسب والمعمل حتى تظهر التغييرات الحديثة دون إعادة تسجيل الدخول.
+  // لا نضيف مؤقت مزامنة ثانياً؛ التحديث الفوري مع فحص احتياطي كل دقيقة كافيان.
   if (window.sadaCloudSyncTimer) clearInterval(window.sadaCloudSyncTimer);
-  window.sadaCloudSyncTimer = setInterval(() => {
-    if (document.visibilityState === 'visible' && navigator.onLine) syncCloudData();
-  }, 20000);
+  window.sadaCloudSyncTimer = null;
   if (!window.sadaCloudFocusSyncBound) {
     window.sadaCloudFocusSyncBound = true;
     window.addEventListener('focus', () => {
@@ -1692,60 +1691,62 @@ data.mixes = mixesResult.data || [];
   }
   window.sadaCloudSyncNow = syncCloudData;
 
-  // مزامنة فورية للطلبات والحمولات المشتركة بين الفرعين.
-  if (window.atlasRealtimeChannel && typeof supabaseClient.removeChannel === 'function') supabaseClient.removeChannel(window.atlasRealtimeChannel);
-  let atlasRealtimeA = supabaseClient.channel('atlas-live-a');
-  atlasRealtimeA = atlasRealtimeA.on('postgres_changes',{event:'*',schema:'public',table:'concrete_orders'},()=>{if(document.visibilityState==='visible'){syncSharedLoadsToOtherBranch();syncCloudData();}});
-  atlasRealtimeA = atlasRealtimeA.on('postgres_changes',{event:'*',schema:'public',table:'loads'},()=>{if(document.visibilityState==='visible'){syncSharedLoadsToOtherBranch();syncCloudData();}});
-  atlasRealtimeA = atlasRealtimeA.on('postgres_changes',{event:'*',schema:'public',table:'vehicles'},()=>{if(document.visibilityState==='visible'){syncCloudData();}});
-  window.atlasRealtimeChannel = atlasRealtimeA.subscribe((status)=>{if(status==='SUBSCRIBED'){console.info('ATLAS A realtime connected');}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){console.warn('ATLAS A realtime disconnected:',status);}});
-
-
+  // قناة واحدة مفلترة على الفرع الحالي تمنع الأحداث المكررة من بقية الفروع.
+  if(window.atlasRealtimeChannel && typeof supabaseClient.removeChannel === 'function') {
+    supabaseClient.removeChannel(window.atlasRealtimeChannel);
+    window.atlasRealtimeChannel=null;
+  }
   if(window.sadaRealtimeChannel){
     await supabaseClient.removeChannel(window.sadaRealtimeChannel);
   }
 
+  if(window.atlasRealtimeSyncTimer)clearTimeout(window.atlasRealtimeSyncTimer);
+  const scheduleAtlasRealtimeSync=()=>{
+    if(document.visibilityState!=='visible') return;
+    clearTimeout(window.atlasRealtimeSyncTimer);
+    window.atlasRealtimeSyncTimer=setTimeout(()=>{if(navigator.onLine)syncCloudData();},350);
+  };
   window.sadaRealtimeChannel = supabaseClient
     .channel('sada-orders-loads')
     .on('postgres_changes',
       {event:'*', schema:'public', table:'concrete_orders', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'loads', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'customers', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'drivers', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'vehicles', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'concrete_mix_recipes', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'company_app_data', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'company_operational_records', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'wallet_accounts', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .on('postgres_changes',
       {event:'*', schema:'public', table:'wallet_transactions', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      syncCloudData
+      scheduleAtlasRealtimeSync
     )
     .subscribe();
 }
