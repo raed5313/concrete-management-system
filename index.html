@@ -2325,7 +2325,7 @@ const to=$('ordersToDate')?.value||'';
 const status=$('ordersStatusFilter')?.value||'';
 const q=($('ordersGeneralSearch')?.value||'').trim().toLowerCase();
 const rawDate=String(o.date||'').slice(0,10);
-const orderDate=/^\\d{4}-\\d{2}-\\d{2}$/.test(rawDate)?rawDate:'';
+const orderDate=/^\d{4}-\d{2}-\d{2}$/.test(rawDate)?rawDate:'';
 const hay=[o.no,o.customer,o.site,o.pour,o.grade,o.status,o.phone].join(' ').toLowerCase();
 return (!from||(orderDate&&orderDate>=from))&&(!to||(orderDate&&orderDate<=to))&&(!status||String(o.status||'')===status)&&(!q||hay.includes(q));
 }).slice().reverse(),
