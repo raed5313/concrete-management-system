@@ -5471,6 +5471,24 @@ body{background:#ffffff!important}
  font-weight:700!important;border-radius:5px!important
 }
 </style>
+
+<style id="atlas-logo-3d-only">
+/* إبقاء النظام مسطحاً مع إبراز الشعار وحده بتأثير ثلاثي الأبعاد */
+.brand img,#loginScreen .brand img,.login-card .logo img,
+.atlas-logo,.atlas-brand-logo{
+ filter:drop-shadow(0 2px 1px rgba(0,0,0,.42))
+        drop-shadow(0 5px 5px rgba(0,0,0,.28))
+        drop-shadow(0 0 2px rgba(228,184,79,.28))!important;
+ transform:translateY(-1px)!important;
+ transition:filter .2s ease!important;
+}
+.brand img:hover,#loginScreen .brand img:hover,
+.login-card .logo img:hover,.atlas-logo:hover,.atlas-brand-logo:hover{
+ filter:drop-shadow(0 3px 1px rgba(0,0,0,.45))
+        drop-shadow(0 7px 7px rgba(0,0,0,.3))
+        drop-shadow(0 0 4px rgba(228,184,79,.38))!important;
+}
+</style>
 </body>
 
 <style id="atlas-order-card-loads-layout-20261128">
