@@ -2131,8 +2131,21 @@ function renderWorkshop(){
  totals.innerHTML='<div class="detail">عدد السجلات<strong>'+records.length+'</strong></div><div class="detail">إجمالي الوقود والصيانة والقطع<strong>'+fmt(total)+' د.ع</strong></div>';
  body.innerHTML=records.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>'<tr><td>'+esc(x.date||'—')+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.vehicle)+'</td><td>'+esc(x.detail)+'</td><td>'+esc(x.qty)+'</td><td>'+fmt(x.cost)+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد سجلات مرتبطة بالآليات المختارة بعد.</td></tr>';
 }
+function setOrdersCurrentMonthRange(force=false){
+ const fromEl=$('ordersFromDate'),toEl=$('ordersToDate');
+ if(!fromEl||!toEl)return;
+ if(!force&&fromEl.value&&toEl.value)return;
+ const now=new Date();
+ const year=now.getFullYear(),month=now.getMonth();
+ const pad=n=>String(n).padStart(2,'0');
+ const first=year+'-'+pad(month+1)+'-01';
+ const last=year+'-'+pad(month+1)+'-'+pad(new Date(year,month+1,0).getDate());
+ fromEl.value=first;
+ toEl.value=last;
+}
 function clearOrdersFilters(){
-['ordersFromDate','ordersToDate','ordersStatusFilter','ordersGeneralSearch'].forEach(id=>{const el=$(id);if(el)el.value='';});
+['ordersStatusFilter','ordersGeneralSearch'].forEach(id=>{const el=$(id);if(el)el.value='';});
+setOrdersCurrentMonthRange(true);
 render();
 }
 
@@ -2252,6 +2265,7 @@ function openWalletTransaction(){
 }
 
 function render(){
+setOrdersCurrentMonthRange();
 if($('workshop')) renderWorkshop();
 let isManager = currentRole === 'manager';
 let isPlant = currentRole === 'plant';
