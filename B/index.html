@@ -710,8 +710,9 @@ input,button,select,textarea{
   .detail:hover,.loadbox:hover,.order-card:hover,.order-loadbox:hover,
   .sada-alert-card:hover,.atlas-login-card:hover,.report-kpi:hover,
   .summary>div:hover {
-    transform:perspective(1100px) translateY(-2px) rotateX(.35deg);
-    box-shadow:0 4px 7px rgba(0,0,0,.34),0 13px 25px rgba(0,0,0,.27),0 22px 38px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.18);
+    /* إبقاء أبعاد البطاقات ثابتة وإلغاء منظور 3D الذي يسبب تصغيرها بصرياً */
+    transform:translateY(-1px);
+    box-shadow:0 4px 7px rgba(0,0,0,.28),0 12px 22px rgba(0,0,0,.20),inset 0 1px 0 rgba(255,255,255,.18);
   }
 }
 </style>
