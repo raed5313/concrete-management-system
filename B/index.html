@@ -5500,6 +5500,76 @@ body{background:#ffffff!important}
         drop-shadow(0 0 4px rgba(228,184,79,.38))!important;
 }
 </style>
+
+<style id="atlas-desktop-clarity-20261201">
+/* تحسين وضوح نسخة الكمبيوتر فقط، مع إبقاء الهاتف والطباعة كما هما */
+@media screen and (min-width:801px){
+  .app{zoom:1!important}
+  .main,.main *{
+    text-rendering:optimizeLegibility;
+  }
+  .main{color:#18232d!important}
+  .main label,.main small,.main .muted,.main .sub,
+  .main .field label,.main .detail label{
+    color:#465462!important;
+    opacity:1!important;
+    font-weight:600!important;
+  }
+  .main input,.main select,.main textarea,
+  .main button,.main table td,.main table th{
+    font-size:14px!important;
+  }
+  .main .panel,.main .stat,.main .detail,
+  .main .report-kpi,.main .report-filters,
+  .main .tablewrap{
+    border-color:#cbd3dc!important;
+  }
+  #orders #ordersBody .atlas-order-field{
+    background:#fff!important;
+    border-color:#cbd3dc!important;
+  }
+  #orders #ordersBody .atlas-order-field small,
+  #orders #ordersBody .atlas-order-actions>small{
+    color:#3f4b57!important;
+    font-size:13px!important;
+    font-weight:700!important;
+    line-height:1.45!important;
+  }
+  #orders #ordersBody .atlas-order-field strong{
+    color:#17212b!important;
+    font-size:17px!important;
+    font-weight:700!important;
+    line-height:1.5!important;
+  }
+  #orders #ordersBody .atlas-order-customer strong{
+    color:#087b48!important;
+    font-size:21px!important;
+    font-weight:800!important;
+  }
+  #orders #ordersBody .atlas-order-field,
+  #orders #ordersBody .atlas-order-customer{
+    box-shadow:0 1px 3px rgba(20,35,50,.08)!important;
+  }
+  #orders #ordersBody .atlas-load-list{
+    border-color:#87929d!important;
+  }
+  #orders #ordersBody .atlas-load-row{
+    font-size:14px!important;
+    font-weight:600!important;
+  }
+  #orders #ordersBody .atlas-load-row .atlas-load-driver,
+  #orders #ordersBody .atlas-load-row .atlas-load-vehicle,
+  #orders #ordersBody .atlas-load-row .atlas-load-qty{
+    font-size:14px!important;
+    font-weight:700!important;
+  }
+  .brand img,.brand .atlas-full-logo{
+    image-rendering:auto!important;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.32))
+           drop-shadow(0 4px 5px rgba(0,0,0,.18))!important;
+  }
+}
+</style>
 </body>
 
 <style id="atlas-order-card-loads-layout-20261128">
