@@ -2563,7 +2563,7 @@ async function saveConcreteReturnEntry(addAnother=false){
   else{data.concrete_returns=data.concrete_returns||[];data.concrete_returns.push(saved);}
   logAction(currentUserName,editId?'تعديل':'إضافة','رواجع الكونكريت');
   resetConcreteReturnEntry();renderConcreteReturns();toast('تم حفظ سجل الراجع مركزياً بنجاح');
-  if(addAnother){$('returnEntryDate').value=payload.date;$('returnEntryQuantity').focus();}
+  if(addAnother){$('returnEntryDate').value=formatConcreteReturnDate(payload.date);$('returnEntryQuantity').focus();}
  }catch(err){console.error(err);toast('تعذر حفظ الراجع: '+(err.message||''));}
 }
 
