@@ -2513,7 +2513,8 @@ const operationalConfig = {
 
 function renderConcreteReturns(){
  const body=$('concreteReturnsBody');if(!body)return;
- const branch=$('returnsBranchLabel');if(branch)branch.textContent=window.ATLAS_BRANCH||'A';
+ const branch=$('returnsBranchLabel');if(branch)branch.textContent=ATLAS_BRANCH_ID;
+ setAtlasMonthRange('returnsFromDate','returnsToDate');
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
  const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
  const rows=(data.concrete_returns||[]).filter(r=>{
