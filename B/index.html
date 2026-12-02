@@ -961,7 +961,7 @@ input,button,select,textarea{
  <div class="atlas-returns-form">
   <div class="atlas-returns-form-title">＋ تسجيل راجع كونكريت جديد</div>
   <div class="formgrid atlas-returns-fields">
-   <div class="field"><label>التاريخ</label><input type="text" id="returnEntryDate" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" dir="ltr" maxlength="10"></div>
+   <div class="field"><label>التاريخ</label><input type="date" id="returnEntryDate" lang="en-GB" autocomplete="off" dir="ltr"></div>
    <div class="field"><label>المقدار المسترجع (م³)</label><input type="number" id="returnEntryQuantity" min="0.01" step="0.01" placeholder="أدخل الكمية"></div>
    <div class="field"><label>مسترجع من الزبون</label><select id="returnEntryFrom"><option value=""></option></select></div>
    <div class="field"><label>مجهّز إلى الزبون</label><select id="returnEntryTo"><option value=""></option></select></div>
@@ -6392,7 +6392,7 @@ body{background:#ffffff!important}
 </style>
 \n
 <style id="atlas-returns-numeric-date-blank-selects">
-#concrete_returns #returnEntryDate{direction:ltr!important;text-align:left!important;font-family:Arial,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:.4px!important}
+#concrete_returns #returnEntryDate{direction:ltr!important;text-align:left!important;font-family:Arial,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:.4px!important;min-height:40px!important;cursor:pointer!important;color-scheme:dark!important}
 #concrete_returns #returnEntryFrom,#concrete_returns #returnEntryTo{text-align:right!important}
 #concrete_returns #returnEntryFrom option[value=""],#concrete_returns #returnEntryTo option[value=""]{color:transparent!important}
 </style>
