@@ -965,7 +965,7 @@ input,button,select,textarea{
    <div class="field"><label>المقدار المسترجع (م³)</label><input type="number" id="returnEntryQuantity" min="0.01" step="0.01" placeholder="أدخل الكمية"></div>
    <div class="field"><label>مسترجع من الزبون</label><select id="returnEntryFrom"><option value="">اختر الزبون</option></select></div>
    <div class="field"><label>مجهّز إلى الزبون</label><select id="returnEntryTo"><option value="">اختر الزبون</option></select></div>
-   <div class="field"><label>المقاومة</label><input type="text" id="returnEntryResistance" placeholder="مثال: C-40"></div>
+   <div class="field"><label>المقاومة (اختياري)</label><select id="returnEntryResistance"><option value="">بدون تحديد</option><option value="C-15">C-15</option><option value="C-25">C-25</option><option value="C-30">C-30</option><option value="C-35">C-35</option><option value="C-40">C-40</option><option value="C-45">C-45</option><option value="C-50">C-50</option></select></div>
    <div class="field"><label>السائق / رقم الخلاطة</label><select id="returnEntryDriver"><option value="">اختر السائق</option></select></div>
    <div class="field full"><label>ملاحظات</label><textarea id="returnEntryNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
   </div>
@@ -2546,7 +2546,7 @@ function editConcreteReturnEntry(id){
 async function saveConcreteReturnEntry(addAnother=false){
  if(!['manager','accountant','plant'].includes(currentRole))return;
  const payload={date:$('returnEntryDate').value,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
- if(!payload.date||!payload.returned_from||!payload.supplied_to||!payload.driver_vehicle||!payload.resistance||!Number.isFinite(payload.quantity)||payload.quantity<=0){toast('يرجى اختيار الزبونين والسائق وإكمال التاريخ والكمية والمقاومة');return;}
+ if(!payload.date||!payload.returned_from||!payload.supplied_to||!payload.driver_vehicle||!Number.isFinite(payload.quantity)||payload.quantity<=0){toast('يرجى اختيار الزبونين والسائق وإكمال التاريخ والكمية');return;}
  try{
   const {data:auth,error:authError}=await supabaseClient.auth.getUser();if(authError)throw authError;
   const uid=auth.user&&auth.user.id;if(!uid)throw new Error('انتهت جلسة الدخول');
