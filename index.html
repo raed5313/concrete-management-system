@@ -2545,7 +2545,7 @@ function operationalFormFields(type,record={}){
     ['driver','driver_name','السائق'].includes(name)?['',...(data.drivers||[]).map(e=>e.name)]:
     ['vehicle','vehicle_no','asset','المركبة','رقم الآلية'].includes(name)?['',...(data.vehicles||[]).map(e=>e.name)]:
     undefined,
-  required:['date','item','name','quantity','employee','status','month'].includes(name),
+  required:['date','item','name','quantity','employee','status','month'].includes(name) || (type==='concrete_returns' && ['resistance','supplied_to','returned_from'].includes(name)),
   value:record[name]??(name==='date'?new Date().toISOString().slice(0,10):'')
  }));
 }
@@ -2565,6 +2565,7 @@ function openOperationalForm(type,id){
    }
   }
   ['quantity','unit_price','total','cost','base_salary','paid','remaining','amount','deducted','current','min'].forEach(k=>{if(payload[k]!==undefined&&payload[k]!=='')payload[k]=Number(payload[k]);});
+  if(type==='concrete_returns'&&(!Number.isFinite(Number(payload.quantity))||Number(payload.quantity)<=0))throw new Error('أدخل كمية راجع صحيحة أكبر من صفر');
   if(type==='advances'){
     payload.amount=Number(payload.amount||0); payload.deducted=Number(payload.deducted||0);
     if(payload.amount<0||payload.deducted<0||payload.deducted>payload.amount)throw new Error('قيمة الاستقطاع يجب ألا تتجاوز مبلغ السلفة');
