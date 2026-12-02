@@ -954,15 +954,37 @@ input,button,select,textarea{
 
 <!-- الأقسام الإدارية الإضافية -->
 <section id="concrete_returns" class="hidden">
-<div class="panel">
-<div class="head"><h3>رواجع الكونكريت</h3><div class="actions"><button class="btn primary" onclick="openOperationalForm('concrete_returns')">＋ تسجيل راجع كونكريت جديد</button><button class="btn gold" onclick="printConcreteReturnsReport()">طباعة كشف الرواجع</button></div></div>
-<div class="details" id="concreteReturnsTotals"></div>
-<div class="formgrid" style="padding:10px;grid-template-columns:repeat(4,minmax(130px,1fr))">
-<div class="field"><label>من تاريخ</label><input type="date" id="returnsFromDate" onchange="renderConcreteReturns()"></div>
-<div class="field"><label>إلى تاريخ</label><input type="date" id="returnsToDate" onchange="renderConcreteReturns()"></div>
-<div class="field" style="grid-column:span 2"><label>بحث (اسم الزبون / المقاومة / ملاحظات / السائق)</label><input id="returnsSearch" type="search" placeholder="اكتب كلمة للبحث..." oninput="renderConcreteReturns()"></div>
-</div>
-<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى الزبون</th><th>مسترجع من الزبون</th><th>المقدار المسترجع (م³)</th><th>السائق / رقم الخلاطة</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="concreteReturnsBody"></tbody></table></div>
+<div class="panel atlas-returns-page">
+ <div class="head"><h3>↩ رواجع الكونكريت</h3><span class="muted">شركة أطلس للكونكريت — فرع <b id="returnsBranchLabel">A</b></span></div>
+ <div class="details" id="concreteReturnsTotals"></div>
+ <div class="atlas-returns-notice">ⓘ هذا القسم مخصص لتسجيل عدد الأمتار المسترجعة من أي زبون إلى الزبون الآخر فقط، ولا يؤثر بشكل مباشر في أوامر التجهيز أو المبيعات. يرجى تسجيل جميع عمليات الرواجع بدقة.</div>
+ <div class="atlas-returns-form">
+  <div class="atlas-returns-form-title">＋ تسجيل راجع كونكريت جديد</div>
+  <div class="formgrid atlas-returns-fields">
+   <div class="field"><label>التاريخ</label><input type="date" id="returnEntryDate"></div>
+   <div class="field"><label>المقدار المسترجع (م³)</label><input type="number" id="returnEntryQuantity" min="0.01" step="0.01" placeholder="أدخل الكمية"></div>
+   <div class="field"><label>مسترجع من الزبون</label><input type="text" id="returnEntryFrom" placeholder="اسم الزبون"></div>
+   <div class="field"><label>مجهّز إلى الزبون</label><input type="text" id="returnEntryTo" placeholder="اسم الزبون"></div>
+   <div class="field"><label>المقاومة</label><input type="text" id="returnEntryResistance" placeholder="مثال: C-40"></div>
+   <div class="field"><label>السائق / رقم الخلاطة</label><input type="text" id="returnEntryDriver" placeholder="اسم السائق / رقم الخلاطة"></div>
+   <div class="field full"><label>ملاحظات</label><textarea id="returnEntryNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
+  </div>
+  <div class="atlas-returns-form-actions">
+   <button class="btn primary" id="returnSaveButton" onclick="saveConcreteReturnEntry()">＋ حفظ الراجع</button>
+   <button class="btn gold" onclick="saveConcreteReturnEntry(true)">حفظ الراجع وإضافة جديد</button>
+   <button class="btn" onclick="resetConcreteReturnEntry()">تفريغ الحقول</button>
+  </div>
+ </div>
+ <div class="atlas-returns-search">
+  <div class="atlas-returns-search-title">بحث (اسم الزبون / الزبون / المقاومة / ملاحظات)</div>
+  <div class="atlas-returns-search-grid">
+   <div class="field"><label>من تاريخ</label><input type="date" id="returnsFromDate"></div>
+   <div class="field"><label>إلى تاريخ</label><input type="date" id="returnsToDate"></div>
+   <div class="field atlas-returns-query"><label>بحث</label><input id="returnsSearch" type="search" placeholder="ابحث هنا..."></div>
+   <div class="actions atlas-returns-search-actions"><button class="btn primary" onclick="renderConcreteReturns()">عرض</button><button class="btn gold" onclick="printConcreteReturnsReport()">طباعة</button></div>
+  </div>
+ </div>
+ <div class="tablewrap atlas-returns-table"><table><thead><tr><th>#</th><th>التاريخ</th><th>الأمتار المسترجعة (م³)</th><th>مسترجع من الزبون</th><th>مجهّز إلى الزبون</th><th>المقاومة</th><th>السائق / رقم الخلاطة</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="concreteReturnsBody"></tbody></table></div>
 </div>
 </section>
 
@@ -2499,9 +2521,10 @@ const operationalConfig = {
  inventory_items:{title:'تسجيل مادة مخزون',fields:[['name','اسم المادة'],['unit','الوحدة'],['current','الرصيد الحالي','number'],['min','الحد الأدنى','number']]}
 };
 
+
 function renderConcreteReturns(){
  const body=$('concreteReturnsBody');if(!body)return;
- setAtlasMonthRange('returnsFromDate','returnsToDate');
+ const branch=$('returnsBranchLabel');if(branch)branch.textContent=window.ATLAS_BRANCH||'A';
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
  const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
  const rows=(data.concrete_returns||[]).filter(r=>{
@@ -2512,9 +2535,10 @@ function renderConcreteReturns(){
  }).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const total=rows.reduce((n,r)=>n+(Number(r.quantity)||0),0);
  const totals=$('concreteReturnsTotals');
- if(totals)totals.innerHTML='<div class="detail">عدد حالات الراجع<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
- body.innerHTML=tableRows(rows,r=>'<tr><td>'+esc(r.date||'—')+'</td><td>'+esc(r.resistance||'—')+'</td><td>'+esc(r.supplied_to||'—')+'</td><td>'+esc(r.returned_from||'—')+'</td><td><b>'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">تعديل</button>'+(currentRole==='plant'?'': ' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>')+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>',8);
+ if(totals)totals.innerHTML='<div class="detail">عدد الحالات<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
+ body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(r.date||'—')+'</td><td><b>'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td>'+esc(r.returned_from||'—')+'</td><td>'+esc(r.supplied_to||'—')+'</td><td>'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+(currentRole==='plant'?'':' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>')+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
 }
+
 function printConcreteReturnsReport(){
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
  const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
@@ -5620,7 +5644,33 @@ body{background:#ffffff!important}
   }
 }
 </style>
-</body>
+
+<style id="atlas-concrete-returns-reference-layout">
+#concrete_returns .atlas-returns-page{padding:16px}
+#concrete_returns .atlas-returns-page>.head{align-items:center;margin-bottom:12px}
+#concrete_returns .atlas-returns-page>.head h3{font-size:21px;font-weight:800;color:var(--text,#17212b)}
+#concrete_returns .atlas-returns-notice{margin:12px 0 16px;padding:13px 16px;border:1px solid #e5a52c;border-right:5px solid #e5a52c;border-radius:9px;background:#fff7df;color:#66420a;font-size:14px;font-weight:700;line-height:1.9}
+#concrete_returns .atlas-returns-form{border:1px solid #c9a34a;border-radius:10px;background:#172633;padding:14px;margin-bottom:16px}
+#concrete_returns .atlas-returns-form-title{font-size:18px;font-weight:800;color:#f5c542;margin:0 0 12px}
+#concrete_returns .atlas-returns-fields{grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;padding:0}
+#concrete_returns .atlas-returns-fields .field label{color:#f0d78d;font-weight:700}
+#concrete_returns .atlas-returns-fields input,#concrete_returns .atlas-returns-fields textarea{background:#101c28;color:#fff;border:1px solid #526474;min-height:42px}
+#concrete_returns .atlas-returns-fields input::placeholder,#concrete_returns .atlas-returns-fields textarea::placeholder{color:#91a0ad}
+#concrete_returns .atlas-returns-form-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+#concrete_returns .atlas-returns-form-actions .btn{min-width:145px}
+#concrete_returns .atlas-returns-search{padding:12px;border:1px solid #cbd3dc;border-radius:9px;margin-bottom:12px;background:var(--panel,#f7f8fa)}
+#concrete_returns .atlas-returns-search-title{font-size:14px;font-weight:800;margin-bottom:10px}
+#concrete_returns .atlas-returns-search-grid{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:10px;align-items:end}
+#concrete_returns .atlas-returns-search-actions{display:flex;gap:8px}
+#concrete_returns .atlas-returns-table th,#concrete_returns .atlas-returns-table td{white-space:nowrap;text-align:center}
+#concrete_returns .atlas-returns-table td:nth-child(8){white-space:normal;min-width:130px}
+@media(max-width:800px){
+ #concrete_returns .atlas-returns-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #concrete_returns .atlas-returns-search-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #concrete_returns .atlas-returns-query{grid-column:span 2}
+ #concrete_returns .atlas-returns-search-actions{grid-column:span 2}
+}
+</style></body>
 
 <style id="atlas-order-card-loads-layout-20261128">
 /* ATLAS order-card layout update: load card is nested before additive and actions */
