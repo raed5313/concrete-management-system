@@ -961,10 +961,10 @@ input,button,select,textarea{
  <div class="atlas-returns-form">
   <div class="atlas-returns-form-title">＋ تسجيل راجع كونكريت جديد</div>
   <div class="formgrid atlas-returns-fields">
-   <div class="field"><label>التاريخ</label><input type="date" id="returnEntryDate" lang="en-GB" dir="ltr"></div>
+   <div class="field"><label>التاريخ</label><input type="text" id="returnEntryDate" inputmode="numeric" autocomplete="off" placeholder="DD/MM/YYYY" dir="ltr" maxlength="10"></div>
    <div class="field"><label>المقدار المسترجع (م³)</label><input type="number" id="returnEntryQuantity" min="0.01" step="0.01" placeholder="أدخل الكمية"></div>
-   <div class="field"><label>مسترجع من الزبون</label><select id="returnEntryFrom"><option value="">اختر الزبون</option></select></div>
-   <div class="field"><label>مجهّز إلى الزبون</label><select id="returnEntryTo"><option value="">اختر الزبون</option></select></div>
+   <div class="field"><label>مسترجع من الزبون</label><select id="returnEntryFrom"><option value=""></option></select></div>
+   <div class="field"><label>مجهّز إلى الزبون</label><select id="returnEntryTo"><option value=""></option></select></div>
    <div class="field"><label>المقاومة (اختياري)</label><select id="returnEntryResistance"><option value="">بدون تحديد</option><option value="C-15">C-15</option><option value="C-25">C-25</option><option value="C-30">C-30</option><option value="C-35">C-35</option><option value="C-40">C-40</option><option value="C-45">C-45</option><option value="C-50">C-50</option></select></div>
    <div class="field"><label>السائق / رقم الخلاطة</label><select id="returnEntryDriver"><option value="">اختر السائق</option></select></div>
    <div class="field full"><label>ملاحظات</label><textarea id="returnEntryNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
@@ -2523,17 +2523,29 @@ const operationalConfig = {
 
 
 
+function formatConcreteReturnDate(value){
+ const raw=String(value||'').trim();
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){const [y,m,d]=raw.split('-');return d+'/'+m+'/'+y;}
+ return raw;
+}
+function normalizeConcreteReturnDate(value){
+ const raw=String(value||'').trim();
+ let m=raw.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);
+ if(m){const d=m[1].padStart(2,'0'),mo=m[2].padStart(2,'0'),y=m[3];const dt=new Date(Number(y),Number(mo)-1,Number(d));if(dt.getFullYear()!==Number(y)||dt.getMonth()!==Number(mo)-1||dt.getDate()!==Number(d))return '';return y+'-'+mo+'-'+d;}
+ if(/^\d{4}-\d{2}-\d{2}$/.test(raw))return raw;
+ return '';
+}
 function resetConcreteReturnEntry(){
  ['returnEntryQuantity','returnEntryResistance','returnEntryNotes'].forEach(id=>{const el=$(id);if(el)el.value='';});
  ['returnEntryFrom','returnEntryTo','returnEntryDriver'].forEach(id=>{const el=$(id);if(el)el.value='';});
- const date=$('returnEntryDate');if(date)date.value=new Date().toISOString().slice(0,10);
+ const date=$('returnEntryDate');if(date){const now=new Date();date.value=formatConcreteReturnDate(now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'));}
  const btn=$('returnSaveButton');if(btn){btn.textContent='＋ حفظ الراجع';btn.dataset.editId='';}
 }
 function editConcreteReturnEntry(id){
  if(!['manager','accountant','plant'].includes(currentRole))return;
  const r=(data.concrete_returns||[]).find(x=>String(x.id)===String(id));if(!r)return;
  renderConcreteReturns();
- $('returnEntryDate').value=r.date||'';
+ $('returnEntryDate').value=formatConcreteReturnDate(r.date||'');
  $('returnEntryQuantity').value=r.quantity??'';
  $('returnEntryFrom').value=r.returned_from||'';
  $('returnEntryTo').value=r.supplied_to||'';
@@ -2545,7 +2557,7 @@ function editConcreteReturnEntry(id){
 }
 async function saveConcreteReturnEntry(addAnother=false){
  if(!['manager','accountant','plant'].includes(currentRole))return;
- const payload={date:$('returnEntryDate').value,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
+ const normalizedDate=normalizeConcreteReturnDate($('returnEntryDate').value);\n const payload={date:normalizedDate,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
  const orderCustomerNames=new Set((data.orders||[]).map(o=>String(o.customer||'').trim()).filter(Boolean));
  if(!payload.date||!orderCustomerNames.has(payload.returned_from)||!orderCustomerNames.has(payload.supplied_to)||!payload.driver_vehicle||!Number.isFinite(payload.quantity)||payload.quantity<=0){toast('يرجى اختيار الزبونين من أوامر التجهيز حصراً، واختيار السائق وإكمال التاريخ والكمية');return;}
  try{
@@ -2575,8 +2587,8 @@ function renderConcreteReturns(){
   if(current&&names.includes(current))el.value=current;
  };
  const orderCustomers=[...new Set((data.orders||[]).map(o=>String(o.customer||'').trim()).filter(Boolean))].map(name=>({name}));
- fillReturnSelect('returnEntryFrom',orderCustomers,'اختر زبوناً من أوامر التجهيز');
- fillReturnSelect('returnEntryTo',orderCustomers,'اختر زبوناً من أوامر التجهيز');
+ fillReturnSelect('returnEntryFrom',orderCustomers,'');
+ fillReturnSelect('returnEntryTo',orderCustomers,'');
  fillReturnSelect('returnEntryDriver',data.drivers,'اختر السائق');
  setAtlasMonthRange('returnsFromDate','returnsToDate');
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
@@ -6376,4 +6388,10 @@ body{background:#ffffff!important}
 #concrete_returns .atlas-returns-search-grid input{font-size:13px!important;min-height:40px!important}
 #concrete_returns .atlas-returns-table thead th{font-size:12px!important}
 #concrete_returns .atlas-returns-table tbody td{font-size:12px!important}
+</style>
+\n
+<style id="atlas-returns-numeric-date-blank-selects">
+#concrete_returns #returnEntryDate{direction:ltr!important;text-align:left!important;font-family:Arial,sans-serif!important;font-variant-numeric:tabular-nums!important;letter-spacing:.4px!important}
+#concrete_returns #returnEntryFrom,#concrete_returns #returnEntryTo{text-align:right!important}
+#concrete_returns #returnEntryFrom option[value=""],#concrete_returns #returnEntryTo option[value=""]{color:transparent!important}
 </style>
