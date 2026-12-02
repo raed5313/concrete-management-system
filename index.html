@@ -2593,7 +2593,7 @@ function renderConcreteReturns(){
  const totals=$('concreteReturnsTotals');
  if(totals)totals.innerHTML='<div class="detail">عدد الحالات<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
  const displayReturnDate=value=>{const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:(value||'—');};
- body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td><b>'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td>'+esc(r.returned_from||'—')+'</td><td>'+esc(r.supplied_to||'—')+'</td><td>'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+(currentRole==='plant'?'':' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>')+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
+ body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td><b>'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td>'+esc(r.returned_from||'—')+'</td><td>'+esc(r.supplied_to||'—')+'</td><td>'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
 }
 
 function printConcreteReturnsReport(){
@@ -2772,7 +2772,7 @@ function openOperationalForm(type,id){
 }
 function editOperationalRecord(type,id){openOperationalForm(type,id);}
 async function deleteOperationalRecord(type,id){
- if(!['manager','accountant'].includes(currentRole))return;
+ if(!['manager','accountant'].includes(currentRole)&&!(currentRole==='plant'&&type==='concrete_returns'))return;
  if(!operationalConfig[type])return;
  const linked=(data.walletTransactions||[]).some(t=>t.metadata&&t.metadata.reference_type==='operational_'+type&&String(t.metadata.reference_id)===String(id));
  if(linked){toast('لا يمكن حذف سجل مرتبط بحركة مالية مرحّلة. سجّل حركة تصحيح مستقلة أولاً.');return;}
