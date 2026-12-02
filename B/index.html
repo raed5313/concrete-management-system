@@ -1414,6 +1414,7 @@ plant: [
 ['orders','📋 أوامر التجهيز'],
 ['mixes','🧪 الخلطات'],
 ['plants','🚚 الحمولات'],
+['concrete_returns','رواجع الكونكريت'],
 ['reports','📊 التقارير']
 ],
 
@@ -2562,7 +2563,7 @@ function operationalFormFields(type,record={}){
 }
 function openOperationalForm(type,id){
  if(!operationalConfig[type]){toast('نوع السجل غير معروف');return;}
- if(!['manager','accountant'].includes(currentRole)){toast('هذا القسم غير متاح لصلاحيتك');return;}
+ if(!['manager','accountant'].includes(currentRole) && !(currentRole==='plant'&&type==='concrete_returns')){toast('هذا القسم غير متاح لصلاحيتك');return;}
  if(type==='attendance' && !(data.employees||[]).length){toast('أضف الموظف أولاً من قائمة الموظفين ثم سجّل حضوره');return;}
  const old=id?(data[type]||[]).find(x=>String(x.id)===String(id)):null;
  if(id&&!old)return;
