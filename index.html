@@ -2546,7 +2546,8 @@ function editConcreteReturnEntry(id){
 }
 async function saveConcreteReturnEntry(addAnother=false){
  if(!['manager','accountant','plant'].includes(currentRole))return;
- const normalizedDate=normalizeConcreteReturnDate($('returnEntryDate').value);\n const payload={date:normalizedDate,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
+ const normalizedDate=normalizeConcreteReturnDate($('returnEntryDate').value);
+ const payload={date:normalizedDate,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
  const orderCustomerNames=new Set((data.orders||[]).map(o=>String(o.customer||'').trim()).filter(Boolean));
  if(!payload.date||!orderCustomerNames.has(payload.returned_from)||!orderCustomerNames.has(payload.supplied_to)||!payload.driver_vehicle||!Number.isFinite(payload.quantity)||payload.quantity<=0){toast('يرجى اختيار الزبونين من أوامر التجهيز حصراً، واختيار السائق وإكمال التاريخ والكمية');return;}
  try{
