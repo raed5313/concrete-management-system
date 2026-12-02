@@ -960,7 +960,7 @@ input,button,select,textarea{
  <div class="atlas-returns-form">
   <div class="atlas-returns-form-title">＋ تسجيل راجع كونكريت جديد</div>
   <div class="formgrid atlas-returns-fields">
-   <div class="field"><label>التاريخ</label><input type="date" id="returnEntryDate"></div>
+   <div class="field"><label>التاريخ</label><input type="date" id="returnEntryDate" lang="en-GB" dir="ltr"></div>
    <div class="field"><label>المقدار المسترجع (م³)</label><input type="number" id="returnEntryQuantity" min="0.01" step="0.01" placeholder="أدخل الكمية"></div>
    <div class="field"><label>مسترجع من الزبون</label><select id="returnEntryFrom"><option value="">اختر الزبون</option></select></div>
    <div class="field"><label>مجهّز إلى الزبون</label><select id="returnEntryTo"><option value="">اختر الزبون</option></select></div>
@@ -4214,7 +4214,8 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 #concrete_returns .atlas-returns-form-title,
 #concrete_returns .atlas-returns-search-title{font-size:18px!important;font-weight:900!important;line-height:1.8!important}
 #concrete_returns .atlas-returns-fields .field label,
-#concrete_returns .atlas-returns-search-grid .field label{display:block!important;color:#fff!important;font-size:15px!important;font-weight:900!important;line-height:1.8!important;margin-bottom:5px!important;text-shadow:0 1px 2px #000!important}
+#concrete_returns .atlas-returns-search-grid .field label{display:block!important;color:#fff!important;font-size:17px!important;font-weight:900!important;line-height:1.9!important;margin-bottom:6px!important;text-shadow:0 1px 2px #000!important}
+#concrete_returns #returnEntryDate{direction:ltr!important;text-align:left!important;font-variant-numeric:tabular-nums!important;font-family:Arial,sans-serif!important}
 #concrete_returns .atlas-returns-search-grid .field label{color:#17212b!important;text-shadow:none!important}
 #concrete_returns .atlas-returns-table thead th{background:#243747!important;color:#fff!important;font-size:14px!important;font-weight:900!important;padding:11px 8px!important}
 #concrete_returns .atlas-returns-table tbody td{font-size:14px!important;font-weight:600!important;color:#17212b!important}
