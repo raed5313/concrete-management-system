@@ -2518,7 +2518,7 @@ function renderConcreteReturns(){
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
  const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
  const rows=(data.concrete_returns||[]).filter(r=>{
-  const d=dateOnly(r.date);
+  const d=String(r.date||'').slice(0,10);
   if(from&&d<from)return false;if(to&&d>to)return false;
   if(query&&!['resistance','supplied_to','returned_from','driver_vehicle','notes'].some(k=>String(r[k]||'').toLowerCase().includes(query)))return false;
   return true;
@@ -2533,7 +2533,7 @@ function printConcreteReturnsReport(){
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
  const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
  const rows=(data.concrete_returns||[]).filter(r=>{
-  const d=dateOnly(r.date);if(from&&d<from)return false;if(to&&d>to)return false;
+  const d=String(r.date||'').slice(0,10);if(from&&d<from)return false;if(to&&d>to)return false;
   return !query||['resistance','supplied_to','returned_from','driver_vehicle','notes'].some(k=>String(r[k]||'').toLowerCase().includes(query));
  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const total=rows.reduce((n,r)=>n+(Number(r.quantity)||0),0);
