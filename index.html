@@ -952,6 +952,19 @@ input,button,select,textarea{
 </section>
 
 <!-- الأقسام الإدارية الإضافية -->
+<section id="concrete_returns" class="hidden">
+<div class="panel">
+<div class="head"><h3>رواجع الكونكريت</h3><div class="actions"><button class="btn primary" onclick="openOperationalForm('concrete_returns')">＋ تسجيل راجع كونكريت جديد</button><button class="btn gold" onclick="printConcreteReturnsReport()">طباعة كشف الرواجع</button></div></div>
+<div class="details" id="concreteReturnsTotals"></div>
+<div class="formgrid" style="padding:10px;grid-template-columns:repeat(4,minmax(130px,1fr))">
+<div class="field"><label>من تاريخ</label><input type="date" id="returnsFromDate" onchange="renderConcreteReturns()"></div>
+<div class="field"><label>إلى تاريخ</label><input type="date" id="returnsToDate" onchange="renderConcreteReturns()"></div>
+<div class="field" style="grid-column:span 2"><label>بحث (اسم الزبون / المقاومة / ملاحظات / السائق)</label><input id="returnsSearch" type="search" placeholder="اكتب كلمة للبحث..." oninput="renderConcreteReturns()"></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى الزبون</th><th>مسترجع من الزبون</th><th>المقدار المسترجع (م³)</th><th>السائق / رقم الخلاطة</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="concreteReturnsBody"></tbody></table></div>
+</div>
+</section>
+
 <section id="fuel" class="hidden"><div class="panel"><div class="head"><h3>الوقود والگاز</h3><button class="btn primary" onclick="openOperationalForm('fuel')">＋ إضافة سجل</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المركبة / الجهة</th><th>نوع الوقود</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="fuelBody"></tbody></table></div></div></section>
 <section id="purchases" class="hidden"><div class="panel"><div class="head"><h3>المشتريات</h3><button class="btn primary" onclick="openOperationalForm('purchases')">＋ إضافة سجل</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المادة / القطعة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المجهّز</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="purchasesBody"></tbody></table></div></div></section>
 <section id="suppliers" class="hidden"><div class="panel"><div class="head"><h3>إدارة الموردين</h3><button class="btn primary" onclick="openOperationalForm('suppliers')">＋ إضافة مورد</button></div><div class="tablewrap"><table><thead><tr><th>اسم المورد</th><th>رقم الهاتف</th><th>العنوان</th><th>الرصيد / الحساب</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="suppliersBody"></tbody></table></div></div></section>
@@ -1185,7 +1198,7 @@ const loginAccounts = {
 
 const blank=()=>({
 orders:[],loads:[],customers:[],drivers:[],vehicles:[],
-inventory:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],purchases:[],maintenance:[],spare_parts:[],walletAccounts:[],walletTransactions:[],
+inventory:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],purchases:[],maintenance:[],spare_parts:[],concrete_returns:[],walletAccounts:[],walletTransactions:[],
 nextOrder:ATLAS_BRANCH_ID === 'B' ? 1 : 744,nextLoad:1,nextInvNo:101,nextRecNo:501,lastSeenOrder:0
 });
 
@@ -1384,6 +1397,7 @@ manager: [
 ['maintenance','الصيانة والإصلاح'],
 ['spare_parts','قطع الغيار'],
 ['workshop','الورشة'],
+['concrete_returns','رواجع الكونكريت'],
 ['settings','الإعدادات']
 ],
 
@@ -1569,7 +1583,7 @@ data.mixes = mixesResult.data || [];
       if (companyError) throw companyError;
       if (operationalResult.error) throw operationalResult.error;
       if (auditResult.error) throw auditResult.error;
-      ['fuel','purchases','suppliers','supplier_payments','maintenance','spare_parts','attendance','payroll','advances','bonuses','fines','inventory_items'].forEach(k => data[k] = []);
+      ['fuel','purchases','suppliers','supplier_payments','maintenance','spare_parts','attendance','payroll','advances','bonuses','fines','inventory_items','concrete_returns'].forEach(k => data[k] = []);
       (operationalResult.data || []).forEach(row => {
         if (data[row.record_type]) data[row.record_type].push({id:row.id,...(row.payload||{}),created_at:row.created_at,updated_at:row.updated_at});
       });
@@ -2433,6 +2447,7 @@ return `<tr>
 }
 
 renderOperationalTables(isManager || isAccountant);
+renderConcreteReturns();
 renderWallet();
 [
 ['drivers','driversBody',['name','phone','note']],
@@ -2456,6 +2471,7 @@ k==='inventory' && x.created_at?`<button class="btn" onclick="editOperationalRec
 }
 
 const operationalConfig = {
+ concrete_returns:{title:'تسجيل راجع كونكريت',fields:[['date','التاريخ','date'],['resistance','المقاومة'],['supplied_to','مجهّز إلى الزبون'],['returned_from','مسترجع من الزبون'],['quantity','المقدار المسترجع (م³)','number'],['driver_vehicle','السائق / رقم الخلاطة'],['notes','ملاحظات','textarea']]},
  fuel:{title:'تسجيل وقود / گاز',fields:[['date','التاريخ','date'],['vehicle','المركبة / الجهة'],['fuel_type','نوع الوقود',['گاز','كاز','بنزين','ديزل','أخرى']],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['notes','ملاحظات','textarea']]},
  purchases:{title:'تسجيل مشتريات',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['item','المادة / القطعة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['supplier','المجهّز'],['notes','ملاحظات','textarea']]},
  maintenance:{title:'تسجيل صيانة وإصلاح',fields:[['date','التاريخ','date'],['asset','المركبة / معدّة المعمل'],['fault','نوع العطل'],['repair','تفاصيل الإصلاح','textarea'],['parts','القطع المستخدمة','textarea'],['cost','الكلفة','number'],['notes','ملاحظات','textarea']]},
@@ -2469,6 +2485,36 @@ const operationalConfig = {
  fines:{title:'تسجيل غرامة موظف',fields:[['employee','اسم الموظف'],['date','تاريخ الغرامة','date'],['reason','سبب الغرامة'],['amount','مبلغ الغرامة','number'],['notes','ملاحظات','textarea']]},
  inventory_items:{title:'تسجيل مادة مخزون',fields:[['name','اسم المادة'],['unit','الوحدة'],['current','الرصيد الحالي','number'],['min','الحد الأدنى','number']]}
 };
+
+function renderConcreteReturns(){
+ const body=$('concreteReturnsBody');if(!body)return;
+ setAtlasMonthRange('returnsFromDate','returnsToDate');
+ const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
+ const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
+ const rows=(data.concrete_returns||[]).filter(r=>{
+  const d=dateOnly(r.date);
+  if(from&&d<from)return false;if(to&&d>to)return false;
+  if(query&&!['resistance','supplied_to','returned_from','driver_vehicle','notes'].some(k=>String(r[k]||'').toLowerCase().includes(query)))return false;
+  return true;
+ }).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+ const total=rows.reduce((n,r)=>n+(Number(r.quantity)||0),0);
+ const totals=$('concreteReturnsTotals');
+ if(totals)totals.innerHTML='<div class="detail">عدد حالات الراجع<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
+ body.innerHTML=tableRows(rows,r=>'<tr><td>'+esc(r.date||'—')+'</td><td>'+esc(r.resistance||'—')+'</td><td>'+esc(r.supplied_to||'—')+'</td><td>'+esc(r.returned_from||'—')+'</td><td><b>'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>',8);
+}
+function printConcreteReturnsReport(){
+ const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
+ const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
+ const rows=(data.concrete_returns||[]).filter(r=>{
+  const d=dateOnly(r.date);if(from&&d<from)return false;if(to&&d>to)return false;
+  return !query||['resistance','supplied_to','returned_from','driver_vehicle','notes'].some(k=>String(r[k]||'').toLowerCase().includes(query));
+ }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+ const total=rows.reduce((n,r)=>n+(Number(r.quantity)||0),0);
+ const body=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.resistance||'—')+'</td><td>'+esc(r.supplied_to||'—')+'</td><td>'+esc(r.returned_from||'—')+'</td><td>'+fmt(Number(r.quantity||0).toFixed(2))+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td></tr>').join('');
+ const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف رواجع الكونكريت</div><p>الفترة: '+esc(from||'—')+' إلى '+esc(to||'—')+'</p><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى</th><th>مسترجع من</th><th>الكمية م³</th><th>السائق / الخلاطة</th><th>ملاحظات</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">لا توجد سجلات</td></tr>')+'</tbody></table><h3>عدد الحالات: '+rows.length+' — إجمالي الأمتار المسترجعة: '+fmt(total.toFixed(2))+' م³</h3></div>';
+ printDocA4('كشف رواجع الكونكريت',html);
+}
+
 function renderOperationalTables(canManage){
  Object.keys(operationalConfig).forEach(type=>{
   const body=$(type+'Body'); if(!body)return;
@@ -2632,6 +2678,7 @@ function openOperationalForm(type,id){
 function editOperationalRecord(type,id){openOperationalForm(type,id);}
 async function deleteOperationalRecord(type,id){
  if(!['manager','accountant'].includes(currentRole))return;
+ if(!operationalConfig[type])return;
  const linked=(data.walletTransactions||[]).some(t=>t.metadata&&t.metadata.reference_type==='operational_'+type&&String(t.metadata.reference_id)===String(id));
  if(linked){toast('لا يمكن حذف سجل مرتبط بحركة مالية مرحّلة. سجّل حركة تصحيح مستقلة أولاً.');return;}
  if(!confirm('تأكيد حذف السجل؟'))return;
