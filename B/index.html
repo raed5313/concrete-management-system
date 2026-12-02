@@ -963,10 +963,10 @@ input,button,select,textarea{
   <div class="formgrid atlas-returns-fields">
    <div class="field"><label>التاريخ</label><input type="date" id="returnEntryDate"></div>
    <div class="field"><label>المقدار المسترجع (م³)</label><input type="number" id="returnEntryQuantity" min="0.01" step="0.01" placeholder="أدخل الكمية"></div>
-   <div class="field"><label>مسترجع من الزبون</label><input type="text" id="returnEntryFrom" placeholder="اسم الزبون"></div>
-   <div class="field"><label>مجهّز إلى الزبون</label><input type="text" id="returnEntryTo" placeholder="اسم الزبون"></div>
+   <div class="field"><label>مسترجع من الزبون</label><select id="returnEntryFrom"><option value="">اختر الزبون</option></select></div>
+   <div class="field"><label>مجهّز إلى الزبون</label><select id="returnEntryTo"><option value="">اختر الزبون</option></select></div>
    <div class="field"><label>المقاومة</label><input type="text" id="returnEntryResistance" placeholder="مثال: C-40"></div>
-   <div class="field"><label>السائق / رقم الخلاطة</label><input type="text" id="returnEntryDriver" placeholder="اسم السائق / رقم الخلاطة"></div>
+   <div class="field"><label>السائق / رقم الخلاطة</label><select id="returnEntryDriver"><option value="">اختر السائق</option></select></div>
    <div class="field full"><label>ملاحظات</label><textarea id="returnEntryNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea></div>
   </div>
   <div class="atlas-returns-form-actions">
@@ -2522,9 +2522,60 @@ const operationalConfig = {
 };
 
 
+
+function resetConcreteReturnEntry(){
+ ['returnEntryQuantity','returnEntryResistance','returnEntryNotes'].forEach(id=>{const el=$(id);if(el)el.value='';});
+ ['returnEntryFrom','returnEntryTo','returnEntryDriver'].forEach(id=>{const el=$(id);if(el)el.value='';});
+ const date=$('returnEntryDate');if(date)date.value=new Date().toISOString().slice(0,10);
+ const btn=$('returnSaveButton');if(btn){btn.textContent='＋ حفظ الراجع';btn.dataset.editId='';}
+}
+function editConcreteReturnEntry(id){
+ if(!['manager','accountant','plant'].includes(currentRole))return;
+ const r=(data.concrete_returns||[]).find(x=>String(x.id)===String(id));if(!r)return;
+ renderConcreteReturns();
+ $('returnEntryDate').value=r.date||'';
+ $('returnEntryQuantity').value=r.quantity??'';
+ $('returnEntryFrom').value=r.returned_from||'';
+ $('returnEntryTo').value=r.supplied_to||'';
+ $('returnEntryResistance').value=r.resistance||'';
+ $('returnEntryDriver').value=(data.drivers||[]).some(x=>x.name===r.driver_vehicle)?r.driver_vehicle:'';
+ $('returnEntryNotes').value=r.notes||'';
+ const btn=$('returnSaveButton');btn.textContent='حفظ التعديلات';btn.dataset.editId=String(id);
+ $('concrete_returns').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function saveConcreteReturnEntry(addAnother=false){
+ if(!['manager','accountant','plant'].includes(currentRole))return;
+ const payload={date:$('returnEntryDate').value,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
+ if(!payload.date||!payload.returned_from||!payload.supplied_to||!payload.driver_vehicle||!payload.resistance||!Number.isFinite(payload.quantity)||payload.quantity<=0){toast('يرجى اختيار الزبونين والسائق وإكمال التاريخ والكمية والمقاومة');return;}
+ try{
+  const {data:auth,error:authError}=await supabaseClient.auth.getUser();if(authError)throw authError;
+  const uid=auth.user&&auth.user.id;if(!uid)throw new Error('انتهت جلسة الدخول');
+  const btn=$('returnSaveButton'),editId=btn?.dataset.editId||'';
+  let result;
+  if(editId)result=await supabaseClient.from('company_operational_records').update({payload,updated_by:uid,updated_at:new Date().toISOString()}).eq('id',editId).select().single();
+  else result=await supabaseClient.from('company_operational_records').insert({record_type:'concrete_returns',payload,created_by:uid,updated_by:uid}).select().single();
+  if(result.error)throw result.error;
+  const saved={id:result.data.id,...(result.data.payload||{}),created_at:result.data.created_at,updated_at:result.data.updated_at};
+  if(editId){const i=(data.concrete_returns||[]).findIndex(x=>String(x.id)===editId);if(i>=0)data.concrete_returns[i]=saved;}
+  else{data.concrete_returns=data.concrete_returns||[];data.concrete_returns.push(saved);}
+  logAction(currentUserName,editId?'تعديل':'إضافة','رواجع الكونكريت');
+  resetConcreteReturnEntry();renderConcreteReturns();toast('تم حفظ سجل الراجع مركزياً بنجاح');
+  if(addAnother){$('returnEntryDate').value=payload.date;$('returnEntryQuantity').focus();}
+ }catch(err){console.error(err);toast('تعذر حفظ الراجع: '+(err.message||''));}
+}
+
 function renderConcreteReturns(){
  const body=$('concreteReturnsBody');if(!body)return;
  const branch=$('returnsBranchLabel');if(branch)branch.textContent=ATLAS_BRANCH_ID;
+ const fillReturnSelect=(id,items,placeholder,current='')=>{
+  const el=$(id);if(!el)return;
+  const names=[...new Set((items||[]).map(x=>String(x.name||'').trim()).filter(Boolean))];
+  el.innerHTML='<option value="">'+placeholder+'</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  if(current&&names.includes(current))el.value=current;
+ };
+ fillReturnSelect('returnEntryFrom',data.customers,'اختر الزبون');
+ fillReturnSelect('returnEntryTo',data.customers,'اختر الزبون');
+ fillReturnSelect('returnEntryDriver',data.drivers,'اختر السائق');
  setAtlasMonthRange('returnsFromDate','returnsToDate');
  const from=$('returnsFromDate')?.value||'',to=$('returnsToDate')?.value||'';
  const query=String($('returnsSearch')?.value||'').trim().toLowerCase();
