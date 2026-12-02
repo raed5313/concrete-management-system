@@ -2557,7 +2557,8 @@ function editConcreteReturnEntry(id){
 }
 async function saveConcreteReturnEntry(addAnother=false){
  if(!['manager','accountant','plant'].includes(currentRole))return;
- const normalizedDate=normalizeConcreteReturnDate($('returnEntryDate').value);\n const payload={date:normalizedDate,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
+ const normalizedDate=normalizeConcreteReturnDate($('returnEntryDate').value);
+ const payload={date:normalizedDate,resistance:$('returnEntryResistance').value.trim(),supplied_to:$('returnEntryTo').value,returned_from:$('returnEntryFrom').value,quantity:Number($('returnEntryQuantity').value),driver_vehicle:$('returnEntryDriver').value,notes:$('returnEntryNotes').value.trim()};
  const orderCustomerNames=new Set((data.orders||[]).map(o=>String(o.customer||'').trim()).filter(Boolean));
  if(!payload.date||!orderCustomerNames.has(payload.returned_from)||!orderCustomerNames.has(payload.supplied_to)||!payload.driver_vehicle||!Number.isFinite(payload.quantity)||payload.quantity<=0){toast('يرجى اختيار الزبونين من أوامر التجهيز حصراً، واختيار السائق وإكمال التاريخ والكمية');return;}
  try{
@@ -2573,7 +2574,7 @@ async function saveConcreteReturnEntry(addAnother=false){
   else{data.concrete_returns=data.concrete_returns||[];data.concrete_returns.push(saved);}
   logAction(currentUserName,editId?'تعديل':'إضافة','رواجع الكونكريت');
   resetConcreteReturnEntry();renderConcreteReturns();toast('تم حفظ سجل الراجع مركزياً بنجاح');
-  if(addAnother){$('returnEntryDate').value=payload.date;$('returnEntryQuantity').focus();}
+  if(addAnother){$('returnEntryDate').value=formatConcreteReturnDate(payload.date);$('returnEntryQuantity').focus();}
  }catch(err){console.error(err);toast('تعذر حفظ الراجع: '+(err.message||''));}
 }
 
