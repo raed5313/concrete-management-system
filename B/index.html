@@ -4585,7 +4585,14 @@ function receiptLoad(loadId) {
             .atlas-receipt-fields tr{height:8.5mm!important}
             .atlas-receipt-fields td{padding:2mm 1mm!important}
           }
-          /* بيانات الوصل بمحاذاة اليسار: 13px، مع إبقاء اسم الزبون والسائق أكبر */
+          /* رقم المضخة في وصل التجهيز باللون البنفسجي */
+.atlas-load-receipt .atlas-receipt-fields tr:nth-child(6) td:last-child{
+ color:#7b2cbf!important;
+ font-weight:800!important;
+ -webkit-print-color-adjust:exact!important;
+ print-color-adjust:exact!important;
+}
+/* بيانات الوصل بمحاذاة اليسار: 13px، مع إبقاء اسم الزبون والسائق أكبر */
           .atlas-load-receipt .atlas-doc-brand-line .atlas-system-symbol{display:none!important}
           .atlas-receipt-fields{margin-bottom:4mm!important}
           .atlas-receipt-fields td:first-child{font-size:12px!important;line-height:1.35!important}
