@@ -809,6 +809,7 @@ input,button,select,textarea{
 <div class="brand">
 <div class="atlas-brand-mark" aria-label="شعار أطلس للكونكريت ATLAS"><img class="atlas-full-logo" src="./assets/atlas-logo.svg?v=25" alt="ATLAS أطلس للكونكريت"><span class="atlas-system-symbol" aria-label="رمز النظام A">A</span></div>
 <small class="atlas-brand-caption">ATLAS READY MIX CONCRETE</small>
+<div class="atlas-branch-caption" aria-label="فروع الخرسانة"><span class="atlas-branch-a">خرسانة A</span><span class="atlas-branch-b">خرسانة B</span></div>
 </div>
 
 <div class="user-info">
@@ -6437,5 +6438,27 @@ body{background:#ffffff!important}
 #mainApp aside.side .side-logout-footer button{
  border-top-color:rgba(255,220,226,.55)!important;
  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 5px rgba(0,0,0,.3),0 4px 0 #28121a,0 6px 10px rgba(0,0,0,.3)!important
+}
+
+/* Branch labels beneath the ATLAS sidebar logo */
+#mainApp aside.side .atlas-branch-caption{
+ display:flex!important;justify-content:center!important;align-items:center!important;
+ gap:8px!important;margin:7px auto 2px!important;width:100%!important;
+ direction:rtl!important
+}
+#mainApp aside.side .atlas-branch-caption span{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-width:78px!important;padding:5px 10px!important;border-radius:7px!important;
+ font-family:Tahoma,Arial,sans-serif!important;font-size:12px!important;font-weight:800!important;
+ letter-spacing:0!important;line-height:1.25!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 5px rgba(0,0,0,.3)!important
+}
+#mainApp aside.side .atlas-branch-a{
+ color:#fff!important;background:linear-gradient(145deg,#d94b4b,#8e202c)!important;
+ border:1px solid #f08b8b!important
+}
+#mainApp aside.side .atlas-branch-b{
+ color:#fff!important;background:linear-gradient(145deg,#39a96b,#17613b)!important;
+ border:1px solid #83d5a5!important
 }
 </style>
