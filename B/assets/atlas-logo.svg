@@ -1,17 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1000" role="img" aria-labelledby="t d">
-<title id="t">أطلس للكونكريت ATLAS</title><desc id="d">شعار أطلس الرسمي بالأسود والذهبي مع رمز معماري وتجريد هندسي</desc>
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".3" stop-color="#eab32e"/><stop offset=".68" stop-color="#a96b08"/><stop offset="1" stop-color="#f5ce58"/></linearGradient><linearGradient id="k" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#292a30"/><stop offset="1" stop-color="#08090d"/></linearGradient></defs>
-<rect width="1536" height="1000" fill="#fff"/>
-<g transform="translate(130 0)">
-<path d="M245 555 565 40h120L1000 555H815L625 175 425 555Z" fill="url(#k)"/>
-<path d="M565 40h120L800 230 680 300 625 175Z" fill="url(#g)"/>
-<path d="M245 555Q610 135 1260 185Q910 165 390 555Z" fill="url(#g)"/>
-<path d="M450 555h520l-40-40V365l-55-40v230h-40V300l-60-40v295h-40V325l-60 35v195h-45V405l-65 40v110h-115Z" fill="url(#k)"/>
-<path d="M260 555h725" stroke="#fff" stroke-width="8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
+<title id="title">ATLAS — أطلس للكونكريت</title>
+<desc id="desc">شعار أطلس الذهبي ثلاثي الأبعاد، وتحته أطلس للكونكريت بالعربية وATLAS CONCRETE بالإنجليزية، ثم للخرسانة الجاهزة والمقاولات العامة</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fff7c7"/><stop offset=".18" stop-color="#f8d66b"/><stop offset=".42" stop-color="#d49a25"/><stop offset=".68" stop-color="#8f5a0b"/><stop offset=".86" stop-color="#e9b943"/><stop offset="1" stop-color="#fff0a6"/></linearGradient>
+ <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9d7"/><stop offset=".28" stop-color="#f4cd58"/><stop offset=".6" stop-color="#c58a1c"/><stop offset="1" stop-color="#70430a"/></linearGradient>
+ <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a3510"/><stop offset="1" stop-color="#17130a"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-30%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="13" dx="4" result="off"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1600" height="760" fill="#fff" fill-opacity="0"/>
+<g filter="url(#shadow)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" letter-spacing="12">
+ <text x="804" y="370" font-size="300" fill="url(#dark)" stroke="#5d3c08" stroke-width="12" paint-order="stroke">ATLAS</text>
+ <text x="800" y="350" font-size="300" fill="url(#face)" stroke="url(#gold)" stroke-width="5" paint-order="stroke">ATLAS</text>
+ <path d="M390 390H1210" stroke="#f1cc66" stroke-width="5" opacity=".9"/>
 </g>
-<text x="768" y="700" text-anchor="middle" direction="rtl" font-family="Arial,Tahoma,sans-serif" font-size="112" font-weight="900" fill="#17181d">أطلس للكونكريت</text>
-<text x="768" y="835" text-anchor="middle" font-family="Arial,sans-serif" font-size="145" font-weight="900" letter-spacing="8" fill="#17181d">ATLAS</text>
-<path d="M105 825h245m1036 0h245" stroke="url(#g)" stroke-width="9"/>
-<text x="768" y="920" text-anchor="middle" font-family="Arial,sans-serif" font-size="49" font-weight="700" letter-spacing="14" fill="#17181d">READY MIX CONCRETE</text>
-<path d="M280 970Q768 875 1256 970" fill="none" stroke="url(#g)" stroke-width="12"/>
+<g font-family="Tahoma,Arial,sans-serif" font-weight="800" fill="#171717">
+ <text x="1190" y="500" text-anchor="end" direction="rtl" font-size="76">أطلس للكونكريت</text>
+ <text x="410" y="500" text-anchor="start" font-family="Arial,sans-serif" font-size="72" letter-spacing="2">ATLAS CONCRETE</text>
+</g>
+<path d="M230 548H1370" stroke="url(#gold)" stroke-width="5"/>
+<text x="800" y="645" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="65" font-weight="700" fill="#242424">للخرسانة الجاهزة والمقاولات العامة</text>
 </svg>
