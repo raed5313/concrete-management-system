@@ -4456,6 +4456,10 @@ function receiptLoad(loadId) {
            .atlas-receipt-fields td,.atlas-receipt-fields td:first-child,.atlas-receipt-fields td:last-child{font-size:14px!important;line-height:1.35!important}
            .atlas-load-receipt .head{padding:0 0 2mm!important;margin:0 auto 2mm!important;border-bottom:1px solid #333;width:100%}
           .atlas-load-receipt .title{border:1px solid #222!important;background:#fff!important;color:#111!important;padding:3px 6px!important;margin:1mm 0 3mm!important;font-size:14px!important;line-height:1.2!important}
+          /* ضبط أحجام عنوان الوصل ونوع الصب ورقم أمر التجهيز */
+          .atlas-load-receipt .title{font-size:12px!important;line-height:1.1!important}
+          .atlas-receipt-fields tr:first-child td:last-child{font-size:15px!important;font-weight:800!important}
+          .atlas-receipt-fields tr:nth-child(5) td:last-child{font-size:12px!important}
           .atlas-receipt-fields{width:100%;border-collapse:collapse!important;border:0!important;margin:0 0 3mm!important}
           .atlas-receipt-fields tr{height:8mm!important}
           .atlas-receipt-fields td{border:0!important;border-bottom:1px dashed #999!important;padding:2mm 1mm!important;font-size:12px!important;line-height:1.25!important;color:#111!important}
@@ -4498,7 +4502,7 @@ function receiptLoad(loadId) {
           <tr><td>نوع الصب:</td><td>${esc(o.pour || '—')}</td></tr>
           <tr><td>رقم المضخة:</td><td>${esc(o.pump || '—')}</td></tr>
           <tr><td>المواصفة (Mix):</td><td>${esc(o.grade || '—')}</td></tr>
-          <tr><td>الكمية المسلمة في هذه النقلة:</td><td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(3)} m³</bdi></td></tr>
+          <tr><td>الكمية المسلمة في هذه النقلة:</td><td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(2)} m³</bdi></td></tr>
           <tr><td>اسم السائق:</td><td>${esc(l.driver || '—')}</td></tr>
           <tr><td>رمز الآلية:</td><td>${esc(vehicleReceiptCode)}</td></tr>
         </table>
