@@ -1,22 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 820" role="img" aria-labelledby="title desc">
 <title id="title">ATLAS — أطلس للكونكريت</title>
-<desc id="desc">شعار أطلس الذهبي ثلاثي الأبعاد، وتحته أطلس للكونكريت بالعربية وATLAS CONCRETE بالإنجليزية، ثم للخرسانة الجاهزة والمقاولات العامة</desc>
+<desc id="desc">شعار أطلس للكونكريت: رمز معماري بقوس ذهبي وأسود، كلمة ATLAS، الاسم بالعربية والإنجليزية، والعبارة التعريفية</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fff7c7"/><stop offset=".18" stop-color="#f8d66b"/><stop offset=".42" stop-color="#d49a25"/><stop offset=".68" stop-color="#8f5a0b"/><stop offset=".86" stop-color="#e9b943"/><stop offset="1" stop-color="#fff0a6"/></linearGradient>
- <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff9d7"/><stop offset=".28" stop-color="#f4cd58"/><stop offset=".6" stop-color="#c58a1c"/><stop offset="1" stop-color="#70430a"/></linearGradient>
- <linearGradient id="dark" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4a3510"/><stop offset="1" stop-color="#17130a"/></linearGradient>
- <filter id="shadow" x="-20%" y="-30%" width="140%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="8"/><feOffset dy="13" dx="4" result="off"/><feComponentTransfer><feFuncA type="linear" slope=".48"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff4bd"/><stop offset=".22" stop-color="#f2cc62"/><stop offset=".52" stop-color="#bd8420"/><stop offset=".78" stop-color="#8b5a13"/><stop offset="1" stop-color="#f4d477"/></linearGradient>
+ <linearGradient id="black" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#414141"/><stop offset="1" stop-color="#090909"/></linearGradient>
+ <filter id="depth" x="-20%" y="-30%" width="140%" height="170%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dx="4" dy="8" result="s"/><feComponentTransfer><feFuncA type="linear" slope=".42"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<rect width="1600" height="760" fill="#fff" fill-opacity="0"/>
-<g filter="url(#shadow)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" letter-spacing="12">
- <text x="804" y="370" font-size="300" fill="url(#dark)" stroke="#5d3c08" stroke-width="12" paint-order="stroke">ATLAS</text>
- <text x="800" y="350" font-size="300" fill="url(#face)" stroke="url(#gold)" stroke-width="5" paint-order="stroke">ATLAS</text>
- <path d="M390 390H1210" stroke="#f1cc66" stroke-width="5" opacity=".9"/>
+<g transform="translate(800 24)" filter="url(#depth)">
+ <path d="M-178 168V105C-178 6 -101 -54 0 -54S178 6 178 105V168" fill="none" stroke="url(#gold)" stroke-width="18" stroke-linecap="round"/>
+ <path d="M-146 168V112C-146 29 -84 -20 0 -20S146 29 146 112V168" fill="none" stroke="url(#black)" stroke-width="12"/>
+ <path d="M-112 168V92H-66V168M-42 168V42H42V168M66 168V92H112V168" fill="url(#black)" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M-25 68H25M-25 94H25M-25 120H25" stroke="#f4d477" stroke-width="6"/>
+ <path d="M-190 176H190" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/>
 </g>
-<g font-family="Tahoma,Arial,sans-serif" font-weight="800" fill="#171717">
- <text x="1190" y="500" text-anchor="end" direction="rtl" font-size="76">أطلس للكونكريت</text>
- <text x="410" y="500" text-anchor="start" font-family="Arial,sans-serif" font-size="72" letter-spacing="2">ATLAS CONCRETE</text>
+<g filter="url(#depth)" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" letter-spacing="10">
+ <text x="806" y="430" font-size="286" fill="url(#black)" stroke="#6e4b16" stroke-width="12" paint-order="stroke">ATLAS</text>
+ <text x="800" y="416" font-size="286" fill="url(#gold)" stroke="#e4bd59" stroke-width="4" paint-order="stroke">ATLAS</text>
 </g>
-<path d="M230 548H1370" stroke="url(#gold)" stroke-width="5"/>
-<text x="800" y="645" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="65" font-weight="700" fill="#242424">للخرسانة الجاهزة والمقاولات العامة</text>
+<path d="M260 470H1340" stroke="url(#gold)" stroke-width="5"/>
+<g fill="#171717">
+ <text x="1280" y="570" text-anchor="end" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="76" font-weight="800">أطلس للكونكريت</text>
+ <text x="320" y="570" text-anchor="start" font-family="Arial,sans-serif" font-size="70" font-weight="800" letter-spacing="2">ATLAS CONCRETE</text>
+</g>
+<path d="M330 625H1270" stroke="url(#gold)" stroke-width="4"/>
+<text x="800" y="730" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif" font-size="62" font-weight="700" fill="#242424">للخرسانة الجاهزة والمقاولات العامة</text>
 </svg>
