@@ -5803,7 +5803,58 @@ body{background:#ffffff!important}
  #concrete_returns .atlas-returns-query{grid-column:span 2}
  #concrete_returns .atlas-returns-search-actions{grid-column:span 2}
 }
-</style></body>
+</style>
+<style id="atlas-gold-glow-entry-cards-final">
+/* Gold glowing information-entry panels — highest-priority override */
+#modal:not(.hidden)>.panel,
+#modal>.panel,
+#mainApp .form-card,
+#mainApp .form-section,
+#mainApp .entry-card,
+#mainApp .data-entry-card,
+#concrete_returns .atlas-returns-form{
+  background:linear-gradient(135deg,#fff9e6 0%,#f6e2a5 42%,#e7c15c 100%)!important;
+  color:#352606!important;
+  border:1px solid #d5a126!important;
+  box-shadow:0 0 0 1px rgba(255,226,145,.8),0 0 16px rgba(231,181,55,.72),0 0 32px rgba(218,164,30,.34),inset 0 1px 0 #fff!important;
+  border-radius:15px!important;
+}
+#modal>.panel:before,
+#mainApp .form-card:before,
+#mainApp .form-section:before,
+#mainApp .entry-card:before,
+#mainApp .data-entry-card:before{
+  background:linear-gradient(90deg,#fff4bd,#d99c16,#fff0a0,#c88a08)!important;
+  box-shadow:0 0 14px rgba(224,170,35,.9)!important;
+}
+#modal>.panel #modalTitle,
+#modal>.panel h2,#modal>.panel h3,
+#concrete_returns .atlas-returns-form .atlas-returns-form-title{
+  color:#76500a!important;
+}
+#modal>.panel label,
+#mainApp .form-card label,#mainApp .form-section label,
+#mainApp .entry-card label,#mainApp .data-entry-card label,
+#concrete_returns .atlas-returns-form label{
+  color:#49360b!important;
+  font-weight:700!important;
+}
+#modal>.panel input,#modal>.panel select,#modal>.panel textarea,
+#concrete_returns .atlas-returns-form input,
+#concrete_returns .atlas-returns-form select,
+#concrete_returns .atlas-returns-form textarea{
+  background:linear-gradient(180deg,#fffdf6,#fff4d6)!important;
+  color:#241b08!important;
+  border:1px solid #c99a2c!important;
+  box-shadow:inset 0 1px 3px rgba(95,66,5,.12),0 0 5px rgba(218,164,30,.2)!important;
+}
+#modal>.panel input:focus,#modal>.panel select:focus,#modal>.panel textarea:focus{
+  outline:2px solid #d99c16!important;
+  box-shadow:0 0 0 3px rgba(217,156,22,.18),0 0 12px rgba(217,156,22,.42)!important;
+}
+</style>
+
+</body>
 
 <style id="atlas-order-card-loads-layout-20261128">
 /* ATLAS order-card layout update: load card is nested before additive and actions */
