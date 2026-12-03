@@ -67,6 +67,10 @@ jobs:
               'ATLAS B · BRANCH B'
           )
           html = html.replace(
+              '<div class="atlas-branch-caption" aria-label="معمل A"><span class="atlas-branch-a">خرسانة A</span></div>',
+              '<div class="atlas-branch-caption" aria-label="معمل B"><span class="atlas-branch-b">خرسانة B</span></div>'
+          )
+          html = html.replace(
               'شركة أطلس للكونكريت الجاهز · ATLAS CONCRETE</div>',
               'شركة أطلس للكونكريت الجاهز · ATLAS CONCRETE · BRANCH B</div>'
           )
