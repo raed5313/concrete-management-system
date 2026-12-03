@@ -6575,3 +6575,43 @@ body{background:#ffffff!important}
 }
 
 </style>
+
+
+<style id="atlas-gray-glow-entry-cards">
+/* بطاقات إدخال المعلومات بالرمادي المعدني المشع مع الحفاظ على ألوان الخانات */
+#modal:not(.hidden)>.panel,
+#modal>.panel,
+#mainApp .form-card,
+#mainApp .form-section,
+#mainApp .entry-card,
+#mainApp .data-entry-card,
+#concrete_returns .atlas-returns-form{
+ background:linear-gradient(145deg,#f1f3f5 0%,#cbd1d8 48%,#aeb7c1 100%)!important;
+ background-image:linear-gradient(145deg,#f1f3f5 0%,#cbd1d8 48%,#aeb7c1 100%)!important;
+ color:#26313b!important;
+ border:1px solid #8996a3!important;
+ box-shadow:0 0 0 1px rgba(255,255,255,.72),0 0 13px rgba(177,190,202,.85),0 0 27px rgba(125,140,155,.38),inset 0 1px 0 #fff!important;
+ border-radius:15px!important;
+}
+#modal>.panel:before,
+#mainApp .form-card:before,
+#mainApp .form-section:before,
+#mainApp .entry-card:before,
+#mainApp .data-entry-card:before{
+ background:linear-gradient(90deg,#fff,#aeb8c2,#eef1f4,#8996a3)!important;
+ box-shadow:0 0 13px rgba(157,171,185,.9)!important;
+}
+#modal>.panel #modalTitle,
+#modal>.panel h2,#modal>.panel h3,
+#concrete_returns .atlas-returns-form .atlas-returns-form-title,
+#mainApp .form-card h2,#mainApp .form-card h3,
+#mainApp .form-section h2,#mainApp .form-section h3,
+#mainApp .entry-card h2,#mainApp .entry-card h3,
+#mainApp .data-entry-card h2,#mainApp .data-entry-card h3{
+ color:#26313b!important;text-shadow:0 1px 0 rgba(255,255,255,.85)!important;
+}
+#modal>.panel label,
+#mainApp .form-card label,#mainApp .form-section label,
+#mainApp .entry-card label,#mainApp .data-entry-card label,
+#concrete_returns .atlas-returns-form label{color:#35414d!important}
+</style>
