@@ -6597,6 +6597,58 @@ body{background:#ffffff!important}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -3px 5px rgba(0,0,0,.3),0 4px 0 #28121a,0 6px 10px rgba(0,0,0,.3)!important
 }
 
+/* ATLAS sidebar: flat 2D navigation, no 3D effects */
+#mainApp aside.side{
+ background:#19163f!important;
+ border-left:1px solid #34305f!important;
+ box-shadow:none!important;
+}
+#mainApp aside.side nav#nav>button,
+#mainApp aside.side nav#nav>a{
+ background:#292653!important;
+ border:1px solid #45416f!important;
+ border-radius:8px!important;
+ color:#f1efff!important;
+ text-shadow:none!important;
+ box-shadow:none!important;
+ transform:none!important;
+ transition:background-color .15s ease,border-color .15s ease,color .15s ease!important;
+}
+#mainApp aside.side nav#nav>button:hover,
+#mainApp aside.side nav#nav>a:hover{
+ background:#373365!important;
+ border-color:#7770a8!important;
+ box-shadow:none!important;
+ transform:none!important;
+ filter:none!important;
+}
+#mainApp aside.side nav#nav>button:active,
+#mainApp aside.side nav#nav>a:active{
+ background:#222044!important;
+ box-shadow:none!important;
+ transform:none!important;
+}
+#mainApp aside.side nav#nav>button.active,
+#mainApp aside.side nav#nav>a.active{
+ background:#80651f!important;
+ color:#fff9df!important;
+ border:1px solid #b99b4d!important;
+ box-shadow:none!important;
+ text-shadow:none!important;
+}
+#mainApp aside.side .brand,
+#mainApp aside.side .user-info,
+#mainApp aside.side .side-logout-footer,
+#mainApp aside.side .side-logout-footer button{
+ box-shadow:none!important;
+ text-shadow:none!important;
+ transform:none!important;
+}
+#mainApp aside.side .side-logout-footer button{
+ background:#48232c!important;
+ border:1px solid #713d48!important;
+}
+
 /* Branch labels beneath the ATLAS sidebar logo */
 #mainApp aside.side .atlas-branch-caption{
  display:flex!important;justify-content:center!important;align-items:center!important;
