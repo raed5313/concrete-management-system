@@ -2142,31 +2142,41 @@ setTimeout(()=>$('toast').style.display='none',2500);
 async function save(){
     render();
     if (!['manager','accountant'].includes(currentRole)) return true;
-    const persistCentral = async () => {
-      const {data: authData, error: authError} = await supabaseClient.auth.getSession();
-      if (authError) throw authError;
-      const userId = authData && authData.session && authData.session.user ? authData.session.user.id : null;
-      if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
-      const payload = {
-        inventory:data.inventory, invoices:data.invoices, receipts:data.receipts,
-        expenses:data.expenses, employees:data.employees, audit:data.audit,
-        nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
-      };
-      // كتابة مباشرة بأقل استجابة ممكنة: لا نطلب إعادة كامل السجل بعد نجاح الحفظ.
-      // يبقى تسلسل الحفظ المركزي محفوظاً لمنع الكتابة فوق تحديث أحدث.
-      const {error} = await supabaseClient.from('company_app_data')
-        .upsert({branch_id:ATLAS_BRANCH_ID, id:true, payload, updated_by:userId, updated_at:new Date().toISOString()}, {onConflict:'branch_id,id'});
-      if (error) throw error;
-      return true;
-    };
-    window.sadaCentralSaveQueue = (window.sadaCentralSaveQueue || Promise.resolve())
-      .then(persistCentral, persistCentral)
-      .catch(err => {
-        console.error('Central save failed:', err);
-        toast('تعذر الحفظ المركزي: ' + (err.message || 'تحقق من الاتصال'));
-        return false;
-      });
-    return window.sadaCentralSaveQueue;
+
+    // دمج عمليات الحفظ المتقاربة في كتابة سحابية واحدة بأحدث لقطة للبيانات.
+    // كل مستدعٍ ينتظر نتيجة الحفظ الفعلية، مع إبقاء الكتابات متسلسلة لمنع تعارض التحديثات.
+    if (!window.sadaCentralSaveWaiters) window.sadaCentralSaveWaiters = [];
+    const savePromise = new Promise(resolve => window.sadaCentralSaveWaiters.push(resolve));
+    if (!window.sadaCentralSaveTimer) {
+      window.sadaCentralSaveTimer = setTimeout(() => {
+        window.sadaCentralSaveTimer = null;
+        const waiters = window.sadaCentralSaveWaiters.splice(0);
+        const persistCentral = async () => {
+          const {data: authData, error: authError} = await supabaseClient.auth.getSession();
+          if (authError) throw authError;
+          const userId = authData?.session?.user?.id;
+          if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
+          const payload = {
+            inventory:data.inventory, invoices:data.invoices, receipts:data.receipts,
+            expenses:data.expenses, employees:data.employees, audit:data.audit,
+            nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
+          };
+          const {error} = await supabaseClient.from('company_app_data')
+            .upsert({branch_id:ATLAS_BRANCH_ID, id:true, payload, updated_by:userId, updated_at:new Date().toISOString()}, {onConflict:'branch_id,id'});
+          if (error) throw error;
+          return true;
+        };
+        window.sadaCentralSaveQueue = (window.sadaCentralSaveQueue || Promise.resolve())
+          .then(persistCentral, persistCentral)
+          .then(() => waiters.forEach(resolve => resolve(true)))
+          .catch(err => {
+            console.error('Central save failed:', err);
+            toast('تعذر الحفظ المركزي: ' + (err.message || 'تحقق من الاتصال'));
+            waiters.forEach(resolve => resolve(false));
+          });
+      }, 90);
+    }
+    return savePromise;
 }
 
 function tableRows(a,fn,n=4){
