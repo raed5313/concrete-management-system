@@ -1267,6 +1267,34 @@ const fmt=n=>{
  return value.toLocaleString('en-US',{maximumFractionDigits:3}).replace(/,/g,'،');
 };
 
+// فهرسة الحمولات مرة واحدة لكل نسخة بيانات لتجنب مسح جميع الحمولات لكل أمر.
+let atlasLoadIndexCache=null;
+function atlasGetLoadIndex(){
+  if(atlasLoadIndexCache&&atlasLoadIndexCache.orders===data.orders&&atlasLoadIndexCache.loads===data.loads)return atlasLoadIndexCache;
+  const byId=new Map(),byNo=new Map(),legacyByNo=new Map(),orderNoCounts=new Map();
+  (data.orders||[]).forEach(o=>{const n=String(o.no);orderNoCounts.set(n,(orderNoCounts.get(n)||0)+1);});
+  (data.loads||[]).forEach(l=>{
+    const id=String(l.orderId||''),no=String(l.orderNo||'');
+    if(id){if(!byId.has(id))byId.set(id,[]);byId.get(id).push(l);}
+    if(!byNo.has(no))byNo.set(no,[]);byNo.get(no).push(l);
+    if(!id){if(!legacyByNo.has(no))legacyByNo.set(no,[]);legacyByNo.get(no).push(l);}
+  });
+  atlasLoadIndexCache={orders:data.orders,loads:data.loads,byId,byNo,legacyByNo,orderNoCounts};
+  return atlasLoadIndexCache;
+}
+function atlasLoadsForOrder(order,reportMode=false){
+  const index=atlasGetLoadIndex(),id=String(order.id||''),no=String(order.no||'');
+  const matched=(id?(index.byId.get(id)||[]):[]).slice();
+  if(reportMode){
+    if(index.orderNoCounts.get(no)===1)matched.push(...(index.legacyByNo.get(no)||[]));
+  }else if(!id){
+    matched.push(...(index.byNo.get(no)||[]));
+  }else{
+    matched.push(...(index.legacyByNo.get(no)||[]));
+  }
+  return matched;
+}
+
 // تنسيق الأرقام الظاهرة بفواصل الآلاف العربية دون تغيير القيم المخزنة أو حقول الإدخال
 function formatAtlasNumberTextNode(node){
   if(!node || node.nodeType!==Node.TEXT_NODE) return;
@@ -1282,14 +1310,30 @@ function formatVisibleThousands(root=document.body){
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
   while(walker.nextNode()) formatAtlasNumberTextNode(walker.currentNode);
 }
+// اجمع تغييرات DOM في إطار واحد بدلاً من إعادة فحص كل عنصر مضاف على حدة.
+const atlasPendingFormatRoots=new Set();
+let atlasFormatFrame=0;
 const atlasNumberObserver=new MutationObserver(records=>{
   records.forEach(record=>{
-    if(record.type==='childList') record.addedNodes.forEach(node=>{
-      if(node.nodeType===Node.TEXT_NODE) formatAtlasNumberTextNode(node);
-      else if(node.nodeType===Node.ELEMENT_NODE) formatVisibleThousands(node);
-    });
-    else if(record.type==='characterData') formatAtlasNumberTextNode(record.target);
+    if(record.type==='childList'){
+      record.addedNodes.forEach(node=>{
+        if(node.nodeType===Node.TEXT_NODE) formatAtlasNumberTextNode(node);
+        else if(node.nodeType===Node.ELEMENT_NODE) atlasPendingFormatRoots.add(node);
+      });
+    }else if(record.type==='characterData'){
+      formatAtlasNumberTextNode(record.target);
+    }
   });
+  if(atlasPendingFormatRoots.size&&!atlasFormatFrame){
+    const schedule=window.requestAnimationFrame||((fn)=>setTimeout(fn,16));
+    atlasFormatFrame=schedule(()=>{
+      atlasFormatFrame=0;
+      const roots=Array.from(atlasPendingFormatRoots);
+      atlasPendingFormatRoots.clear();
+      const topRoots=roots.filter(node=>!roots.some(other=>other!==node&&other.contains(node)));
+      topRoots.forEach(formatVisibleThousands);
+    });
+  }
 });
 if(document.body){
   formatVisibleThousands();
@@ -2355,7 +2399,7 @@ const hay=[o.no,o.customer,o.site,o.pour,o.grade,o.status,o.phone].join(' ').toL
 return (!from||(orderDate&&orderDate>=from))&&(!to||(orderDate&&orderDate<=to))&&(!status||String(o.status||'')===status)&&(!q||hay.includes(q));
 }).slice().reverse(),
 o=>{
-let ls = data.loads.filter(l => (l.orderId && o.id) ? String(l.orderId) === String(o.id) : String(l.orderNo) === String(o.no));
+let ls = atlasLoadsForOrder(o);
 let totalLoadQty = ls.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
 const qtyA = ls.filter(l => !isBBranchLoad(l)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
 const qtyB = ls.filter(isBBranchLoad).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
@@ -4765,11 +4809,7 @@ function reportLoadDateTime(value){
 }
 
 function reportLoadsForOrder(order){
-  const sameNo=(data.orders||[]).filter(o=>String(o.no)===String(order.no));
-  return (data.loads||[]).filter(l=>{
-    if(l.orderId)return String(l.orderId)===String(order.id);
-    return sameNo.length===1&&String(l.orderNo)===String(order.no);
-  });
+  return atlasLoadsForOrder(order,true);
 }
 function reportDriverStats(orders){
   const map=new Map();
