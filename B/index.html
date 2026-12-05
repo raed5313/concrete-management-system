@@ -4613,7 +4613,7 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .atlas-receipt-fields td{height:8mm!important;padding:1mm 1mm!important;vertical-align:middle!important}
           /* تكبير رمز الفرع بجانب رقم وصل التجهيز وتقوية خط الكليشة السفلية */
           .atlas-load-receipt .title .atlas-receipt-branch-letter{font-size:16px!important;font-weight:900!important;line-height:1!important;display:inline-block!important;margin-inline:2px!important}
-          .atlas-load-receipt .foot{font-weight:800!important;-webkit-text-stroke:.12px currentColor!important}
+          .atlas-load-receipt .foot{font-size:13px!important;font-weight:400!important;-webkit-text-stroke:0!important;text-shadow:none!important;line-height:1.9!important}
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
@@ -4629,7 +4629,7 @@ function receiptLoad(loadId) {
         </table>
         <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong><div class="atlas-receipt-load-sequence">${esc(loadLabel)}</div></div>
          <div class="sign" style="direction:ltr;margin-top:3px"><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع الزبون<br><br>....................</div><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع المعمل<br><br>....................</div></div>
-         <div class="foot" style="border:1px solid #b28a29;border-radius:5px;padding:9px 10px;margin-top:6px;color:#303030;font-size:14px!important;font-weight:700;line-height:1.9;text-align:center;background:#fffdf6">نشكركم على اختياركم لنا. نؤكد التزامنا بتقديم أعلى معايير الجودة والمواصفات المتفق عليها. لأي ملاحظات أو استفسارات، يرجى عدم التردد في التواصل معنا.</div>
+         <div class="foot" style="border:1px solid #b28a29;border-radius:5px;padding:9px 10px;margin-top:6px;color:#303030;font-size:13px!important;font-weight:400!important;line-height:1.9;text-align:center;background:#fffdf6">نشكركم على اختياركم لنا. نؤكد التزامنا بتقديم أعلى معايير الجودة والمواصفات المتفق عليها. لأي ملاحظات أو استفسارات، يرجى عدم التردد في التواصل معنا.</div>
       </div>`);
 }
 
