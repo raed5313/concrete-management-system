@@ -1270,7 +1270,7 @@ const fmt=n=>{
 // فهرسة الحمولات مرة واحدة لكل نسخة بيانات لتجنب مسح جميع الحمولات لكل أمر.
 let atlasLoadIndexCache=null;
 function atlasGetLoadIndex(){
-  if(atlasLoadIndexCache&&atlasLoadIndexCache.orders===data.orders&&atlasLoadIndexCache.loads===data.loads)return atlasLoadIndexCache;
+  if(atlasLoadIndexCache&&atlasLoadIndexCache.orders===data.orders&&atlasLoadIndexCache.loads===data.loads&&atlasLoadIndexCache.ordersLength===data.orders.length&&atlasLoadIndexCache.loadsLength===data.loads.length)return atlasLoadIndexCache;
   const byId=new Map(),byNo=new Map(),legacyByNo=new Map(),orderNoCounts=new Map();
   (data.orders||[]).forEach(o=>{const n=String(o.no);orderNoCounts.set(n,(orderNoCounts.get(n)||0)+1);});
   (data.loads||[]).forEach(l=>{
@@ -1279,7 +1279,7 @@ function atlasGetLoadIndex(){
     if(!byNo.has(no))byNo.set(no,[]);byNo.get(no).push(l);
     if(!id){if(!legacyByNo.has(no))legacyByNo.set(no,[]);legacyByNo.get(no).push(l);}
   });
-  atlasLoadIndexCache={orders:data.orders,loads:data.loads,byId,byNo,legacyByNo,orderNoCounts};
+  atlasLoadIndexCache={orders:data.orders,loads:data.loads,ordersLength:data.orders.length,loadsLength:data.loads.length,byId,byNo,legacyByNo,orderNoCounts};
   return atlasLoadIndexCache;
 }
 function atlasLoadsForOrder(order,reportMode=false){
