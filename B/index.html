@@ -4585,7 +4585,16 @@ function receiptLoad(loadId) {
             .atlas-receipt-fields tr{height:8.5mm!important}
             .atlas-receipt-fields td{padding:2mm 1mm!important}
           }
-          /* رقم المضخة في وصل التجهيز باللون البنفسجي */
+          /* تكبير رقم المضخة والكليشة أسفل التواقيع في وصل التجهيز */
+.atlas-load-receipt .atlas-receipt-fields tr:nth-child(6) td:last-child{
+ font-size:15px!important;
+ line-height:1.4!important;
+}
+.atlas-load-receipt .foot{
+ font-size:13px!important;
+ line-height:1.8!important;
+}
+/* رقم المضخة في وصل التجهيز باللون البنفسجي */
 .atlas-load-receipt .atlas-receipt-fields tr:nth-child(6) td:last-child{
  color:#7b2cbf!important;
  font-weight:800!important;
