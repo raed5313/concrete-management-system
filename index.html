@@ -4655,6 +4655,8 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .foot{font-size:13px!important;font-weight:400!important;-webkit-text-stroke:.02px currentColor!important;text-shadow:none!important;line-height:1.9!important}
           /* رفع حجم رقم الكمية المتراكمة في وصل التجهيز بنسبة 2% فقط */
           .atlas-load-receipt .atlas-receipt-total strong{font-size:20.8px!important}
+          /* تخفيف سماكة الرقم الأحمر قليلاً مع الحفاظ على حجمه ولونه */
+          .atlas-load-receipt .atlas-receipt-total strong{font-weight:800!important;-webkit-text-stroke:.1px currentColor!important}
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
