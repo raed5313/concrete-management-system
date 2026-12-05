@@ -2141,12 +2141,11 @@ async function save(){
         expenses:data.expenses, employees:data.employees, audit:data.audit,
         nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
       };
-      const {data: savedRow, error} = await supabaseClient.from('company_app_data')
-        .upsert({branch_id:ATLAS_BRANCH_ID, id:true, payload, updated_by:userId, updated_at:new Date().toISOString()}, {onConflict:'branch_id,id'})
-        .select('id,updated_at')
-        .single();
+      // كتابة مباشرة بأقل استجابة ممكنة: لا نطلب إعادة كامل السجل بعد نجاح الحفظ.
+      // يبقى تسلسل الحفظ المركزي محفوظاً لمنع الكتابة فوق تحديث أحدث.
+      const {error} = await supabaseClient.from('company_app_data')
+        .upsert({branch_id:ATLAS_BRANCH_ID, id:true, payload, updated_by:userId, updated_at:new Date().toISOString()}, {onConflict:'branch_id,id'});
       if (error) throw error;
-      if (!savedRow || savedRow.id !== true) throw new Error('لم تؤكد قاعدة البيانات حفظ السجل المركزي');
       return true;
     };
     window.sadaCentralSaveQueue = (window.sadaCentralSaveQueue || Promise.resolve())
