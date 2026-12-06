@@ -1,0 +1,22 @@
+{
+  "id": "./?atlasApp=plant",
+  "name": "ATLAS PLANT",
+  "short_name": "ATLAS PLANT",
+  "description": "تطبيق تشغيل المعمل وتسجيل الحمولات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?role=plant",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "./icons/atlas.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

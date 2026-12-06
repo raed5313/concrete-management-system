@@ -1,0 +1,22 @@
+{
+  "id": "./?atlasApp=manager",
+  "name": "ATLAS MANAGER",
+  "short_name": "ATLAS MANAGER",
+  "description": "تطبيق إدارة نظام أطلس",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?role=manager",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "./icons/atlas.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
