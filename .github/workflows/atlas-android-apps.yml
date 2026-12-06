@@ -13,20 +13,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+      - name: Verify Android runner tools
+        run: |
+          java -version
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          test -d "${ANDROID_HOME}/platform-tools"
+          test -x "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
+      - name: Install Gradle 8.9
+        run: |
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+          unzip -q /tmp/gradle.zip -d /tmp
+          /tmp/gradle-8.9/bin/gradle --version
 
-      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK platform and build tools
+        run: |
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+          "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Assemble role APKs
         working-directory: android-apk
-        run: gradle --no-daemon assembleDebug
+        run: /tmp/gradle-8.9/bin/gradle --no-daemon assembleDebug
 
       - name: Stage APK downloads
         run: |
@@ -34,6 +41,7 @@ jobs:
           cp android-apk/app/build/outputs/apk/manager/debug/app-manager-debug.apk release-apks/ATLAS-MANAGER.apk
           cp android-apk/app/build/outputs/apk/plant/debug/app-plant-debug.apk release-apks/ATLAS-PLANT.apk
           cp android-apk/app/build/outputs/apk/accountant/debug/app-accountant-debug.apk release-apks/ATLAS-ACCOUNTANT.apk
+          ls -lh release-apks
 
       - uses: actions/upload-artifact@v4
         with:
