@@ -2,7 +2,11 @@ package com.atlas.concrete;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Message;
 import android.content.Context;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -18,12 +22,20 @@ import android.print.PrintManager;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private WebView popupWebView;
+    private FrameLayout rootLayout;
 
     public class AtlasPrintBridge {
+        private final WebView sourceView;
+
+        AtlasPrintBridge(WebView source) {
+            sourceView = source;
+        }
+
         @JavascriptInterface
         public void printPage() {
             runOnUiThread(() -> {
-                if (webView == null) return;
+                if (sourceView == null || sourceView != webView && sourceView != popupWebView) return;
                 PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 if (printManager == null) return;
                 PrintAttributes attributes = new PrintAttributes.Builder()
@@ -31,11 +43,82 @@ public class MainActivity extends Activity {
                     .build();
                 printManager.print(
                     "ATLAS",
-                    webView.createPrintDocumentAdapter("ATLAS"),
+                    sourceView.createPrintDocumentAdapter("ATLAS"),
                     attributes
                 );
             });
         }
+    }
+
+    private void installPrintSupport(WebView view, String url) {
+        if (url != null && url.startsWith("https://raed5313.github.io/")) {
+            view.addJavascriptInterface(new AtlasPrintBridge(view), "AtlasNativePrint");
+            view.evaluateJavascript(
+                "(function(){window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};})();",
+                null
+            );
+        }
+    }
+
+    private void closePopupWindow(WebView window) {
+        if (popupWebView == null || window != popupWebView) return;
+        rootLayout.removeView(popupWebView);
+        popupWebView.stopLoading();
+        popupWebView.destroy();
+        popupWebView = null;
+        webView.setVisibility(View.VISIBLE);
+    }
+
+    private WebChromeClient createMainChromeClient() {
+        return new WebChromeClient() {
+            @Override
+            public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
+                if (popupWebView != null || rootLayout == null) return false;
+
+                WebView child = new WebView(MainActivity.this);
+                popupWebView = child;
+                child.setBackgroundColor(Color.WHITE);
+
+                WebSettings childSettings = child.getSettings();
+                childSettings.setJavaScriptEnabled(true);
+                childSettings.setDomStorageEnabled(true);
+                childSettings.setDatabaseEnabled(true);
+                childSettings.setLoadWithOverviewMode(true);
+                childSettings.setUseWideViewPort(true);
+                childSettings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+                childSettings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+
+                child.setWebViewClient(new WebViewClient() {
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                        return false;
+                    }
+
+                    @Override
+                    public void onPageFinished(WebView view, String url) {
+                        super.onPageFinished(view, url);
+                        installPrintSupport(view, url);
+                    }
+                });
+                child.setWebChromeClient(new WebChromeClient() {
+                    @Override
+                    public void onCloseWindow(WebView window) {
+                        closePopupWindow(window);
+                    }
+                });
+
+                rootLayout.addView(child, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                ));
+                webView.setVisibility(View.GONE);
+
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(child);
+                resultMsg.sendToTarget();
+                return true;
+            }
+        };
     }
 
     @Override
@@ -43,9 +126,15 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(Color.rgb(9, 13, 18));
         getWindow().setNavigationBarColor(Color.rgb(9, 13, 18));
+
+        rootLayout = new FrameLayout(this);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.rgb(9, 13, 18));
-        setContentView(webView);
+        rootLayout.addView(webView, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT
+        ));
+        setContentView(rootLayout);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -57,6 +146,8 @@ public class MainActivity extends Activity {
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         // Always request the latest hosted ATLAS interface instead of stale WebView cache.
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        settings.setSupportMultipleWindows(true);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
         webView.clearCache(true);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             ServiceWorkerController.getInstance()
@@ -66,8 +157,7 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
-        webView.addJavascriptInterface(new AtlasPrintBridge(), "AtlasNativePrint");
-        webView.setWebChromeClient(new WebChromeClient());
+        webView.setWebChromeClient(createMainChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -77,12 +167,7 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                if (url != null && url.startsWith("https://raed5313.github.io/")) {
-                    view.evaluateJavascript(
-                        "(function(){window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};})();",
-                        null
-                    );
-                }
+                installPrintSupport(view, url);
             }
         });
         if (savedInstanceState == null) {
@@ -100,6 +185,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (popupWebView != null) {
+            closePopupWindow(popupWebView);
+            return;
+        }
         if (webView == null) {
             super.onBackPressed();
             return;
@@ -126,6 +215,10 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (popupWebView != null) {
+            popupWebView.destroy();
+            popupWebView = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
