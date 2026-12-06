@@ -842,9 +842,31 @@ input,button,select,textarea{
 </div>
 <div class="actions">
 <span id="today" class="muted"></span>
+<button class="btn atlas-install-btn" id="atlasInstallButton" type="button" onclick="atlasInstallApp()">⬇ تثبيت ATLAS</button>
 <button class="btn primary" id="globalAddOrderBtn" onclick="openOrder()">＋ أمر تجهيز جديد</button>
 </div>
 </header>
+
+<div id="atlasInstallHelp" class="atlas-install-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="atlasInstallTitle">
+  <div class="atlas-install-card">
+    <button type="button" class="atlas-install-close" onclick="atlasCloseInstallHelp()" aria-label="إغلاق">×</button>
+    <div class="atlas-install-logo">ATLAS</div>
+    <h3 id="atlasInstallTitle">تثبيت تطبيق أطلس</h3>
+    <p id="atlasInstallInstructions">يمكنك إضافة النظام إلى الشاشة الرئيسية وفتحه كتطبيق مستقل.</p>
+    <button type="button" class="btn primary" onclick="atlasCloseInstallHelp()">حسناً</button>
+  </div>
+</div>
+<style>
+.atlas-install-btn{background:linear-gradient(135deg,#3b2c12,#74551b)!important;color:#ffe3a0!important;border:1px solid #c99b36!important;white-space:nowrap}
+.atlas-install-overlay{position:fixed;inset:0;z-index:100000;background:#000b;display:grid;place-items:center;padding:16px}
+.atlas-install-overlay.hidden{display:none!important}
+.atlas-install-card{position:relative;width:min(420px,100%);background:#111a22;color:#f3f7fa;border:1px solid #c99b36;border-radius:18px;padding:26px 20px;text-align:center;box-shadow:0 18px 55px #000b}
+.atlas-install-logo{font-size:28px;font-weight:900;letter-spacing:3px;color:#e4b84f;text-shadow:0 0 15px #b78624}
+.atlas-install-card h3{margin:12px 0;color:#ffe3a0}
+.atlas-install-card p{font-size:14px;line-height:1.9;color:#d7e0e5;margin:12px 0 20px}
+.atlas-install-close{position:absolute;left:10px;top:8px;border:0;background:transparent;color:#fff;font-size:28px;cursor:pointer}
+@media(max-width:560px){.atlas-install-btn{font-size:11px;padding:8px}}
+</style>
 
 <div id="inventoryAlerts"></div>
 
@@ -5114,7 +5136,55 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
 })();
 </script>
 <script>
-if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA registration failed", err))); }
+/* ATLAS installable app: Android, iOS, tablets and desktop browsers. */
+(function(){
+  let deferredInstallPrompt = null;
+  const installButton = () => document.getElementById('atlasInstallButton');
+  const help = () => document.getElementById('atlasInstallHelp');
+  const instructions = () => document.getElementById('atlasInstallInstructions');
+  const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  function refreshInstallButton(){
+    const button = installButton();
+    if(button) button.classList.toggle('hidden', isStandalone());
+  }
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    refreshInstallButton();
+  });
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    refreshInstallButton();
+  });
+  window.atlasCloseInstallHelp = function(){
+    const dialog = help();
+    if(dialog) dialog.classList.add('hidden');
+  };
+  window.atlasInstallApp = async function(){
+    if(isStandalone()) { refreshInstallButton(); return; }
+    if(deferredInstallPrompt){
+      deferredInstallPrompt.prompt();
+      try { await deferredInstallPrompt.userChoice; } catch(error) {}
+      deferredInstallPrompt = null;
+      refreshInstallButton();
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    let message = 'على Android: افتح قائمة المتصفح ⋮ ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n\nعلى الكمبيوتر: افتح قائمة المتصفح وابحث عن «تثبيت ATLAS» أو اضغط رمز التثبيت بجانب شريط العنوان.';
+    if(/iPhone|iPad|iPod/i.test(ua)){
+      message = 'لتثبيت ATLAS على iPhone أو iPad:\n1. افتح النظام في متصفح Safari.\n2. اضغط زر المشاركة (المربع مع السهم للأعلى).\n3. اختر «إضافة إلى الشاشة الرئيسية».\n4. اضغط «إضافة».\n\nسيظهر ATLAS كأيقونة تطبيق على جهازك.';
+    } else if(/Android/i.test(ua)){
+      message = 'لتثبيت ATLAS على Android:\n1. افتح الرابط في Chrome.\n2. اضغط قائمة ⋮ أعلى المتصفح.\n3. اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».\n4. اضغط «تثبيت».';
+    }
+    if(instructions()) instructions().textContent = message;
+    if(help()) help().classList.remove('hidden');
+  };
+  refreshInstallButton();
+  window.addEventListener('pageshow', refreshInstallButton);
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA registration failed", err)));
+  }
+})();
 </script>
 
 <!-- صوت الصلاة على النبي عند فتح نظام أطلس -->
