@@ -1,0 +1,103 @@
+name: ATLAS runtime quality checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-runtime-quality-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-web-entrypoints:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate all ATLAS web entry points and manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import pathlib
+          import subprocess
+          import tempfile
+          from html.parser import HTMLParser
+
+          pages = [
+              "index.html", "manager.html", "plant.html", "accountant.html",
+              "B/index.html", "B/manager.html", "B/plant.html", "B/accountant.html",
+          ]
+          manifests = [
+              "manifest.webmanifest", "manager.webmanifest", "plant.webmanifest", "accountant.webmanifest",
+              "B/manifest.webmanifest", "B/manager.webmanifest", "B/plant.webmanifest", "B/accountant.webmanifest",
+          ]
+          workers = ["service-worker.js", "B/service-worker.js"]
+
+          for name in pages + manifests + workers:
+              path = pathlib.Path(name)
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty required file: {name}")
+
+          class InlineScripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.in_script = False
+                  self.external = False
+                  self.current = []
+                  self.scripts = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      self.in_script = True
+                      self.external = any(k.lower() == "src" for k, _ in attrs)
+                      self.current = []
+              def handle_data(self, data):
+                  if self.in_script and not self.external:
+                      self.current.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.in_script:
+                      if not self.external and "".join(self.current).strip():
+                          self.scripts.append("".join(self.current))
+                      self.in_script = False
+                      self.external = False
+                      self.current = []
+
+          checked_scripts = 0
+          with tempfile.TemporaryDirectory() as temp:
+              for name in pages:
+                  parser = InlineScripts()
+                  parser.feed(pathlib.Path(name).read_text(encoding="utf-8"))
+                  parser.close()
+                  for index, source in enumerate(parser.scripts, 1):
+                      script_path = pathlib.Path(temp) / f"inline-{checked_scripts}.js"
+                      script_path.write_text(source, encoding="utf-8")
+                      result = subprocess.run(["node", "--check", str(script_path)], capture_output=True, text=True)
+                      if result.returncode:
+                          raise SystemExit(f"JavaScript syntax error in {name}, inline script {index}:\n{result.stderr}")
+                      checked_scripts += 1
+
+          for name in manifests:
+              data = json.loads(pathlib.Path(name).read_text(encoding="utf-8"))
+              if not isinstance(data, dict) or not data.get("start_url") or not data.get("scope"):
+                  raise SystemExit(f"Invalid PWA manifest fields: {name}")
+
+          for name in workers:
+              result = subprocess.run(["node", "--check", name], capture_output=True, text=True)
+              if result.returncode:
+                  raise SystemExit(f"JavaScript syntax error in {name}:\n{result.stderr}")
+
+          print(f"Validated {len(pages)} web entry points, {len(manifests)} PWA manifests, {len(workers)} service workers, and {checked_scripts} inline scripts.")
+          PY
