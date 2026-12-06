@@ -1684,7 +1684,7 @@ data.mixes = mixesResult.data || [];
       const legacyAudit = Array.isArray(data.audit) ? data.audit : [];
       const centralAudit = (auditResult.data || []).map(row=>({
         id:row.id,
-        timestamp:row.created_at ? new Date(row.created_at).toLocaleString('ar-IQ') : '',
+        timestamp:row.created_at ? reportLoadDateTime(row.created_at) : '',
         user:row.user_name || '',
         action:row.action || '',
         details:row.details || ''
@@ -1877,7 +1877,7 @@ async function createAtlasBackup(showToast=true){
    const {error:uploadError}=await supabaseClient.storage.from('atlas-backups').upload(path,blob,{contentType:'application/json',upsert:true});
    if(uploadError)throw uploadError;
    try{localStorage.setItem('atlas-last-cloud-backup-day-' + ATLAS_BRANCH_ID,day);localStorage.setItem('atlas-last-cloud-backup-at-' + ATLAS_BRANCH_ID,payload.created_at);}catch(e){}
-   if(status)status.textContent='آخر نسخة سحابية ناجحة: '+new Date(payload.created_at).toLocaleString('ar-IQ')+' — '+Object.values(payload.tables).reduce((n,x)=>n+x.length,0)+' سجل';
+   if(status)status.textContent='آخر نسخة سحابية ناجحة: '+reportLoadDateTime(payload.created_at)+' — '+Object.values(payload.tables).reduce((n,x)=>n+x.length,0)+' سجل';
    window.atlasLastBackupPayload=payload;
    if(showToast)toast('تم إنشاء النسخة الاحتياطية الشاملة بنجاح');
    return true;
@@ -2072,7 +2072,7 @@ function checkNewOrdersForPlant(){
 
 function logAction(user, action, details){
 data.audit.unshift({
-timestamp: new Date().toLocaleString('ar-IQ'),
+timestamp: reportLoadDateTime(new Date().toISOString()),
 user: user,
 action: action,
 details: details
@@ -2266,7 +2266,7 @@ function renderWallet(){
  $('walletAccounts').innerHTML=accounts.map(a=>'<div class="detail"><span>'+esc(a.name)+'</span><strong>'+fmt(balances[a.id]||0)+' د.ع</strong><small style="display:block;color:#71818b">'+(a.connection_status==='connected'?'متصل':a.connection_status==='pending'?'بانتظار الربط':'داخلي')+'</small></div>').join('');
  const names=Object.fromEntries(accounts.map(a=>[a.id,a.name]));
  const types={income:'إيراد',expense:'مصروف',deposit:'إيداع',withdrawal:'سحب',transfer:'تحويل',adjustment:'تسوية'};
- $('walletTransactions').innerHTML=txs.length?txs.map(t=>'<tr><td>'+esc(t.transaction_no)+'</td><td>'+esc(new Date(t.created_at).toLocaleString('ar-IQ'))+'</td><td>'+esc(types[t.transaction_type]||t.transaction_type)+'</td><td>'+esc(names[t.from_account_id]||'—')+'</td><td>'+esc(names[t.to_account_id]||'—')+'</td><td>'+fmt(t.amount)+' د.ع</td><td>'+esc(t.description)+'</td><td>'+esc(t.status==='posted'?'مرحّلة':t.status)+'</td></tr>').join(''):'<tr><td colspan="8">لا توجد حركات مالية مسجلة بعد</td></tr>';
+ $('walletTransactions').innerHTML=txs.length?txs.map(t=>'<tr><td>'+esc(t.transaction_no)+'</td><td>'+esc(reportLoadDateTime(t.created_at))+'</td><td>'+esc(types[t.transaction_type]||t.transaction_type)+'</td><td>'+esc(names[t.from_account_id]||'—')+'</td><td>'+esc(names[t.to_account_id]||'—')+'</td><td>'+fmt(t.amount)+' د.ع</td><td>'+esc(t.description)+'</td><td>'+esc(t.status==='posted'?'مرحّلة':t.status)+'</td></tr>').join(''):'<tr><td colspan="8">لا توجد حركات مالية مسجلة بعد</td></tr>';
  renderWalletDetails();
 }
 function renderWalletDetails(){
@@ -2276,7 +2276,7 @@ function renderWalletDetails(){
    const value=Number(amount||0);if(!Number.isFinite(value)||value<=0)return;
    const stamp=createdAt||'';
    const parsed=stamp?new Date(stamp):null;
-   const time=parsed&&!Number.isNaN(parsed.getTime())?parsed.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit'}):'—';
+   const time=parsed&&!Number.isNaN(parsed.getTime())?parsed.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hourCycle:'h12'}):'—';
    const shownDate=date||(parsed&&!Number.isNaN(parsed.getTime())?parsed.toISOString().slice(0,10):'—');
    entries.push({kind,name:name||'—',time,amount:value,date:shownDate,detail:detail||'',sort:parsed&&!Number.isNaN(parsed.getTime())?parsed.getTime():0});
   };
@@ -2290,7 +2290,7 @@ function renderWalletDetails(){
   (data.receipts||[]).forEach(x=>add('سند قبض',x.customer,x.amount,x.date,x.created_at,'رقم السند: '+(x.no||'—')+(x.method?' — '+x.method:'')+(x.notes?' — '+x.notes:'')));
   (data.purchases||[]).forEach(x=>add('مشتريات',x.supplier||x.item,x.total||Number(x.quantity||0)*Number(x.unit_price||0),x.date,x.created_at,(x.supplier?'المادة: '+(x.item||'—')+' — ':'')+'الكمية: '+(x.quantity??'—')));
   entries.sort((a,b)=>b.sort-a.sort);
-  body.innerHTML=entries.length?entries.map(x=>'<tr><td><strong>'+esc(x.kind)+'</strong>'+(x.detail?'<small style="display:block;color:#71818b">'+esc(x.detail)+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.time)+'</td><td><strong>'+fmt(x.amount)+' د.ع</strong></td><td>'+esc(x.date)+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد حركات مالية مسجلة بعد</td></tr>';
+  body.innerHTML=entries.length?entries.map(x=>'<tr><td><strong>'+esc(x.kind)+'</strong>'+(x.detail?'<small style="display:block;color:#71818b">'+esc(x.detail)+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(reportLoadDateTime(x.time))+'</td><td><strong>'+fmt(x.amount)+' د.ع</strong></td><td>'+esc(x.date)+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد حركات مالية مسجلة بعد</td></tr>';
 }
 function openWalletAccount(){
  if(!['manager','accountant'].includes(currentRole))return;
@@ -2512,7 +2512,7 @@ return `<tr>
 <td>${esc(l.driver||'—')}</td>
 <td>${esc(l.vehicle||'—')}</td>
 <td><bdi dir="ltr">${(Number(l.qty)||0).toFixed(3)}</bdi></td>
-<td>${esc(l.time||'—')}</td>
+<td>${esc(reportLoadDateTime(l.time||l.date))}</td>
 <td><button class="btn gold" title="طباعة وصل الحمولة" aria-label="طباعة وصل الحمولة" onclick="receiptLoad('${esc(l.id)}')">🖨️</button></td>
 </tr>`;
 }, 8
@@ -3716,7 +3716,7 @@ try{
 
 function atlasDocumentBrand(){
  const logoUrl='./atllas-logo.png?v=3';
- const watermark='<style id="atlas-document-watermark-print-20261125">.atlas-print-watermark{display:block!important;position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:72%!important;max-width:145mm!important;height:auto!important;max-height:78%!important;object-fit:contain!important;opacity:.075!important;z-index:0!important;pointer-events:none!important}.r{position:relative!important;isolation:isolate!important}.r>*:not(.atlas-print-watermark){position:relative;z-index:1}@media print{.atlas-print-watermark{position:fixed!important;opacity:.075!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}</style><img class="atlas-print-watermark" src="'+logoUrl+'" alt="" aria-hidden="true">';
+ const watermark='<style id="atlas-document-watermark-print-20261125">.atlas-print-watermark{display:block!important;position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:72%!important;max-width:145mm!important;height:auto!important;max-height:78%!important;object-fit:contain!important;opacity:.11!important;z-index:0!important;pointer-events:none!important}.r{position:relative!important;isolation:isolate!important}.r>*:not(.atlas-print-watermark){position:relative;z-index:1}@media print{.atlas-print-watermark{position:fixed!important;opacity:.11!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}</style><img class="atlas-print-watermark" src="'+logoUrl+'" alt="" aria-hidden="true">';
  const branchLetter = ATLAS_BRANCH_ID === 'B' ? 'B' : 'A';
  const branchColor = branchLetter === 'B' ? '#16813a' : '#d71920';
  return watermark+'<div class="atlas-doc-brand"><div class="atlas-doc-brand-line"><img src="'+logoUrl+'" alt="ATLAS أطلس للكونكريت"></div><div class="atlas-doc-branch-info" style="display:block!important;text-align:center!important;margin:1mm auto 3mm!important;padding:0 0 2mm!important;border-bottom:1px solid #333!important;width:100%!important;color:#111!important;font-family:Tahoma,Arial,sans-serif!important;font-size:12px!important;font-weight:700!important;line-height:1.55!important"><div>كربلاء المقدسة</div><div>فرع الاول : الجمالية</div><div dir="ltr" style="font-size:13px!important;font-weight:900!important;letter-spacing:.3px!important">07703787978 / 07721252662</div></div></div>';
@@ -3779,7 +3779,7 @@ body{font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;backgroun
   -webkit-print-color-adjust:exact!important;
   print-color-adjust:exact!important;
  }
- .atlas-load-receipt .atlas-print-watermark{opacity:.10!important}
+ .atlas-load-receipt .atlas-print-watermark{opacity:.14!important}
  .atlas-load-receipt .atlas-receipt-fields td:first-child{
   color:#111!important;font-weight:800!important;
   -webkit-text-stroke:.12px currentColor!important;
