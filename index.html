@@ -757,6 +757,105 @@ input,button,select,textarea{
 .atlas-doc-brand-line .atlas-system-symbol{display:none!important}
 @media print{.atlas-doc-brand-line img{width:min(90%,90mm)!important;max-width:90%!important;max-height:30mm!important;background:#fff!important;padding:1mm 2mm!important;filter:none!important}.atlas-doc-brand-line .atlas-system-symbol{display:none!important}}
 </style>
+
+<style id="atlas-professional-polish-20261206">
+/* ATLAS professional consistency pass — presentation only; preserves workflows and data */
+@media screen {
+  :root {
+    --atlas-radius: 12px;
+    --atlas-border: rgba(117,151,169,.34);
+    --atlas-focus: rgba(66,216,232,.24);
+    --atlas-ease: 160ms ease;
+  }
+  html { scroll-behavior: smooth; }
+  body { text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+  #mainApp .main { min-width: 0; }
+  #mainApp .top { row-gap: 10px; }
+  #mainApp .panel,
+  #mainApp .stat,
+  #mainApp .brand,
+  #mainApp .user-info,
+  #mainApp .detail,
+  #mainApp .order-card,
+  #mainApp .loadbox,
+  #mainApp .report-kpi,
+  #mainApp .report-filters,
+  #mainApp .report-table-wrap {
+    border-color: var(--atlas-border);
+    border-radius: var(--atlas-radius);
+  }
+  #mainApp .panel { min-width: 0; }
+  #mainApp .nav button,
+  #mainApp .btn,
+  #mainApp .side-logout-footer button,
+  #mainApp button {
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color var(--atlas-ease), border-color var(--atlas-ease), color var(--atlas-ease), box-shadow var(--atlas-ease);
+  }
+  #mainApp .nav button { min-height: 39px; line-height: 1.35; }
+  #mainApp .nav button.active {
+    border-color: rgba(66,216,232,.72);
+    box-shadow: inset -3px 0 0 #42d8e8;
+  }
+  #mainApp .btn:focus-visible,
+  #mainApp button:focus-visible,
+  #mainApp .nav button:focus-visible,
+  #mainApp input:focus-visible,
+  #mainApp select:focus-visible,
+  #mainApp textarea:focus-visible,
+  #modal button:focus-visible,
+  #modal input:focus-visible,
+  #modal select:focus-visible,
+  #modal textarea:focus-visible {
+    outline: 2px solid #42d8e8;
+    outline-offset: 2px;
+  }
+  #mainApp input,
+  #mainApp select,
+  #mainApp textarea,
+  #modal input,
+  #modal select,
+  #modal textarea {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+  #mainApp table,
+  #mainApp .tablewrap { max-width: 100%; }
+  #mainApp .tablewrap { scrollbar-width: thin; }
+  #mainApp .muted,
+  #mainApp .sub { line-height: 1.65; }
+  #mainApp .stat { min-width: 0; }
+  #mainApp .stat strong,
+  #mainApp .detail strong,
+  #mainApp .report-kpi strong { font-variant-numeric: tabular-nums lining-nums; }
+  #modal { -webkit-overflow-scrolling: touch; }
+}
+@media (hover:hover) and (pointer:fine) {
+  #mainApp .nav button:hover,
+  #mainApp .btn:hover { filter: brightness(1.08); }
+  #mainApp .panel:hover,
+  #mainApp .stat:hover { border-color: rgba(117,151,169,.52); }
+}
+@media (max-width:800px) {
+  #mainApp .main { padding: 12px; }
+  #mainApp .stats { gap: 7px; }
+  #mainApp .panel { padding: 11px; }
+  #mainApp .top { align-items: flex-start; }
+  #mainApp .tablewrap { overflow-x: auto; }
+}
+@media (max-width:560px) {
+  #mainApp .main { padding: 9px; }
+  #mainApp .stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  #mainApp .stat { padding: 10px; }
+  #mainApp .stat strong { font-size: 18px!important; }
+  #mainApp .panel { margin-bottom: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #mainApp *, #modal * { transition-duration: .01ms!important; animation-duration: .01ms!important; }
+}
+</style>
+
 </head>
 <body>
 
