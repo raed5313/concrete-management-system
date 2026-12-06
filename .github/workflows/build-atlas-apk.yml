@@ -1,0 +1,63 @@
+name: Build ATLAS Android APKs
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-apk/**'
+      - '.github/workflows/build-atlas-apk.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build three role-specific APKs
+        working-directory: android-apk
+        run: gradle assembleDebug
+
+      - name: Prepare APK files
+        run: |
+          mkdir -p release-apks
+          cp android-apk/app/build/outputs/apk/manager/debug/app-manager-debug.apk release-apks/ATLAS-MANAGER.apk
+          cp android-apk/app/build/outputs/apk/plant/debug/app-plant-debug.apk release-apks/ATLAS-PLANT.apk
+          cp android-apk/app/build/outputs/apk/accountant/debug/app-accountant-debug.apk release-apks/ATLAS-ACCOUNTANT.apk
+          ls -lh release-apks
+
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATLAS-Android-APKs
+          path: release-apks/*.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK download release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: atlas-apk-v${{ github.run_number }}
+          name: ATLAS Android APKs ${{ github.run_number }}
+          prerelease: true
+          files: release-apks/*.apk
+          generate_release_notes: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
