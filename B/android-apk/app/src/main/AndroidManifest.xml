@@ -5,8 +5,8 @@
         android:allowBackup="false"
         android:usesCleartextTraffic="false"
         android:label="${appName}"
-        android:icon="@drawable/ic_atlas"
-        android:roundIcon="@drawable/ic_atlas"
+        android:icon="@drawable/atlas_logo"
+        android:roundIcon="@drawable/atlas_logo"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
         <activity
