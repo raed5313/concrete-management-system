@@ -13,6 +13,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Select Java 17 for Android Gradle Plugin
+        run: |
+          found=0
+          for candidate in /usr/lib/jvm/*17*; do
+            if [ -x "$candidate/bin/java" ]; then
+              echo "JAVA_HOME=$candidate" >> "$GITHUB_ENV"
+              echo "$candidate/bin" >> "$GITHUB_PATH"
+              echo "Using $candidate"
+              found=1
+              break
+            fi
+          done
+          test "$found" -eq 1
+
       - name: Verify Android runner tools
         run: |
           java -version
