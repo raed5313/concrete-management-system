@@ -45,6 +45,14 @@ jobs:
           yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
           "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Render the approved ATLAS logo for app icons
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+          mkdir -p android-apk/app/src/main/res/drawable-nodpi
+          rsvg-convert -w 512 -h 512 icons/atlas.svg > android-apk/app/src/main/res/drawable-nodpi/atlas_logo.png
+          file android-apk/app/src/main/res/drawable-nodpi/atlas_logo.png
+
       - name: Assemble role APKs
         working-directory: android-apk
         run: /tmp/gradle-8.9/bin/gradle --no-daemon assembleDebug
