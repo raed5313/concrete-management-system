@@ -1,0 +1,42 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.atlas.concrete'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.atlas.concrete'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    flavorDimensions += 'role'
+    productFlavors {
+        manager {
+            dimension 'role'
+            applicationIdSuffix '.manager'
+            buildConfigField 'String', 'ATLAS_ROLE', '"manager"'
+            manifestPlaceholders = [appName: 'ATLAS MANAGER']
+        }
+        plant {
+            dimension 'role'
+            applicationIdSuffix '.plant'
+            buildConfigField 'String', 'ATLAS_ROLE', '"plant"'
+            manifestPlaceholders = [appName: 'ATLAS PLANT']
+        }
+        accountant {
+            dimension 'role'
+            applicationIdSuffix '.accountant'
+            buildConfigField 'String', 'ATLAS_ROLE', '"accountant"'
+            manifestPlaceholders = [appName: 'ATLAS ACCOUNTANT']
+        }
+    }
+
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
