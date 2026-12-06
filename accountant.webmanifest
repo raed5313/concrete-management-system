@@ -1,0 +1,22 @@
+{
+  "id": "./?atlasApp=accountant",
+  "name": "ATLAS ACCOUNTANT",
+  "short_name": "ATLAS ACCOUNTANT",
+  "description": "تطبيق الحسابات والتقارير",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?role=accountant",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "./icons/atlas.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
