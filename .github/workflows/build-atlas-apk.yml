@@ -8,6 +8,7 @@ on:
       - '.github/workflows/build-atlas-apk.yml'
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
