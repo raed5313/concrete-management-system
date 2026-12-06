@@ -1,0 +1,14 @@
+name: ATLAS APK Runner Check
+
+on:
+  push:
+    paths:
+      - '.github/workflows/atlas-apk-check.yml'
+  workflow_dispatch:
+
+jobs:
+  runner-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify GitHub runner
+        run: echo "ATLAS Android build runner is available"
