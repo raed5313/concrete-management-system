@@ -2,16 +2,39 @@ package com.atlas.concrete;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Context;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
 import android.graphics.Color;
+import android.print.PrintAttributes;
+import android.print.PrintManager;
 
 public class MainActivity extends Activity {
     private WebView webView;
+
+    public class AtlasPrintBridge {
+        @JavascriptInterface
+        public void printPage() {
+            runOnUiThread(() -> {
+                if (webView == null) return;
+                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                if (printManager == null) return;
+                PrintAttributes attributes = new PrintAttributes.Builder()
+                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                    .build();
+                printManager.print(
+                    "ATLAS",
+                    webView.createPrintDocumentAdapter("ATLAS"),
+                    attributes
+                );
+            });
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -33,11 +56,23 @@ public class MainActivity extends Activity {
         CookieManager.getInstance().setAcceptCookie(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
 
+        webView.addJavascriptInterface(new AtlasPrintBridge(), "AtlasNativePrint");
         webView.setWebChromeClient(new WebChromeClient());
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return false;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                if (url != null && url.startsWith("https://raed5313.github.io/")) {
+                    view.evaluateJavascript(
+                        "(function(){window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};})();",
+                        null
+                    );
+                }
             }
         });
         if (savedInstanceState == null) {
