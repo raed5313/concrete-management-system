@@ -7,9 +7,6 @@ on:
       - '.github/workflows/atlas-android-apps.yml'
   workflow_dispatch:
 
-permissions:
-  contents: write
-
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -68,12 +65,10 @@ jobs:
           retention-days: 30
 
       - name: Publish public APK download release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: atlas-apk-v${{ github.run_number }}
-          name: ATLAS Android APKs ${{ github.run_number }}
-          prerelease: true
-          files: release-apks/*.apk
-          generate_release_notes: false
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "atlas-apk-v${GITHUB_RUN_NUMBER}" release-apks/*.apk \
+            --title "ATLAS Android APKs ${GITHUB_RUN_NUMBER}" \
+            --prerelease \
+            --notes "Three Android apps for ATLAS: Manager, Plant, and Accountant."
