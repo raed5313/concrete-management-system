@@ -12,12 +12,13 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Verify protected features in both branches
+
+      - name: Verify protected features in both system branches
         shell: bash
         run: |
           set -euo pipefail
           for file in index.html B/index.html; do
-            test -f "$file"
+            test -s "$file"
             for feature in \
               'const isSharedOrder = !!(' \
               'isSharedOrder && isOrderClosed && (o.sourceBranch === "B" ? (qtyA + qtyB > 0)' \
@@ -34,5 +35,31 @@ jobs:
                 exit 1
               fi
             done
-            echo "Protected features OK: $file"
+            echo "Protected system features OK: $file"
           done
+
+      - name: Verify every standalone web entry point and role target
+        shell: bash
+        run: |
+          set -euo pipefail
+          for base in "." "B"; do
+            for role in manager plant accountant; do
+              page="$base/$role.html"
+              manifest="$base/$role.webmanifest"
+              test -s "$page"
+              test -s "$manifest"
+              grep -Fq "./?role=$role" "$page"
+              grep -Fq "\"start_url\": \"./?role=$role\"" "$manifest"
+              grep -Fq "serviceWorker.register('./service-worker.js')" "$page"
+              echo "Web entry point OK: $page -> $role"
+            done
+            test -s "$base/service-worker.js"
+          done
+
+      - name: Verify main and B remain on their separate data projects
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -Fq 'nwhmcbwjjpusvxyyquaz.supabase.co' index.html
+          grep -Fq 'lnccpommcksrilekelvk.supabase.co' B/index.html
+          echo "Independent ATLAS A/B database endpoints verified."
