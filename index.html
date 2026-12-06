@@ -4813,16 +4813,21 @@ function reportLoadBadge(l){
 function reportLoadDateTime(value){
   const raw=String(value||'').trim();
   if(!raw)return '—';
-  // Keep date-only values unchanged to avoid timezone shifting.
+  const pad=n=>String(n).padStart(2,'0');
+  const clock=(h,m)=>{
+    const hour=Number(h), suffix=hour>=12?'م':'ص';
+    return pad((hour%12)||12)+':'+pad(m)+' '+suffix;
+  };
   const dateOnlyMatch=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if(dateOnlyMatch)return dateOnlyMatch[3]+'-'+dateOnlyMatch[2]+'-'+dateOnlyMatch[1];
+  const timeOnly=raw.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if(timeOnly)return clock(timeOnly[1],timeOnly[2]);
   const d=new Date(raw);
   if(!Number.isNaN(d.getTime())){
-    const pad=n=>String(n).padStart(2,'0');
-    return pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+' الساعة '+pad(d.getHours())+':'+pad(d.getMinutes());
+    return pad(d.getDate())+'-'+pad(d.getMonth()+1)+'-'+d.getFullYear()+' '+clock(d.getHours(),d.getMinutes());
   }
-  const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/);
-  if(m)return m[3]+'-'+m[2]+'-'+m[1]+' الساعة '+m[4]+':'+m[5];
+  const m=raw.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})/);
+  if(m)return m[3]+'-'+m[2]+'-'+m[1]+' '+clock(m[4],m[5]);
   return raw.replace(/[TZ]|\.\d+|\+00:00/g,' ').replace(/\s+/g,' ').trim();
 }
 
@@ -4901,7 +4906,7 @@ function renderDetailedReports(){
   body.innerHTML=orders.map(o=>{
     const loads=reportLoadsForOrder(o);
     const actualQty=loads.reduce((s,l)=>s+(Number(l.qty)||0),0);
-    const details=loads.length?loads.map((l,i)=>'<tr class="report-load-row"><td colspan="2">حمولة '+reportLoadBadge(l)+esc(l.no||i+1)+'</td><td>السائق: '+esc(l.driver||'—')+' | الآلية: '+esc(l.vehicle||'—')+'</td><td>وقت/تاريخ: '+esc(l.time||dateOnly(l.date))+'</td><td>'+fmt(l.qty)+' m³</td><td class="report-actual">'+fmt(l.qty)+' m³</td></tr>').join(''):'<tr class="report-load-row"><td colspan="6">لا توجد حمولات مسجلة لهذا الأمر</td></tr>';
+    const details=loads.length?loads.map((l,i)=>'<tr class="report-load-row"><td colspan="2">حمولة '+reportLoadBadge(l)+esc(l.no||i+1)+'</td><td>السائق: '+esc(l.driver||'—')+' | الآلية: '+esc(l.vehicle||'—')+'</td><td>نقلة | '+esc(reportLoadDateTime(l.time||l.date))+'</td><td>'+fmt(l.qty)+' m³</td><td class="report-actual">'+fmt(l.qty)+' m³</td></tr>').join(''):'<tr class="report-load-row"><td colspan="6">لا توجد حمولات مسجلة لهذا الأمر</td></tr>';
     return '<tr class="report-main-row"><td>'+reportOrderBadge(o)+esc(o.no)+'</td><td>'+esc(dateOnly(o.date))+'</td><td class="report-customer">'+esc(o.customer||'—')+'<br><small>'+esc(o.site||'—')+'</small></td><td>'+esc(o.grade||'—')+'<br>'+esc(o.pour||'—')+'</td><td class="report-qty">'+fmt(o.qty)+' m³</td><td class="report-actual">'+fmt(actualQty)+' m³</td></tr>'+details;
   }).join('');
 }
@@ -4917,7 +4922,7 @@ function printFilteredOrdersReport(){
     const total=loads.reduce((sum,l)=>sum+(Number(l.qty)||0),0);
     const orderRow='<tr class="order-row"><td class="order-no">'+reportOrderBadge(o)+esc(o.no)+'</td><td>'+esc(dateOnly(o.date))+'</td><td class="customer">'+esc(o.customer||'—')+'<small>'+esc(o.site||'—')+'</small></td><td>'+esc(o.grade||'—')+' / '+esc(o.pour||'—')+'</td><td>'+fmt(o.qty)+' m³</td><td class="qty">'+fmt(total)+' m³</td></tr>';
     const loadRows=loads.length?loads.map((l,i)=>{
-      return '<tr class="load-row"><td>حمولة: '+reportLoadBadge(l)+esc(l.no||i+1)+'</td><td></td><td class="driver">← '+esc(l.driver||'—')+'</td><td>نقلة</td><td>—</td><td class="qty">'+fmt(l.qty)+' m³</td></tr>';
+      return '<tr class="load-row"><td>حمولة: '+reportLoadBadge(l)+esc(l.no||i+1)+'</td><td></td><td class="driver">← '+esc(l.driver||'—')+'</td><td>نقلة | '+esc(reportLoadDateTime(l.time||l.date))+'</td><td>—</td><td class="qty">'+fmt(l.qty)+' m³</td></tr>';
     }).join(''):'<tr class="load-row"><td colspan="6">لا توجد حمولات مسجلة لهذا الأمر</td></tr>';
     return orderRow+loadRows;
   }).join('');
