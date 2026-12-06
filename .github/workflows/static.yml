@@ -58,3 +58,15 @@ jobs:
         uses: actions/deploy-pages@v5
         with:
           artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Verify every published ATLAS entry point responds
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          set -euo pipefail
+          for page in index.html manager.html plant.html accountant.html B/index.html B/manager.html B/plant.html B/accountant.html manifest.webmanifest B/manifest.webmanifest service-worker.js B/service-worker.js; do
+            echo "Checking ${BASE_URL%/}/$page"
+            curl --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 45 -fsS "${BASE_URL%/}/$page" -o /tmp/atlas-page-check
+            test -s /tmp/atlas-page-check
+          done
+          echo "All ATLAS web entry points are reachable after deployment."
