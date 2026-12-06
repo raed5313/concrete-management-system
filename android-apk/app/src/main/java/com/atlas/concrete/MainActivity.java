@@ -100,8 +100,28 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        if (webView == null) {
+            super.onBackPressed();
+            return;
+        }
+        // Return to the first page allowed for the current role instead of
+        // navigating through stale WebView history after viewing/printing a receipt.
+        webView.evaluateJavascript(
+            "(function(){try{" +
+            "if(typeof roleMenus==='undefined'||typeof currentRole==='undefined'||typeof navigate!=='function')return 'exit';" +
+            "var menu=roleMenus[currentRole]||roleMenus.manager;" +
+            "if(!menu||!menu.length)return 'exit';" +
+            "var home=menu[0][0];" +
+            "if(location.hash==='#'+home)return 'exit';" +
+            "navigate(home);return 'handled';" +
+            "}catch(e){return 'exit';}})();",
+            value -> {
+                if (value == null || value.equals("\"exit\"")) {
+                    if (webView != null && webView.canGoBack()) webView.goBack();
+                    else MainActivity.super.onBackPressed();
+                }
+            }
+        );
     }
 
     @Override
