@@ -857,6 +857,49 @@ input,button,select,textarea{
 }
 </style>
 
+
+<style id="atlas-mobile-professional-20261206">
+/* Mobile and tablet refinement — layout only; no workflow or data changes */
+@media screen and (max-width: 800px) {
+  #mainApp .main {
+    padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  #mainApp .tablewrap {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+  }
+  #mainApp .tablewrap table {
+    width: max-content;
+    min-width: 100%;
+  }
+  #mainApp .panel,
+  #mainApp .detail,
+  #mainApp .order-card,
+  #mainApp .loadbox {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #mainApp input,
+  #mainApp select,
+  #mainApp textarea {
+    min-width: 0;
+  }
+}
+@media screen and (max-width: 560px) {
+  #mainApp .main {
+    padding-left: max(9px, env(safe-area-inset-left, 0px));
+    padding-right: max(9px, env(safe-area-inset-right, 0px));
+  }
+  #mainApp .tablewrap {
+    border-radius: 8px;
+  }
+}
+</style>
+
 </head>
 <body>
 
