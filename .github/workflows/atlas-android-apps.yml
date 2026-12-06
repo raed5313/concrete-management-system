@@ -1,0 +1,43 @@
+name: ATLAS Android Applications
+
+on:
+  push:
+    paths:
+      - 'android-apk/**'
+      - '.github/workflows/atlas-android-apps.yml'
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Assemble role APKs
+        working-directory: android-apk
+        run: gradle --no-daemon assembleDebug
+
+      - name: Stage APK downloads
+        run: |
+          mkdir -p release-apks
+          cp android-apk/app/build/outputs/apk/manager/debug/app-manager-debug.apk release-apks/ATLAS-MANAGER.apk
+          cp android-apk/app/build/outputs/apk/plant/debug/app-plant-debug.apk release-apks/ATLAS-PLANT.apk
+          cp android-apk/app/build/outputs/apk/accountant/debug/app-accountant-debug.apk release-apks/ATLAS-ACCOUNTANT.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ATLAS-Android-APKs
+          path: release-apks/*.apk
+          if-no-files-found: error
+          retention-days: 30
