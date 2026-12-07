@@ -3215,13 +3215,22 @@ async function startProcessing(no){
 if(currentRole!=='manager') return;
 let o=data.orders.find(x=>String(x.no)===String(no));
 if(!o || o.status==='مكتمل ومجهز') return;
+// تحديث فوري للبطاقة، ثم تثبيت التغيير في قاعدة البيانات بالخلفية.
+const previousStatus=o.status;
+o.status='قيد العمل';
+logAction(currentUserName,'بدء تجهيز',`الأمر: ${no}`);
+render();
+toast('تم تحديث حالة الأمر فوراً — جارٍ تأكيد الحفظ');
 try{
 const {error}=await supabaseClient.from('concrete_orders').update({status:'قيد العمل'}).eq('order_no',String(no));
 if(error) throw error;
-o.status='قيد العمل';
-logAction(currentUserName,'بدء تجهيز',`الأمر: ${no}`);
-await save();render();toast('تم تحديث حالة الأمر في قاعدة البيانات');
-}catch(err){console.error(err);toast('تعذر تحديث حالة الأمر: '+(err.message||''));}
+save();
+}catch(err){
+console.error(err);
+o.status=previousStatus;
+render();
+toast('تعذر تثبيت الحالة؛ تمت إعادة الحالة السابقة: '+(err.message||''));
+}
 }
 
 async function closeOrder(no, orderId){
@@ -3344,12 +3353,14 @@ async function openLoad(no, orderId) {
                 // ولا نعتمد على حالة بطاقة قديمة أو رقم قد يتكرر بين المعملين.
                 // قراءة حالة الأمر وآخر أرقام حمولاته بالتوازي لتقليل انتظار الشبكة،
                 // مع الإبقاء على التحقق من القفل والترقيم من قاعدة البيانات.
-                const [orderResult, loadsResult] = await Promise.all([
+                const [orderResult, loadsResult, receiptSequenceResult] = await Promise.all([
                     supabaseClient.from('concrete_orders')
                       .select('id,order_no,status,branch_id,source_branch')
                       .eq('id', String(o.id)).maybeSingle(),
                     supabaseClient.from('loads')
-                      .select('load_no').eq('orderId', String(o.id))
+                      .select('load_no').eq('orderId', String(o.id)),
+                    // احجز رقم الوصل بالتوازي مع التحقق من الأمر والحمولات لتقليل زمن الانتظار.
+                    supabaseClient.rpc('atlas_next_receipt_number')
                 ]);
                 const {data: orderRow, error: orderError} = orderResult;
                 const {data: orderLoads, error: loadsError} = loadsResult;
@@ -3370,8 +3381,8 @@ async function openLoad(no, orderId) {
 
                 const loadNo = String(lastLoadNo + 1);
 
-                // رقم وصل موحد ومتزايد لكل النظام A وB، يولده عداد مركزي ذري في قاعدة البيانات.
-                const {data: nextReceiptNumber, error: receiptSequenceError} = await supabaseClient.rpc('atlas_next_receipt_number');
+                // رقم الوصل المحجوز بالتوازي مع قراءة الأمر والحمولات.
+                const {data: nextReceiptNumber, error: receiptSequenceError} = receiptSequenceResult;
                 if (receiptSequenceError) throw new Error('تعذر إصدار رقم وصل موحد: ' + (receiptSequenceError.message || 'تحقق من الاتصال'));
                 const globalReceiptNo = String(nextReceiptNumber).padStart(7, '0');
 
@@ -3398,82 +3409,88 @@ async function openLoad(no, orderId) {
 
                 if (saveError) throw saveError;
 
-                if (ATLAS_BRANCH_ID === 'B' && o.sourceBranch === 'A' && o.sourceOrderId) {
-                    const sourceLoadId = 'B:' + String(savedLoad.id);
-                    const {error:tagError}=await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
-                    if(tagError)throw tagError;
-                    savedLoad.source_load_id=sourceLoadId;
-                    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-                    if(sessionError)throw sessionError;
-                    const token=sessionData?.session?.access_token;
-                    if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع A');
-                    const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
-                      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-                      body:JSON.stringify({action:'send_load',load:{id:savedLoad.id,source_order_id:o.sourceOrderId,load_no:loadNo,receipt_no:savedLoad.receipt_no,qty:Number(v.qty),driver:v.driver||null,vehicle:v.vehicle||null,time:savedLoad.time||null,pump:o.pump||null,created_at:savedLoad.created_at}})
-                    });
-                    const transferResult=await transfer.json();
-                    if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل A');
-                }
-                else if (ATLAS_BRANCH_ID === 'B' && o.sentToA && !o.sourceBranch) {
-                    const sourceLoadId='B:'+String(savedLoad.id);
-                    const {error:tagError}=await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
-                    if(tagError)throw tagError;
-                    savedLoad.source_load_id=sourceLoadId;
-                    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-                    if(sessionError)throw sessionError;
-                    const token=sessionData?.session?.access_token;
-                    if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع A');
-                    const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
-                      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-                      body:JSON.stringify({action:'send_origin_load_to_a',order_no:String(o.no),load:savedLoad})
-                    });
-                    const transferResult=await transfer.json();
-                    if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل A');
-                }
-                else if (ATLAS_BRANCH_ID === 'A' && o.sentToB && !o.sourceBranch) {
-                    const sourceLoadId='A:'+String(savedLoad.id);
-                    const {error:tagError}=await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
-                    if(tagError)throw tagError;
-                    savedLoad.source_load_id=sourceLoadId;
-                    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-                    if(sessionError)throw sessionError;
-                    const token=sessionData?.session?.access_token;
-                    if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع B');
-                    const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
-                      method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-                      body:JSON.stringify({action:'send_origin_load_to_b',order_no:String(o.no),load:savedLoad})
-                    });
-                    const transferResult=await transfer.json();
-                    if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل B');
-                }
-                else if (o.sourceBranch === 'B' && o.sourceOrderId) {
-                    const sourceLoadId = 'A:' + String(savedLoad.id);
-                    const {error:tagError} = await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
-                    if (tagError) throw tagError;
-                    savedLoad.source_load_id = sourceLoadId;
-                    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-                    if(sessionError)throw sessionError;
-                    const token=sessionData?.session?.access_token;
-                    if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع B');
-                    const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
-                      method:'POST',
-                      headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
-                      body:JSON.stringify({action:'send_reverse_load',source_order_id:o.sourceOrderId,load:savedLoad})
-                    });
-                    const transferResult=await transfer.json();
-                    if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل B');
-                }
-                else if (o.sentToB && !o.sourceBranch) {
-                    const sourceLoadId = 'A:' + String(savedLoad.id);
-                    savedLoad.source_load_id = sourceLoadId;
-                    const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
-                    if(sessionError)throw sessionError;
-                    const token=sessionData?.session?.access_token;
-                    if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع B');
-                    const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'send_origin_load_to_b',order_no:String(o.no),load:savedLoad})});
-                    const transferResult=await transfer.json();
-                    if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل B');
-                }
+                // مزامنة المعمل الآخر لا تعطل ظهور الحمولة في المعمل الحالي.
+                const branchSyncPromise = (async () => {
+                                    if (ATLAS_BRANCH_ID === 'B' && o.sourceBranch === 'A' && o.sourceOrderId) {
+                                        const sourceLoadId = 'B:' + String(savedLoad.id);
+                                        const {error:tagError}=await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
+                                        if(tagError)throw tagError;
+                                        savedLoad.source_load_id=sourceLoadId;
+                                        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+                                        if(sessionError)throw sessionError;
+                                        const token=sessionData?.session?.access_token;
+                                        if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع A');
+                                        const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
+                                          method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+                                          body:JSON.stringify({action:'send_load',load:{id:savedLoad.id,source_order_id:o.sourceOrderId,load_no:loadNo,receipt_no:savedLoad.receipt_no,qty:Number(v.qty),driver:v.driver||null,vehicle:v.vehicle||null,time:savedLoad.time||null,pump:o.pump||null,created_at:savedLoad.created_at}})
+                                        });
+                                        const transferResult=await transfer.json();
+                                        if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل A');
+                                    }
+                                    else if (ATLAS_BRANCH_ID === 'B' && o.sentToA && !o.sourceBranch) {
+                                        const sourceLoadId='B:'+String(savedLoad.id);
+                                        const {error:tagError}=await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
+                                        if(tagError)throw tagError;
+                                        savedLoad.source_load_id=sourceLoadId;
+                                        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+                                        if(sessionError)throw sessionError;
+                                        const token=sessionData?.session?.access_token;
+                                        if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع A');
+                                        const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
+                                          method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+                                          body:JSON.stringify({action:'send_origin_load_to_a',order_no:String(o.no),load:savedLoad})
+                                        });
+                                        const transferResult=await transfer.json();
+                                        if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل A');
+                                    }
+                                    else if (ATLAS_BRANCH_ID === 'A' && o.sentToB && !o.sourceBranch) {
+                                        const sourceLoadId='A:'+String(savedLoad.id);
+                                        const {error:tagError}=await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
+                                        if(tagError)throw tagError;
+                                        savedLoad.source_load_id=sourceLoadId;
+                                        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+                                        if(sessionError)throw sessionError;
+                                        const token=sessionData?.session?.access_token;
+                                        if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع B');
+                                        const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
+                                          method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+                                          body:JSON.stringify({action:'send_origin_load_to_b',order_no:String(o.no),load:savedLoad})
+                                        });
+                                        const transferResult=await transfer.json();
+                                        if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل B');
+                                    }
+                                    else if (o.sourceBranch === 'B' && o.sourceOrderId) {
+                                        const sourceLoadId = 'A:' + String(savedLoad.id);
+                                        const {error:tagError} = await supabaseClient.from('loads').update({source_load_id:sourceLoadId}).eq('id',savedLoad.id);
+                                        if (tagError) throw tagError;
+                                        savedLoad.source_load_id = sourceLoadId;
+                                        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+                                        if(sessionError)throw sessionError;
+                                        const token=sessionData?.session?.access_token;
+                                        if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع B');
+                                        const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
+                                          method:'POST',
+                                          headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+                                          body:JSON.stringify({action:'send_reverse_load',source_order_id:o.sourceOrderId,load:savedLoad})
+                                        });
+                                        const transferResult=await transfer.json();
+                                        if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل B');
+                                    }
+                                    else if (o.sentToB && !o.sourceBranch) {
+                                        const sourceLoadId = 'A:' + String(savedLoad.id);
+                                        savedLoad.source_load_id = sourceLoadId;
+                                        const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+                                        if(sessionError)throw sessionError;
+                                        const token=sessionData?.session?.access_token;
+                                        if(!token)throw new Error('انتهت جلسة الدخول؛ تعذر مزامنة الحمولة مع B');
+                                        const transfer=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'send_origin_load_to_b',order_no:String(o.no),load:savedLoad})});
+                                        const transferResult=await transfer.json();
+                                        if(!transfer.ok||!transferResult.success)throw new Error(transferResult.error||'تعذرت مزامنة الحمولة مع معمل B');
+                                    }
+                })().catch(syncError => {
+                    console.error('ATLAS load branch sync failed:', syncError);
+                    toast('تم حفظ الحمولة في هذا المعمل، لكن تعذرت مزامنتها مع المعمل الآخر: ' + (syncError.message || 'تحقق من الاتصال'));
+                });
 
                 v.driver = v.driver || '';
                 v.orderNo = o.no;
@@ -3495,7 +3512,7 @@ async function openLoad(no, orderId) {
                 // تسجيل الحمولات يتم مباشرة في قاعدة البيانات؛ لا حاجة إلى دورة حفظ إضافية هنا.
                 closeModal();
                 render();
-                toast('تم حفظ الحمولة رقم ' + loadNo + ' بنجاح');
+                toast('تم حفظ الحمولة رقم ' + loadNo + ' بنجاح' + (o.sentToA || o.sentToB || o.sourceBranch ? ' — جارٍ مزامنتها مع المعمل الآخر' : ''));
 
             } catch (err) {
                 console.error(err);
