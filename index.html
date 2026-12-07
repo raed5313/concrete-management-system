@@ -3470,23 +3470,8 @@ async function openLoad(no, orderId) {
         return;
     }
 
-    // لا نؤخر فتح النافذة بانتظار الشبكة؛ القوائم الحالية تظهر فوراً،
-    // ويجري تحديثها بالخلفية حتى تبقى لوحة المفاتيح سريعة الاستجابة.
-    try {
-        const [driversResult, vehiclesResult] = await Promise.all([
-            supabaseClient.from('drivers').select('id,name,phone,note').order('created_at'),
-            supabaseClient.from('vehicles').select('id,name,capacity,kind').order('created_at')
-        ]);
-        if (driversResult.error) throw driversResult.error;
-        if (vehiclesResult.error) throw vehiclesResult.error;
-        data.drivers = (driversResult.data || []).map(x => ({id:x.id,name:x.name,phone:x.phone||'',note:x.note||''}));
-        data.vehicles = (vehiclesResult.data || []).map(x => ({id:x.id,name:x.name,capacity:x.capacity||0,kind:x.kind||''}));
-    } catch (err) {
-        console.error('تعذر تحديث قوائم السائقين والآليات:', err);
-        toast('تعذر تحميل قائمة الآليات المسجلة؛ تحقق من الاتصال ثم أعد فتح البطاقة');
-        return;
-    }
-
+    // السائقون والآليات محمّلون مسبقاً مع بيانات النظام؛ لا نكرر طلبات الشبكة عند كل حمولة.
+    // فتح بطاقة التسجيل يتم فوراً، وتبقى بيانات القوائم متاحة من الذاكرة.
     openForm('تسجيل حمولة لأمر التجهيز ' + o.no + ' — الزبون: ' + (o.customer||'—'), [
         {name:'driver', label:'اسم السائق', type:'suggestCombo', required:false, placeholder:'اختر اسماً أو اكتب اسم سائق جديداً', options:(data.drivers||[]).map(x=>x.name)},
         {name:'vehicle', label:'رقم الآلية', type:'suggestCombo', required:false, placeholder:'اختر آلية أو اكتب رقم آلية جديداً', options:(data.vehicles||[]).map(x=>x.name)},
