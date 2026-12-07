@@ -3016,7 +3016,7 @@ function printConcreteReturnsReport(){
  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const total=rows.reduce((n,r)=>n+(Number(r.quantity)||0),0);
  const body=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date||'—')+'</td><td style="color:#e87516;font-weight:700">'+esc(r.resistance||'—')+'</td><td style="color:#159447;font-weight:700">'+esc(r.supplied_to||'—')+'</td><td style="color:#1875d1;font-weight:700">'+esc(r.returned_from||'—')+'</td><td style="color:#d62828;font-weight:700">'+fmt(Number(r.quantity||0).toFixed(2))+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td></tr>').join('');
- const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف رواجع الكونكريت</div><p>الفترة: '+esc(from||'—')+' إلى '+esc(to||'—')+'</p><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى</th><th>مسترجع من</th><th>الكمية م³</th><th>السائق / الخلاطة</th><th>ملاحظات</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">لا توجد سجلات</td></tr>')+'</tbody></table><h3>عدد الحالات: '+rows.length+' — إجمالي الأمتار المسترجعة: '+fmt(total.toFixed(2))+' م³</h3></div>';
+ const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف رواجع الكونكريت</div><p>الفترة: '+esc(from||'—')+' إلى '+esc(to||'—')+'</p><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى</th><th>مسترجع من</th><th>الكمية م³</th><th>السائق / الخلاطة</th><th>ملاحظات</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">لا توجد سجلات</td></tr>')+'</tbody></table><h3>عدد الحالات: '+rows.length+' — إجمالي الأمتار المسترجعة: '+fmt(total.toFixed(2))+' م³</h3><div class="atlas-return-signatures" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12mm;margin:18mm 5mm 0;page-break-inside:avoid;break-inside:avoid;text-align:center;font-family:Tahoma,Arial,sans-serif;font-size:12px;font-weight:700;color:#111"><div style="width:45%">توقيع المعمل<br><br><span style="display:block;border-bottom:1px solid #333;height:9mm"></span></div><div style="width:45%">توقيع المدير<br><br><span style="display:block;border-bottom:1px solid #333;height:9mm"></span></div></div></div>';
  printDocA4('كشف رواجع الكونكريت',html);
 }
 
@@ -4946,7 +4946,7 @@ w.document.close();
 
 function printDocA4(title,content){
  const brand=atlasDocumentBrand();
- const excludedManagerSignature=/سند قبض|وصل|أمر تجهيز|امر تجهيز|وصول/.test(String(title||''));
+ const excludedManagerSignature=/سند قبض|وصل|أمر تجهيز|امر تجهيز|وصول|كشف رواجع الكونكريت/.test(String(title||''));
  if(!excludedManagerSignature){
   const rootClose=content.lastIndexOf('</div>');
   if(rootClose>=0)content=content.slice(0,rootClose)+atlasManagerSignatureHTML()+content.slice(rootClose);
