@@ -5121,6 +5121,20 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .atlas-receipt-total strong{font-size:20.8px!important}
           /* تخفيف سماكة الرقم الأحمر قليلاً مع الحفاظ على حجمه ولونه */
           .atlas-load-receipt .atlas-receipt-total strong{font-weight:800!important;-webkit-text-stroke:.1px currentColor!important}
+          /* تحسين أحجام وسماكات بيانات وصل التجهيز حسب الطلب */
+          .atlas-load-receipt .atlas-receipt-fields tr:first-child td:last-child{
+            font-size:16.5px!important;font-weight:500!important;-webkit-text-stroke:0!important;
+          }
+          .atlas-load-receipt .atlas-receipt-fields tr:nth-child(3) td:last-child,
+          .atlas-load-receipt .atlas-receipt-fields tr:nth-child(9) td:last-child{
+            font-size:15px!important;font-weight:400!important;-webkit-text-stroke:0!important;
+          }
+          .atlas-load-receipt .atlas-receipt-total{
+            font-size:13.5px!important;font-weight:500!important;
+          }
+          .atlas-load-receipt .atlas-receipt-total strong{
+            font-size:20.8px!important;font-weight:600!important;-webkit-text-stroke:0!important;
+          }
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
