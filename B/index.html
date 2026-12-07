@@ -2314,15 +2314,12 @@ function toast(s){
 async function save(){
     if (!['manager','accountant'].includes(currentRole)) return true;
 
-    // يبدأ الحفظ السحابي فور استدعاء الحفظ، دون مؤقت انتظار.
-    // تُدمج الاستدعاءات المتزامنة فقط في كتابة واحدة، وتبقى الكتابات متسلسلة لمنع فقدان التحديثات.
-    if (!window.sadaCentralSaveWaiters) window.sadaCentralSaveWaiters = [];
-    const savePromise = new Promise(resolve => window.sadaCentralSaveWaiters.push(resolve));
+    // استجابة فورية للواجهة: لا ننتظر الشبكة أو قاعدة البيانات قبل متابعة العمل.
+    // تُدمج النقرات المتقاربة، وتُنفّذ الكتابات السحابية بالتسلسل للحفاظ على آخر تعديل.
     if (!window.sadaCentralSaveScheduled) {
       window.sadaCentralSaveScheduled = true;
       Promise.resolve().then(() => {
         window.sadaCentralSaveScheduled = false;
-        const waiters = window.sadaCentralSaveWaiters.splice(0);
         const persistCentral = async () => {
           const {data: authData, error: authError} = await supabaseClient.auth.getSession();
           if (authError) throw authError;
@@ -2336,22 +2333,20 @@ async function save(){
           const {error} = await supabaseClient.from('company_app_data')
             .upsert({branch_id:ATLAS_BRANCH_ID, id:true, payload, updated_by:userId, updated_at:new Date().toISOString()}, {onConflict:'branch_id,id'});
           if (error) throw error;
+          window.atlasLastCentralSaveAt = Date.now();
           return true;
         };
         window.sadaCentralSaveQueue = (window.sadaCentralSaveQueue || Promise.resolve())
           .then(persistCentral, persistCentral)
-          .then(() => {
-            render();
-            waiters.forEach(resolve => resolve(true));
-          })
           .catch(err => {
             console.error('Central save failed:', err);
-            toast('تعذر الحفظ المركزي: ' + (err.message || 'تحقق من الاتصال'));
-            waiters.forEach(resolve => resolve(false));
+            window.atlasCentralSaveError = err?.message || 'خطأ اتصال';
+            toast('تعذر الحفظ السحابي: ' + window.atlasCentralSaveError);
+            return false;
           });
       });
     }
-    return savePromise;
+    return true;
 }
 
 function tableRows(a,fn,n=4){
