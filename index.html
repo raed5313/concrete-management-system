@@ -7924,3 +7924,28 @@ body{background:#ffffff!important}
  position:relative!important;z-index:2!important;
 }
 </style>
+
+
+<style id="atlas-login-panel-right-edge-final-20261207">
+/* تثبيت بطاقة تسجيل الدخول في الجهة اليمنى على الهاتف والحاسوب */
+#loginScreen.atlas-login>.atlas-login-panel{
+ position:fixed!important;
+ right:max(12px,env(safe-area-inset-right))!important;
+ left:auto!important;
+ margin-left:0!important;margin-right:0!important;
+ transform:none!important;
+ justify-self:end!important;
+ align-self:end!important;
+}
+@media(max-width:800px){
+ #loginScreen.atlas-login>.atlas-login-panel{
+  right:max(12px,env(safe-area-inset-right))!important;
+  left:auto!important;
+  bottom:max(12px,env(safe-area-inset-bottom))!important;
+  top:auto!important;
+  width:min(390px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+  margin:0!important;
+ }
+}
+</style>
