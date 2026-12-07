@@ -972,6 +972,9 @@ input,button,select,textarea{
 }
 </style>
 
+<style id="atlas-hide-login-during-session-restore">
+body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+</style>
 </head>
 <body>
 
@@ -5406,6 +5409,8 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
    يشمل ذلك الروابط المخصصة role=plant/accountant/manager؛ ويُتحقق من تطابق الدور والفرع داخل activateUserSession.
    لا يتم تسجيل الخروج عند التحديث، والخروج يتم فقط من زر تسجيل الخروج. */
 (async function restoreSadaSession(){
+  // أخفِ شاشة الدخول أثناء فحص الجلسة المحفوظة لمنع ظهورها لحظة تحديث الصفحة.
+  document.body.classList.add('atlas-session-checking');
   try {
     const { data: sessionData, error } = await supabaseClient.auth.getSession();
     if (error) throw error;
@@ -5416,8 +5421,6 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     console.error('Session restore:', err);
     const msg = $('loginError');
     const detail = String(err && err.message || '');
-    // إذا كانت الجلسة المحلية القديمة تالفة أو انتهت صلاحيتها، نمسحها من هذا الجهاز فقط
-    // حتى يستطيع المستخدم تسجيل الدخول من جديد. لا يتم حذف الحساب أو إلغاء جلسات الأجهزة الأخرى.
     if (/invalid refresh token|refresh token.*not found|session_not_found|jwt expired|invalid token/i.test(detail)) {
       try { await supabaseClient.auth.signOut({ scope: 'local' }); } catch (clearError) {
         console.warn('Local expired session cleanup:', clearError);
@@ -5428,6 +5431,9 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
         ? 'تعذر استعادة الجلسة: ' + detail
         : 'تعذر استعادة الجلسة. تحقق من الاتصال ثم أعد المحاولة.';
     }
+  } finally {
+    // إذا لم توجد جلسة صالحة تظهر شاشة الدخول بعد انتهاء الفحص فقط.
+    document.body.classList.remove('atlas-session-checking');
   }
 })();
 </script>
