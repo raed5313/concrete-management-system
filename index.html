@@ -943,6 +943,34 @@ input,button,select,textarea{
 }
 #mainApp aside.side .atlas-branch-caption span{filter:none!important}
 </style>
+
+<style id="atlas-login-background-visible-throughout-screen-fix-20261207">
+/* الخلفية المصورة تخص شاشة الدخول كاملة، وليست مساحة الصورة أو بطاقة الدخول */
+#loginScreen.atlas-login{
+ background-color:#091321!important;
+ background-image:url("./atllas-logo.png?v=3")!important;
+ background-repeat:no-repeat!important;
+ background-position:center center!important;
+ background-size:cover!important;
+}
+#loginScreen.atlas-login .atlas-login-visual{
+ background:transparent!important;
+}
+#loginScreen.atlas-login .atlas-login-panel{
+ background:rgba(5,12,25,.12)!important;
+ border:0!important;
+ backdrop-filter:none!important;
+}
+#loginScreen.atlas-login .atlas-login-card{
+ background:linear-gradient(145deg,rgba(13,24,39,.94),rgba(7,15,28,.96))!important;
+}
+@media(max-width:800px){
+ #loginScreen.atlas-login .atlas-login-panel{
+  background:rgba(5,12,25,.16)!important;
+ }
+}
+</style>
+
 </head>
 <body>
 
