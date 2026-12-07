@@ -1,4 +1,4 @@
-const CACHE_NAME = "atlas-shell-startup-syntax-fix-20261115-0950";
+const CACHE_NAME = "atlas-shell-20261207-refresh-1";
 const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
