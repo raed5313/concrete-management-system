@@ -975,6 +975,70 @@ input,button,select,textarea{
 <style id="atlas-hide-login-during-session-restore">
 body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 </style>
+<style id="atlas-login-logo-background-20261207">
+/* شعار ATLAS كخلفية مرئية في واجهة تسجيل الدخول */
+#loginScreen.atlas-login .atlas-login-visual{
+ background:#101a27 url("./atllas-logo.png?v=3") center center/contain no-repeat!important;
+ position:relative!important;
+}
+#loginScreen.atlas-login .atlas-login-visual .atlas-plant-art{display:none!important}
+#loginScreen.atlas-login .atlas-login-visual .atlas-visual-glow{
+ background:linear-gradient(180deg,rgba(5,12,24,.18),rgba(5,12,24,.58))!important;
+}
+#loginScreen.atlas-login .atlas-login-visual .atlas-visual-caption{z-index:3!important}
+</style>
+<style id="atlas-login-card-small-bottom-right-20261207">
+/* بطاقة دخول صغيرة مثبتة أسفل يمين خلفية ATLAS */
+#loginScreen.atlas-login{
+ position:fixed!important;inset:0!important;display:block!important;
+ overflow:hidden!important;
+ background:#091321 url("./atlas-login-bg.webp?v=3") center center/cover no-repeat!important;
+}
+#loginScreen.atlas-login:before{z-index:0!important}
+#loginScreen.atlas-login>.atlas-login-visual{display:none!important}
+#loginScreen.atlas-login>.atlas-login-panel{
+ position:absolute!important;right:clamp(12px,3vw,34px)!important;
+ bottom:clamp(12px,3vh,28px)!important;top:auto!important;left:auto!important;
+ width:min(330px,calc(100vw - 24px))!important;min-height:0!important;height:auto!important;
+ display:block!important;padding:0!important;margin:0!important;
+ background:transparent!important;border:0!important;backdrop-filter:none!important;
+ z-index:5!important;
+}
+#loginScreen.atlas-login .atlas-login-card{
+ width:100%!important;max-width:330px!important;min-height:0!important;
+ margin:0!important;padding:14px 16px!important;
+ border:1px solid rgba(66,216,232,.62)!important;border-radius:11px!important;
+ background:rgba(7,15,28,.91)!important;
+ box-shadow:0 5px 22px rgba(0,0,0,.38)!important;
+}
+#loginScreen.atlas-login .atlas-login-brand{gap:8px!important}
+#loginScreen.atlas-login .atlas-login-brand svg,
+#loginScreen.atlas-login .atlas-login-brand .atlas-login-logo{width:54px!important;height:42px!important}
+#loginScreen.atlas-login .atlas-login-name{font-size:22px!important}
+#loginScreen.atlas-login .atlas-login-ar{font-size:12px!important}
+#loginScreen.atlas-login .atlas-login-rule{margin:8px 0!important}
+#loginScreen.atlas-login .atlas-login-subtitle{font-size:10px!important}
+#loginScreen.atlas-login .atlas-login-subtitle span{font-size:14px!important}
+#loginScreen.atlas-login .atlas-login-card h2{font-size:18px!important;margin:10px 0 4px!important}
+#loginScreen.atlas-login .atlas-login-hint{font-size:10px!important;margin:0 0 9px!important}
+#loginScreen.atlas-login .atlas-login-card .field{margin-bottom:8px!important}
+#loginScreen.atlas-login .atlas-login-card label{font-size:11px!important}
+#loginScreen.atlas-login .atlas-login-card input{
+ min-height:36px!important;height:36px!important;padding:6px 10px!important;font-size:12px!important;
+}
+#loginScreen.atlas-login .atlas-login-card button{
+ min-height:38px!important;height:38px!important;padding:6px 10px!important;font-size:12px!important;
+}
+#loginScreen.atlas-login .atlas-login-footer{margin-top:9px!important;padding-top:7px!important;font-size:9px!important}
+@media(max-width:800px){
+ #loginScreen.atlas-login{background-position:center center!important;background-size:cover!important}
+ #loginScreen.atlas-login>.atlas-login-panel{
+  right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;
+  width:min(310px,calc(100vw - 24px))!important;min-height:0!important;padding:0!important;
+ }
+ #loginScreen.atlas-login .atlas-login-card{max-width:none!important;padding:12px 14px!important}
+}
+</style>
 </head>
 <body>
 
@@ -7776,69 +7840,7 @@ body{background:#ffffff!important}
 }
 </style>
 
-<style id="atlas-login-logo-background-20261207">
-/* شعار ATLAS كخلفية مرئية في واجهة تسجيل الدخول */
-#loginScreen.atlas-login .atlas-login-visual{
- background:#101a27 url("./atllas-logo.png?v=3") center center/contain no-repeat!important;
- position:relative!important;
-}
-#loginScreen.atlas-login .atlas-login-visual .atlas-plant-art{display:none!important}
-#loginScreen.atlas-login .atlas-login-visual .atlas-visual-glow{
- background:linear-gradient(180deg,rgba(5,12,24,.18),rgba(5,12,24,.58))!important;
-}
-#loginScreen.atlas-login .atlas-login-visual .atlas-visual-caption{z-index:3!important}
-</style>
 
 
-<style id="atlas-login-card-small-bottom-right-20261207">
-/* بطاقة دخول صغيرة مثبتة أسفل يمين خلفية ATLAS */
-#loginScreen.atlas-login{
- position:fixed!important;inset:0!important;display:block!important;
- overflow:hidden!important;
- background:#091321 url("./atlas-login-bg.webp?v=3") center center/cover no-repeat!important;
-}
-#loginScreen.atlas-login:before{z-index:0!important}
-#loginScreen.atlas-login>.atlas-login-visual{display:none!important}
-#loginScreen.atlas-login>.atlas-login-panel{
- position:absolute!important;right:clamp(12px,3vw,34px)!important;
- bottom:clamp(12px,3vh,28px)!important;top:auto!important;left:auto!important;
- width:min(330px,calc(100vw - 24px))!important;min-height:0!important;height:auto!important;
- display:block!important;padding:0!important;margin:0!important;
- background:transparent!important;border:0!important;backdrop-filter:none!important;
- z-index:5!important;
-}
-#loginScreen.atlas-login .atlas-login-card{
- width:100%!important;max-width:330px!important;min-height:0!important;
- margin:0!important;padding:14px 16px!important;
- border:1px solid rgba(66,216,232,.62)!important;border-radius:11px!important;
- background:rgba(7,15,28,.91)!important;
- box-shadow:0 5px 22px rgba(0,0,0,.38)!important;
-}
-#loginScreen.atlas-login .atlas-login-brand{gap:8px!important}
-#loginScreen.atlas-login .atlas-login-brand svg,
-#loginScreen.atlas-login .atlas-login-brand .atlas-login-logo{width:54px!important;height:42px!important}
-#loginScreen.atlas-login .atlas-login-name{font-size:22px!important}
-#loginScreen.atlas-login .atlas-login-ar{font-size:12px!important}
-#loginScreen.atlas-login .atlas-login-rule{margin:8px 0!important}
-#loginScreen.atlas-login .atlas-login-subtitle{font-size:10px!important}
-#loginScreen.atlas-login .atlas-login-subtitle span{font-size:14px!important}
-#loginScreen.atlas-login .atlas-login-card h2{font-size:18px!important;margin:10px 0 4px!important}
-#loginScreen.atlas-login .atlas-login-hint{font-size:10px!important;margin:0 0 9px!important}
-#loginScreen.atlas-login .atlas-login-card .field{margin-bottom:8px!important}
-#loginScreen.atlas-login .atlas-login-card label{font-size:11px!important}
-#loginScreen.atlas-login .atlas-login-card input{
- min-height:36px!important;height:36px!important;padding:6px 10px!important;font-size:12px!important;
-}
-#loginScreen.atlas-login .atlas-login-card button{
- min-height:38px!important;height:38px!important;padding:6px 10px!important;font-size:12px!important;
-}
-#loginScreen.atlas-login .atlas-login-footer{margin-top:9px!important;padding-top:7px!important;font-size:9px!important}
-@media(max-width:800px){
- #loginScreen.atlas-login{background-position:center center!important;background-size:cover!important}
- #loginScreen.atlas-login>.atlas-login-panel{
-  right:12px!important;bottom:12px!important;left:auto!important;top:auto!important;
-  width:min(310px,calc(100vw - 24px))!important;min-height:0!important;padding:0!important;
- }
- #loginScreen.atlas-login .atlas-login-card{max-width:none!important;padding:12px 14px!important}
-}
-</style>
+
+
