@@ -64,7 +64,7 @@ jobs:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          for page in index.html manager.html plant.html accountant.html B/index.html B/manager.html B/plant.html B/accountant.html manifest.webmanifest B/manifest.webmanifest service-worker.js B/service-worker.js; do
+          for page in index.html manager.html plant.html accountant.html B/index.html B/manager.html B/plant.html B/accountant.html manifest.webmanifest B/manifest.webmanifest service-worker.js B/service-worker.js atllas-logo.png salat_alnabi_audio.mp3 icons/atlas.svg assets/atlas-logo.svg B/atllas-logo.png B/salat_alnabi_audio.mp3 B/icons/atlas.svg B/assets/atlas-logo.svg; do
             echo "Checking ${BASE_URL%/}/$page"
             curl --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 45 -fsS "${BASE_URL%/}/$page" -o /tmp/atlas-page-check
             test -s /tmp/atlas-page-check
