@@ -4686,11 +4686,23 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 
 
 <style id="atlas-login-final-full-background-override-20261207">
-#loginScreen.atlas-login{background:#091321 url("./atllas-logo.png?v=3") center center/cover no-repeat!important}
+/* صورة المعمل والخلاطة المعتمدة خلفية كاملة لشاشة تسجيل الدخول */
+#loginScreen.atlas-login{
+ background:#091321 url("./atlas-login-bg.webp?v=1") center center/cover no-repeat!important;
+ position:fixed!important;inset:0!important;
+}
 #loginScreen.atlas-login .atlas-login-visual{background:transparent!important}
-#loginScreen.atlas-login .atlas-login-panel{background:rgba(5,12,25,.10)!important;border:0!important;backdrop-filter:none!important}
-#loginScreen.atlas-login .atlas-login-card{background:linear-gradient(145deg,rgba(13,24,39,.94),rgba(7,15,28,.96))!important}
-@media(max-width:800px){#loginScreen.atlas-login .atlas-login-panel{background:rgba(5,12,25,.12)!important}}
+#loginScreen.atlas-login .atlas-login-panel{
+ background:rgba(5,12,25,.14)!important;
+ border:0!important;backdrop-filter:none!important;
+}
+#loginScreen.atlas-login .atlas-login-card{
+ background:linear-gradient(145deg,rgba(13,24,39,.94),rgba(7,15,28,.96))!important;
+}
+@media(max-width:800px){
+ #loginScreen.atlas-login{background-position:center center!important;background-size:cover!important}
+ #loginScreen.atlas-login .atlas-login-panel{background:rgba(5,12,25,.18)!important}
+}
 </style>
 
 </body>
