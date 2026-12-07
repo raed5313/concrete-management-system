@@ -953,7 +953,7 @@ input,button,select,textarea{
         <div class="field"><label>اسم المستخدم</label><input type="text" id="loginUser" required placeholder="أدخل اسم المستخدم" autocomplete="username"></div>
         <div class="field"><label>كلمة المرور</label><input type="password" id="loginPass" required placeholder="أدخل كلمة المرور" autocomplete="current-password"></div>
         <button type="submit">تسجيل الدخول <span>←</span></button>
-        <div id="loginError" class="login-error"></div>
+        <div id="loginError" class="login-error" role="alert" aria-live="assertive" aria-atomic="true"></div>
       </form>
       <div class="atlas-login-footer"><span>أطلس للكونكريت — ATLAS</span><span>نظام الإدارة الرئيسي</span></div>
     </div>
@@ -1343,7 +1343,7 @@ input,button,select,textarea{
 <form id="form" class="formgrid"></form>
 </div>
 </div>
-<div id="toast" class="toast"></div>
+<div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;var fallback=document.createElement('script');fallback.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';fallback.onerror=function(){var e=document.getElementById('loginError');if(e)e.textContent='تعذر تحميل خدمة تسجيل الدخول. تحقق من الاتصال ثم أعد تحميل الصفحة.';};document.head.appendChild(fallback);"></script>
 <script>
