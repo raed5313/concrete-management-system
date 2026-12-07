@@ -17,6 +17,8 @@
 body{margin:0;background:var(--bg);color:var(--white);font-family:Tahoma,Arial,sans-serif}
 button,input,select{font:inherit}
 button{cursor:pointer}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 /* شاشة تسجيل الدخول */
 #loginScreen{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:9999;padding:15px}
@@ -2298,9 +2300,15 @@ async function sendOrderToA(orderNo,orderId){
  }catch(err){console.error("ATLAS reverse branch transfer:",err);toast("فشل الإرسال: "+(err?.message||"تحقق من الاتصال"));}
 }
 function toast(s){
-$('toast').textContent=s;
-$('toast').style.display='block';
-setTimeout(()=>$('toast').style.display='none',2500);
+ const toastElement=$('toast');
+ if(!toastElement)return;
+ if(window.atlasToastTimer)clearTimeout(window.atlasToastTimer);
+ toastElement.textContent=s;
+ toastElement.style.display='block';
+ window.atlasToastTimer=setTimeout(()=>{
+   toastElement.style.display='none';
+   window.atlasToastTimer=null;
+ },2500);
 }
 
 async function save(){
