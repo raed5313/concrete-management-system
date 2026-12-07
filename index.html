@@ -1669,15 +1669,23 @@ if (roleEntryHint) {
 }
 
 async function activateUserSession(user) {
-  const { data: profile, error } = await supabaseClient
+  const loginStatus = $('loginError');
+  if (loginStatus) loginStatus.textContent = 'تم التحقق من كلمة المرور، جارٍ فحص صلاحية الحساب...';
+
+  // مهلة واضحة حتى لا تبقى شاشة الدخول معلقة إذا لم ترد قاعدة البيانات.
+  const profileRequest = supabaseClient
     .from('user_profiles')
     .select('display_name,app_role,branch_id')
     .eq('user_id', user.id)
     .eq('branch_id', ATLAS_BRANCH_ID)
     .single();
+  const profileTimeout = new Promise((_, reject) =>
+    setTimeout(() => reject(new Error('تم قبول كلمة المرور، لكن قاعدة البيانات لم تُجب عند فحص صلاحية الحساب خلال 12 ثانية. تحقق من اتصال قاعدة البيانات ثم أعد المحاولة.')), 12000)
+  );
+  const { data: profile, error } = await Promise.race([profileRequest, profileTimeout]);
 
   if (error || !profile) {
-    throw new Error('لم يتم العثور على صلاحية المستخدم.');
+    throw new Error('تم التحقق من كلمة المرور، لكن لم يتم العثور على صلاحية هذا الحساب لهذا الفرع. تفاصيل: ' + (error?.message || 'ملف الصلاحيات غير موجود.'));
   }
   if (profile.branch_id !== ATLAS_BRANCH_ID) {
     await supabaseClient.auth.signOut({ scope: 'local' });
@@ -1736,10 +1744,10 @@ const timeout = new Promise((_, reject) =>
 
 const { data, error } = await Promise.race([loginRequest, timeout]);
 
-if (error) throw error;
-
     if (error) throw error;
+    if (!data?.user) throw new Error('تم الاتصال، لكن لم تصل بيانات الحساب من خدمة تسجيل الدخول.');
 
+    msg.textContent = 'تم التحقق من كلمة المرور، جارٍ تحميل صلاحيات الحساب...';
     await activateUserSession(data.user);
     msg.textContent = '';
 
