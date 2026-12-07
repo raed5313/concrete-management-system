@@ -5140,6 +5140,9 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .atlas-receipt-fields tr:nth-child(9) td:last-child{
             font-size:15px!important;font-weight:400!important;-webkit-text-stroke:0!important;
           }
+          .atlas-load-receipt .atlas-receipt-total .atlas-receipt-total-label{
+            display:block!important;font-size:15.5px!important;font-weight:700!important;line-height:1.4!important;
+          }
           .atlas-load-receipt .atlas-receipt-total{
             font-size:13.5px!important;font-weight:500!important;
           }
@@ -5159,7 +5162,7 @@ function receiptLoad(loadId) {
           <tr><td>اسم السائق:</td><td>${esc(l.driver || '—')}</td></tr>
           <tr><td>رمز الآلية:</td><td>${esc(vehicleReceiptCode)}</td></tr>
         </table>
-        <div class="atlas-receipt-total">الكمية المتراكمة حتى الآن<strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong><div class="atlas-receipt-load-sequence">${esc(loadLabel)}</div></div>
+        <div class="atlas-receipt-total"><span class="atlas-receipt-total-label">الكمية المتراكمة حتى الآن</span><strong><bdi dir="ltr">${fmtQty(accumulatedQty)} m³</bdi></strong><div class="atlas-receipt-load-sequence">${esc(loadLabel)}</div></div>
          <div class="sign" style="direction:ltr;margin-top:3px"><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع الزبون<br><br>....................</div><div style="direction:rtl;text-align:center;padding:6px 4px 12px">توقيع المعمل<br><br>....................</div></div>
          <div class="foot" style="border:1px solid #b28a29;border-radius:5px;padding:9px 10px;margin-top:6px;color:#303030;font-size:13px!important;font-weight:400!important;line-height:1.9;text-align:center;background:#fffdf6">نشكركم على اختياركم لنا. نؤكد التزامنا بتقديم أعلى معايير الجودة والمواصفات المتفق عليها. لأي ملاحظات أو استفسارات، يرجى عدم التردد في التواصل معنا.</div>
       </div>`);
