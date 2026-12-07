@@ -4809,25 +4809,30 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 </style>
 
 <style id="atlas-login-card-size-final-20261207">
-/* تكبير واضح قليلاً لبطاقة الدخول الصغيرة على الهاتف */
+/* زيادة ملموسة لعرض بطاقة الدخول مع إبقائها مثبتة أسفل اليمين */
+#loginScreen.atlas-login>.atlas-login-panel{
+ width:410px!important;max-width:calc(100vw - 24px)!important;
+}
+#loginScreen.atlas-login .atlas-login-panel>.login-card.atlas-login-card,
+#loginScreen.atlas-login .atlas-login-panel .login-card.atlas-login-card{
+ box-sizing:border-box!important;width:100%!important;max-width:none!important;
+ padding:22px 22px!important;min-height:0!important;
+}
+#loginScreen.atlas-login .atlas-login-card .field{margin-bottom:13px!important}
+#loginScreen.atlas-login .atlas-login-card input{height:46px!important;min-height:46px!important;padding:9px 12px!important}
+#loginScreen.atlas-login .atlas-login-card button{height:48px!important;min-height:48px!important}
 @media(max-width:800px){
  #loginScreen.atlas-login>.atlas-login-panel{
-  width:min(360px,calc(100vw - 24px))!important;
+  width:min(390px,calc(100vw - 24px))!important;
   max-width:calc(100vw - 24px)!important;
  }
- #loginScreen.atlas-login>.atlas-login-panel>.atlas-login-card,
- #loginScreen.atlas-login .atlas-login-panel .atlas-login-card{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:none!important;
-  padding:18px 18px!important;
+ #loginScreen.atlas-login .atlas-login-panel>.login-card.atlas-login-card,
+ #loginScreen.atlas-login .atlas-login-panel .login-card.atlas-login-card{
+  width:100%!important;max-width:none!important;padding:20px 19px!important;
  }
- #loginScreen.atlas-login .atlas-login-card .field{margin-bottom:10px!important}
- #loginScreen.atlas-login .atlas-login-card input{height:42px!important;min-height:42px!important;padding:8px 11px!important}
- #loginScreen.atlas-login .atlas-login-card button{height:44px!important;min-height:44px!important}
-}
-@media(min-width:801px){
- #loginScreen.atlas-login .atlas-login-card{width:min(520px,100%)!important;padding:30px!important}
+ #loginScreen.atlas-login .atlas-login-card .field{margin-bottom:12px!important}
+ #loginScreen.atlas-login .atlas-login-card input{height:44px!important;min-height:44px!important;padding:9px 11px!important}
+ #loginScreen.atlas-login .atlas-login-card button{height:46px!important;min-height:46px!important}
 }
 </style>
 </body>
