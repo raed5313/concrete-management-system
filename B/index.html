@@ -1485,7 +1485,13 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;var fallback=document.createElement('script');fallback.src='https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js';fallback.onerror=function(){var e=document.getElementById('loginError');if(e)e.textContent='تعذر تحميل خدمة تسجيل الدخول. تحقق من الاتصال ثم أعد تحميل الصفحة.';};document.head.appendChild(fallback);"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Ensure the fallback Supabase library is parser-loaded before ATLAS initializes. */
+if (!window.supabase) {
+  document.write('<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="var e=document.getElementById(\'loginError\');if(e)e.textContent=\'تعذر تحميل خدمة تسجيل الدخول من المصدرين. تحقق من الاتصال ثم أعد المحاولة.\';"><\\/script>');
+}
+</script>
 <script>
 'use strict';
 
