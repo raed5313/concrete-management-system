@@ -3098,6 +3098,8 @@ function printOperationalRecord(type,id){
 }
 
 function openForm(title,fields,cb){
+const loadEntryPanel=document.querySelector('#modal .panel');
+if(loadEntryPanel)loadEntryPanel.classList.toggle('atlas-load-entry-panel',title.startsWith('تسجيل حمولة لأمر التجهيز'));
 if(title.startsWith('تسجيل حمولة لأمر التجهيز') && title.includes(' — الزبون: ')){
  const parts=title.split(' — الزبون: ');
  $('modalTitle').innerHTML=esc(parts[0])+' — <span style="color:#000!important;font-weight:800">'+esc(parts.slice(1).join(' — الزبون: '))+'</span>';
@@ -7620,3 +7622,34 @@ body{background:#ffffff!important}
 </style>
 
 
+
+<style id="atlas-load-registration-card-targeted-20261207">
+/* بطاقة تسجيل الحمولة فقط: خلفية أزرق أردوازي، حقول سوداء، إطار سماوي مضيء */
+#modal.atlas-load-entry-modal>.panel,
+#modal .panel.atlas-load-entry-panel{
+ background:#465563!important;
+ background-image:none!important;
+ color:#f7fbff!important;
+ border:2px solid #36cfff!important;
+ border-radius:13px!important;
+ box-shadow:0 0 0 1px rgba(54,207,255,.55),0 0 12px rgba(0,190,255,.9),
+ 0 0 24px rgba(0,130,255,.62),inset 0 0 18px rgba(20,170,220,.10)!important;
+}
+#modal .panel.atlas-load-entry-panel .head{
+ background:transparent!important;
+ border-bottom:1px solid rgba(90,210,255,.55)!important;
+}
+#modal .panel.atlas-load-entry-panel #modalTitle,
+#modal .panel.atlas-load-entry-panel label{
+ color:#fff!important;
+}
+#modal .panel.atlas-load-entry-panel input,
+#modal .panel.atlas-load-entry-panel select,
+#modal .panel.atlas-load-entry-panel textarea{
+ background:#050608!important;
+ background-image:none!important;
+ color:#fff!important;
+ border:1px solid rgba(100,210,255,.7)!important;
+ box-shadow:inset 0 0 8px rgba(0,0,0,.9)!important;
+}
+</style>
