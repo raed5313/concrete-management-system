@@ -6345,6 +6345,22 @@ body{background:#ffffff!important}
 }
 </style>
 
+
+<style id="atlas-login-bg-final-visibility-20261207">
+/* Fix full-screen ATLAS login background visibility */
+#loginScreen.atlas-login{background:#091321 url("./atlas-login-bg.webp?v=2") center center/cover no-repeat!important;background-attachment:scroll!important}
+#loginScreen.atlas-login>.atlas-login-visual{background:transparent!important;background-image:none!important}
+#loginScreen.atlas-login .atlas-login-visual .atlas-plant-art,
+#loginScreen.atlas-login .atlas-login-visual .atlas-visual-glow,
+#loginScreen.atlas-login .atlas-login-visual .atlas-visual-caption{display:none!important}
+#loginScreen.atlas-login>.atlas-login-panel{background:rgba(5,12,25,.24)!important;border:0!important;backdrop-filter:none!important}
+#loginScreen.atlas-login .atlas-login-card{background:rgba(7,15,28,.91)!important}
+@media(max-width:800px){
+ #loginScreen.atlas-login{display:grid!important;grid-template-columns:minmax(0,1fr)!important;background-position:center!important}
+ #loginScreen.atlas-login>.atlas-login-visual{display:none!important}
+ #loginScreen.atlas-login>.atlas-login-panel{display:flex!important;min-height:100vh!important;background:rgba(5,12,25,.28)!important}
+}
+</style>
 </body>
 
 <style id="atlas-order-card-loads-layout-20261128">
