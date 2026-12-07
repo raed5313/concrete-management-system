@@ -5142,6 +5142,13 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .atlas-receipt-total strong{
             font-size:20.8px!important;font-weight:600!important;-webkit-text-stroke:0!important;
           }
+          /* إبراز اسم الزبون والسائق بوضوح في وصل التجهيز */
+          .atlas-load-receipt .atlas-receipt-fields tr:nth-child(3) td:last-child,
+          .atlas-load-receipt .atlas-receipt-fields tr:nth-child(9) td:last-child{
+            font-weight:800!important;
+            -webkit-text-stroke:.3px currentColor!important;
+            text-shadow:0 0 .15px currentColor!important;
+          }
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td>${esc(o.no || '—')}</td></tr>
