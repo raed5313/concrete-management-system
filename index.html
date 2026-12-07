@@ -4773,6 +4773,29 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 }
 </style>
 
+
+<style id="atlas-login-card-slightly-larger-20261207">
+/* تكبير بطاقة تسجيل الدخول قليلاً مع الحفاظ على موضعها وخلفيتها */
+#loginScreen.atlas-login .atlas-login-card{
+ width:min(520px,100%)!important;
+ padding:clamp(18px,3vw,26px)!important;
+}
+@media(max-width:800px){
+ #loginScreen.atlas-login>.atlas-login-panel{
+  width:min(340px,calc(100vw - 24px))!important;
+ }
+ #loginScreen.atlas-login .atlas-login-card{
+  width:100%!important;
+  padding:16px 17px!important;
+ }
+ #loginScreen.atlas-login .atlas-login-card input{
+  min-height:40px!important;height:40px!important;
+ }
+ #loginScreen.atlas-login .atlas-login-card button{
+  min-height:42px!important;height:42px!important;
+ }
+}
+</style>
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
