@@ -3210,6 +3210,11 @@ function printOperationalRecord(type,id){
   printDocA4('كشف راتب الموظف',html);return;
  }
  const labels=operationalConfig[type].fields.map(([key,label])=>'<tr><td>'+esc(label)+'</td><td>'+esc(r[key]??'—')+'</td></tr>').join('');
+ if(type==='concrete_returns'){
+  const signatures='<table style="width:100%;margin-top:12mm;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid"><tr><td style="width:50%;text-align:center;vertical-align:top;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;padding:2mm 5mm">توقيع المعمل<div style="height:15mm;border-bottom:1.5px solid #111;margin-top:2mm"></div></td><td style="width:50%;text-align:center;vertical-align:top;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;padding:2mm 5mm">توقيع المدير<div style="height:15mm;border-bottom:1.5px solid #111;margin-top:2mm"></div></td></tr></table>';
+  const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">سند راجع كونكريت</div><table class="data">'+labels+'</table>'+signatures+'</div>';
+  printDocA4('كشف رواجع الكونكريت',html);return;
+ }
  printDocA4(operationalConfig[type].title,'<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">'+esc(operationalConfig[type].title)+'</div><table class="data">'+labels+'</table></div>');
 }
 
