@@ -7903,3 +7903,10 @@ body{background:#ffffff!important}
 
 
 
+
+
+<style id="atlas-login-hidden-state-specificity-fix-20261207">
+/* إخفاء شاشة الدخول فعلياً بعد نجاح المصادقة؛ محدد #loginScreen.atlas-login كان يتغلب على .hidden */
+#loginScreen.atlas-login.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
+#mainApp.hidden{display:none!important}
+</style>
