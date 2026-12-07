@@ -4807,6 +4807,29 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
  }
 }
 </style>
+
+<style id="atlas-login-card-size-final-20261207">
+/* تكبير واضح قليلاً لبطاقة الدخول الصغيرة على الهاتف */
+@media(max-width:800px){
+ #loginScreen.atlas-login>.atlas-login-panel{
+  width:min(360px,calc(100vw - 24px))!important;
+  max-width:calc(100vw - 24px)!important;
+ }
+ #loginScreen.atlas-login>.atlas-login-panel>.atlas-login-card,
+ #loginScreen.atlas-login .atlas-login-panel .atlas-login-card{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:none!important;
+  padding:18px 18px!important;
+ }
+ #loginScreen.atlas-login .atlas-login-card .field{margin-bottom:10px!important}
+ #loginScreen.atlas-login .atlas-login-card input{height:42px!important;min-height:42px!important;padding:8px 11px!important}
+ #loginScreen.atlas-login .atlas-login-card button{height:44px!important;min-height:44px!important}
+}
+@media(min-width:801px){
+ #loginScreen.atlas-login .atlas-login-card{width:min(520px,100%)!important;padding:30px!important}
+}
+</style>
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
