@@ -1758,6 +1758,8 @@ const { data, error } = await Promise.race([loginRequest, timeout]);
 
     msg.textContent = 'تم التحقق من كلمة المرور، جارٍ تحميل صلاحيات الحساب...';
     await activateUserSession(data.user);
+    // تشغيل صوت افتتاح نظام أطلس بعد نجاح تسجيل الدخول فقط.
+    if (typeof window.playAtlasOpeningSound === 'function') window.playAtlasOpeningSound();
     msg.textContent = '';
 
   } catch (err) {
@@ -5623,7 +5625,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
 })();
 </script>
 
-<!-- صوت الصلاة على النبي عند فتح نظام أطلس -->
+<!-- صوت افتتاح نظام أطلس: لا يعمل إلا بعد نجاح تسجيل الدخول -->
 <audio id="atlasOpeningSalatAudio" preload="auto">
   <source src="./salat_alnabi_audio.mp3" type="audio/mpeg">
 </audio>
@@ -5631,15 +5633,31 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
 (function () {
   const audio = document.getElementById('atlasOpeningSalatAudio');
   if (!audio) return;
-  const playOnFirstInteraction = function () {
-    audio.play().catch(function () {});
-    window.removeEventListener('pointerdown', playOnFirstInteraction);
-    window.removeEventListener('touchstart', playOnFirstInteraction);
-    window.removeEventListener('keydown', playOnFirstInteraction);
+  let primed = false;
+  const prime = function () {
+    if (primed) return;
+    const attempt = audio.play();
+    if (attempt && typeof attempt.then === 'function') {
+      attempt.then(function () {
+        audio.pause();
+        audio.currentTime = 0;
+        primed = true;
+      }).catch(function () {});
+    }
+    document.removeEventListener('pointerdown', prime, true);
+    document.removeEventListener('touchstart', prime, true);
+    document.removeEventListener('keydown', prime, true);
   };
-  window.addEventListener('pointerdown', playOnFirstInteraction, { once: true });
-  window.addEventListener('touchstart', playOnFirstInteraction, { once: true, passive: true });
-  window.addEventListener('keydown', playOnFirstInteraction, { once: true });
+  document.addEventListener('pointerdown', prime, true);
+  document.addEventListener('touchstart', prime, {capture:true,passive:true});
+  document.addEventListener('keydown', prime, true);
+  window.playAtlasOpeningSound = function () {
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.play().catch(function () {});
+    } catch (e) {}
+  };
 })();
 </script>
 
