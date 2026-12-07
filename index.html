@@ -7910,3 +7910,17 @@ body{background:#ffffff!important}
 #loginScreen.atlas-login.hidden{display:none!important;visibility:hidden!important;pointer-events:none!important}
 #mainApp.hidden{display:none!important}
 </style>
+
+
+<style id="atlas-login-background-soft-opacity-20261207">
+/* تخفيف صورة خلفية تسجيل الدخول قليلاً مع إبقاء البطاقة والنصوص واضحة */
+#loginScreen.atlas-login:before{
+ content:""!important;
+ position:absolute!important;inset:0!important;z-index:0!important;pointer-events:none!important;
+ background:rgba(5,12,25,.24)!important;
+}
+#loginScreen.atlas-login>.atlas-login-panel,
+#loginScreen.atlas-login .atlas-login-card{
+ position:relative!important;z-index:2!important;
+}
+</style>
