@@ -5324,7 +5324,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
   refreshInstallButton();
   window.addEventListener('pageshow', refreshInstallButton);
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(err => console.warn("PWA registration failed", err)));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").then(registration => registration.update()).catch(err => console.warn("PWA registration/update failed", err)));
   }
 })();
 </script>
