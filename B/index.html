@@ -3004,7 +3004,7 @@ function renderConcreteReturns(){
  const totals=$('concreteReturnsTotals');
  if(totals)totals.innerHTML='<div class="detail">عدد الحالات<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
  const displayReturnDate=value=>{const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:(value||'—');};
- body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td class="atlas-return-quantity"><b>'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td class="atlas-return-from">'+esc(r.returned_from||'—')+'</td><td class="atlas-return-to">'+esc(r.supplied_to||'—')+'</td><td class="atlas-return-resistance">'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
+ body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td class="atlas-return-quantity" style="color:#d00000!important"><b style="color:#d00000!important">'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td class="atlas-return-from">'+esc(r.returned_from||'—')+'</td><td class="atlas-return-to">'+esc(r.supplied_to||'—')+'</td><td class="atlas-return-resistance">'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
 }
 
 function printConcreteReturnsReport(){
@@ -7981,7 +7981,7 @@ body{background:#ffffff!important}
 
 <style id="atlas-concrete-returns-semantic-colors-20261207">
 /* ألوان بيانات جدول رواجع الكونكريت */
-#concrete_returns #concreteReturnsBody .atlas-return-quantity{color:#d62828!important;font-weight:700!important}
+#concrete_returns #concreteReturnsBody td.atlas-return-quantity,#concrete_returns #concreteReturnsBody td.atlas-return-quantity b{color:#d00000!important;-webkit-text-fill-color:#d00000!important;font-weight:800!important}
 #concrete_returns #concreteReturnsBody .atlas-return-from{color:#1875d1!important;font-weight:700!important}
 #concrete_returns #concreteReturnsBody .atlas-return-to{color:#159447!important;font-weight:700!important}
 #concrete_returns #concreteReturnsBody .atlas-return-resistance{color:#e87516!important;font-weight:700!important}
