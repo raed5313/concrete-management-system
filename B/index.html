@@ -2280,7 +2280,7 @@ function ensurePlantAlertAudioButton(){
     if(!isPlantPage()) return;
     try{
       if(!window.atlasOrderNotificationAudio){
-        const notificationAudio=new Audio('./atlas_order_notification.mp3');
+        const notificationAudio=new Audio('../atlas_order_notification.mp3');
         notificationAudio.preload='auto';
         notificationAudio.volume=1;
         window.atlasOrderNotificationAudio=notificationAudio;
@@ -2324,7 +2324,7 @@ function triggerPlantAlert(order){
 
   // تشغيل ملف صوت إشعار أمر التجهيز المرفوع للمستودع.
   try {
-    const notificationAudio=window.atlasOrderNotificationAudio || new Audio('./atlas_order_notification.mp3');
+    const notificationAudio=window.atlasOrderNotificationAudio || new Audio('../atlas_order_notification.mp3');
     notificationAudio.pause();
     notificationAudio.currentTime=0;
     notificationAudio.volume=1;
