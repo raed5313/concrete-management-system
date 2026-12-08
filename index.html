@@ -2320,15 +2320,7 @@ function triggerPlantAlert(order){
     notificationAudio.play().catch(error=>console.warn('Order notification audio:',error));
   } catch(e) { console.warn('Order notification audio:',e); }
 
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(spokenMessage);
-    utterance.lang = 'ar-IQ';
-    utterance.rate = 0.88;
-    utterance.pitch = 0.78;
-    window.speechSynthesis.speak(utterance);
-  }
-
+  // تم حذف النداء الصوتي القديم؛ يبقى ملف إشعار MP3 الجديد فقط.
   if ('Notification' in window && Notification.permission === 'granted') {
     try {
       const notice = new Notification('🚚 أمر تجهيز جديد للمعمل', {
