@@ -2279,6 +2279,19 @@ function ensurePlantAlertAudioButton(){
   const unlockPlantAudio=async()=>{
     if(!isPlantPage()) return;
     try{
+      if(!window.atlasOrderNotificationAudio){
+        const notificationAudio=new Audio('../atlas_order_notification.mp3');
+        notificationAudio.preload='auto';
+        notificationAudio.volume=1;
+        window.atlasOrderNotificationAudio=notificationAudio;
+      }
+      const notificationAudio=window.atlasOrderNotificationAudio;
+      notificationAudio.muted=true;
+      const primePlay=notificationAudio.play();
+      if(primePlay && typeof primePlay.then==='function'){
+        primePlay.then(()=>{notificationAudio.pause();notificationAudio.currentTime=0;notificationAudio.muted=false;})
+          .catch(()=>{notificationAudio.muted=false;});
+      } else { notificationAudio.muted=false; }
       const AudioCtx=window.AudioContext||window.webkitAudioContext;
       if(AudioCtx){
         let ctx=window.atlasPlantAudioContext;
@@ -2309,29 +2322,14 @@ function triggerPlantAlert(order){
   if(alertKey) window.atlasShownPlantAlerts.add(alertKey);
   const spokenMessage = 'شباب، إجاكم أوردر، جهّزوه!';
 
-  // صوت تنبيه قصير ثم نداء صوتي؛ قد يمنع المتصفح الصوت التلقائي إذا لم يسبق للمستخدم التفاعل مع الصفحة.
+  // تشغيل ملف صوت إشعار أمر التجهيز المرفوع للمستودع.
   try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (AudioCtx) {
-      const audio = (window.atlasPlantAudioContext && window.atlasPlantAudioContext.state!=='closed')
-        ? window.atlasPlantAudioContext : new AudioCtx();
-      window.atlasPlantAudioContext = audio;
-      if (audio.state === 'suspended') audio.resume().catch(()=>{});
-      [0, 0.28, 0.56].forEach(delay => {
-        const osc = audio.createOscillator();
-        const gain = audio.createGain();
-        osc.type = 'sine';
-        osc.frequency.value = 880;
-        gain.gain.setValueAtTime(0.0001, audio.currentTime + delay);
-        gain.gain.exponentialRampToValueAtTime(0.18, audio.currentTime + delay + 0.025);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + delay + 0.19);
-        osc.connect(gain); gain.connect(audio.destination);
-        osc.start(audio.currentTime + delay);
-        osc.stop(audio.currentTime + delay + 0.2);
-      });
-      setTimeout(() => audio.close().catch(()=>{}), 1300);
-    }
-  } catch(e) { console.warn('Alert sound:', e); }
+    const notificationAudio=window.atlasOrderNotificationAudio || new Audio('../atlas_order_notification.mp3');
+    notificationAudio.pause();
+    notificationAudio.currentTime=0;
+    notificationAudio.volume=1;
+    notificationAudio.play().catch(error=>console.warn('Order notification audio:',error));
+  } catch(e) { console.warn('Order notification audio:',e); }
 
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
