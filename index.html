@@ -2120,62 +2120,38 @@ data.mixes = mixesResult.data || [];
 
   // قناة واحدة مفلترة على الفرع الحالي تمنع الأحداث المكررة من بقية الفروع.
   if(window.atlasRealtimeChannel && typeof supabaseClient.removeChannel === 'function') {
-    supabaseClient.removeChannel(window.atlasRealtimeChannel);
+    await supabaseClient.removeChannel(window.atlasRealtimeChannel);
     window.atlasRealtimeChannel=null;
   }
   if(window.sadaRealtimeChannel){
     await supabaseClient.removeChannel(window.sadaRealtimeChannel);
+    window.sadaRealtimeChannel=null;
   }
 
   if(window.atlasRealtimeSyncTimer)clearTimeout(window.atlasRealtimeSyncTimer);
-  const scheduleAtlasRealtimeSync=()=>{
+  if(window.atlasSharedRealtimeTimer)clearTimeout(window.atlasSharedRealtimeTimer);
+  const scheduleAtlasRealtimeSync=(payload)=>{
     if(document.visibilityState!=='visible') return;
     clearTimeout(window.atlasRealtimeSyncTimer);
-    window.atlasRealtimeSyncTimer=setTimeout(()=>{if(navigator.onLine)syncCloudData();},350);
+    window.atlasRealtimeSyncTimer=setTimeout(()=>{
+      if(!navigator.onLine)return;
+      syncCloudData();
+      
+    },140);
   };
-  window.sadaRealtimeChannel = supabaseClient
-    .channel('sada-orders-loads')
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'concrete_orders', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
+  let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-a');
+  const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","audit_logs","user_profiles","atlas_change_history"];
+  atlasRealtimeTables.forEach(table=>{
+    atlasRealtimeChannel=atlasRealtimeChannel.on('postgres_changes',
+      {event:'*',schema:'public',table},
       scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'loads', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'customers', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'drivers', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'vehicles', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'concrete_mix_recipes', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'company_app_data', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'company_operational_records', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'wallet_accounts', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .on('postgres_changes',
-      {event:'*', schema:'public', table:'wallet_transactions', filter:'branch_id=eq.' + ATLAS_BRANCH_ID},
-      scheduleAtlasRealtimeSync
-    )
-    .subscribe();
+    );
+  });
+  window.sadaRealtimeChannel=atlasRealtimeChannel.subscribe((status,error)=>{
+    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+      console.warn('ATLAS realtime connection:',status,error||'');
+    }
+  });
 }
   
 
