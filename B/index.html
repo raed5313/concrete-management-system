@@ -2082,7 +2082,7 @@ data.mixes = mixesResult.data || [];
   if(window.atlasCloudFallbackTimer)clearInterval(window.atlasCloudFallbackTimer);
   window.atlasCloudFallbackTimer=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncCloudData();
-  },60000);
+  },currentRole==='plant'?4000:60000);
   if(!window.atlasSharedSyncEventsBoundA){
     window.atlasSharedSyncEventsBoundA=true;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){syncSharedLoadsToOtherBranch();syncCloudData();}});
@@ -2280,9 +2280,10 @@ function ensurePlantAlertAudioButton(){
     if(!isPlantPage()) return;
     try{
       if(!window.atlasOrderNotificationAudio){
-        const notificationAudio=new Audio('../atlas_order_notification.mp3');
+        const notificationAudio=new Audio('../atlas_order_notification.mp4');
         notificationAudio.preload='auto';
         notificationAudio.volume=1;
+        notificationAudio.load();
         window.atlasOrderNotificationAudio=notificationAudio;
       }
       const notificationAudio=window.atlasOrderNotificationAudio;
@@ -2324,7 +2325,7 @@ function triggerPlantAlert(order){
 
   // تشغيل ملف صوت إشعار أمر التجهيز المرفوع للمستودع.
   try {
-    const notificationAudio=window.atlasOrderNotificationAudio || new Audio('../atlas_order_notification.mp3');
+    const notificationAudio=window.atlasOrderNotificationAudio || new Audio('../atlas_order_notification.mp4');
     notificationAudio.pause();
     notificationAudio.currentTime=0;
     notificationAudio.volume=1;
