@@ -1874,9 +1874,35 @@ async function initSystem(){
 
   let sadaSyncRunning = false;
   let sadaSyncPending = false;
+
+  // اعرض آخر لقطة ناجحة فور الدخول، ثم حدّثها من السحابة دون انتظار اكتمال الشبكة.
+  function atlasRestoreFastCache(){
+    if(!currentRole) return;
+    const cacheKey='atlas-fast-cache-v1-'+ATLAS_BRANCH_ID+'-'+currentRole;
+    if(window.atlasFastCacheRestoredFor===cacheKey) return;
+    window.atlasFastCacheRestoredFor=cacheKey;
+    try{
+      const raw=localStorage.getItem(cacheKey);
+      if(!raw) return;
+      const cached=JSON.parse(raw);
+      if(!cached||cached.version!==1||!cached.data||Date.now()-Number(cached.savedAt||0)>14*24*60*60*1000) return;
+      data=Object.assign(blank(),cached.data);
+      render();
+      toast('نعرض آخر بيانات محفوظة — جارٍ تحديثها من السحابة');
+    }catch(err){console.warn('Atlas fast cache restore:',err);}
+  }
+  function atlasSaveFastCache(){
+    if(!currentRole||!data) return;
+    const cacheKey='atlas-fast-cache-v1-'+ATLAS_BRANCH_ID+'-'+currentRole;
+    try{
+      localStorage.setItem(cacheKey,JSON.stringify({version:1,savedAt:Date.now(),data}));
+    }catch(err){console.warn('Atlas fast cache save:',err);}
+  }
+
   async function syncCloudData(){
     if (sadaSyncRunning) { sadaSyncPending = true; return; }
     sadaSyncRunning = true;
+    atlasRestoreFastCache();
     try {
       // اجلب بيانات النظام في دفعة متوازية واحدة لتقليل زمن انتظار فتح النظام.
       const loadCloudSnapshot = () => Promise.all([
@@ -2029,6 +2055,7 @@ data.mixes = mixesResult.data || [];
       const legacyInventory = (data.inventory||[]).filter(x=>!x.id || !operationalInventoryIds.has(String(x.id)));
       data.inventory = [...legacyInventory, ...(data.inventory_items||[])];
       render();
+      atlasSaveFastCache();
 
     } catch(err) {
       console.error('Supabase sync:', err);
