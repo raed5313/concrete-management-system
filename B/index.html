@@ -2152,10 +2152,10 @@ data.mixes = mixesResult.data || [];
         clearTimeout(window.atlasSharedRealtimeTimer);
         window.atlasSharedRealtimeTimer=setTimeout(()=>syncSharedLoadsToOtherBranch(),180);
       }
-    },140);
+    },50);
   };
   let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-b');
-  const atlasRealtimeTables=["atlas_branch_orders","atlas_branch_loads","concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","audit_logs","user_profiles","atlas_change_history"];
+  const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","audit_logs","user_profiles","atlas_change_history"];
   atlasRealtimeTables.forEach(table=>{
     atlasRealtimeChannel=atlasRealtimeChannel.on('postgres_changes',
       {event:'*',schema:'public',table},
@@ -2163,7 +2163,10 @@ data.mixes = mixesResult.data || [];
     );
   });
   window.sadaRealtimeChannel=atlasRealtimeChannel.subscribe((status,error)=>{
-    if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+    if(status==='SUBSCRIBED'){
+      console.info('ATLAS realtime connected:',ATLAS_BRANCH_ID);
+      if(navigator.onLine) scheduleAtlasRealtimeSync();
+    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
       console.warn('ATLAS realtime connection:',status,error||'');
     }
   });
