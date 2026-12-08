@@ -5102,13 +5102,13 @@ function receiptLoad(loadId) {
           .atlas-load-receipt .atlas-receipt-fields tr:nth-child(2) td:last-child{
             font-weight:500!important;-webkit-text-stroke:0!important;font-family:inherit!important;
           }
-          /* رقم أمر التجهيز: زيادة سماكة الخط 5% عن قيمة 0.2px السابقة */
+          /* رقم أمر التجهيز بنفس سماكة تاريخ التسجيل تماماً */
           .atlas-load-receipt .atlas-receipt-fields tr:first-child td:last-child{
             font-size:16.5px!important;
-            font-weight:800!important;
+            font-weight:500!important;
             color:#e0141d!important;
-            -webkit-text-stroke:.21px currentColor!important;
-            text-shadow:0 0 .12px currentColor!important;
+            -webkit-text-stroke:0!important;
+            text-shadow:none!important;
           }
           .atlas-load-receipt .atlas-receipt-fields tr:nth-child(3) td:last-child,
           .atlas-load-receipt .atlas-receipt-fields tr:nth-child(9) td:last-child{
@@ -5134,7 +5134,7 @@ function receiptLoad(loadId) {
           }
         </style>
         <table class="atlas-receipt-fields">
-          <tr><td>رقم أمر التجهيز:</td><td style="font-size:16.5px!important;font-weight:800!important;-webkit-text-stroke:.21px currentColor!important;color:#e0141d!important;text-shadow:0 0 .12px currentColor!important">${esc(o.no || '—')}</td></tr>
+          <tr><td>رقم أمر التجهيز:</td><td style="font-size:16.5px!important;font-weight:500!important;-webkit-text-stroke:0!important;color:#e0141d!important;text-shadow:none!important">${esc(o.no || '—')}</td></tr>
           <tr><td>تاريخ التسجيل:</td><td>${esc(d)}</td></tr>
           <tr><td>اسم الزبون:</td><td>${esc(o.customer || '—')}</td></tr>
           <tr><td>العنوان:</td><td>${esc(o.site || '—')}</td></tr>
