@@ -1886,12 +1886,7 @@ async function initSystem(){
         supabaseClient.from('customers').select('*').order('created_at'),
         supabaseClient.from('drivers').select('*').order('created_at'),
         supabaseClient.from('vehicles').select('*').order('created_at'),
-        supabaseClient.from('concrete_mix_recipes').select('*').order('name'),
-        supabaseClient.from('wallet_accounts').select('*').order('created_at'),
-        supabaseClient.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(500),
-        supabaseClient.from('company_app_data').select('payload').eq('branch_id', ATLAS_BRANCH_ID).eq('id', true).maybeSingle(),
-        supabaseClient.from('company_operational_records').select('*').order('created_at'),
-        supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(500)
+        supabaseClient.from('concrete_mix_recipes').select('*').order('name')
       ]);
 
       // إذا انتهت صلاحية JWT أثناء بقاء الصفحة مفتوحة، جدّد الجلسة ثم أعد قراءة كل البيانات مرة واحدة.
@@ -1909,8 +1904,8 @@ async function initSystem(){
           throw new Error('تعذر تجديد صلاحية الاتصال بقاعدة البيانات. سجّل الخروج ثم الدخول مجدداً.');
         }
       }
-      const [ordersResult, loadsResult, customersResult, driversResult, vehiclesResult, mixesResult,
-        walletAccountsResult, walletTransactionsResult, companyResult, operationalResult, auditResult] = cloudResults;
+      let [ordersResult, loadsResult, customersResult, driversResult, vehiclesResult, mixesResult] = cloudResults;
+      let walletAccountsResult, walletTransactionsResult, companyResult, operationalResult, auditResult;
 
       if(ordersResult.error) throw new Error('أوامر التجهيز: ' + (ordersResult.error.message || ordersResult.error.code || 'تعذر الاستعلام'));
       if(loadsResult.error) throw new Error('الحمولات: ' + (loadsResult.error.message || loadsResult.error.code || 'تعذر الاستعلام'));
@@ -1994,6 +1989,31 @@ if(mixesResult.error) throw new Error('الخلطات: ' + (mixesResult.error.me
       data.drivers = (driversResult.data || []).map(x => ({id:x.id,name:x.name,phone:x.phone||'',note:x.note||''}));
       data.vehicles = (vehiclesResult.data || []).map(x => ({id:x.id,name:x.name,capacity:x.capacity||0,kind:x.kind||''}));
 data.mixes = mixesResult.data || [];
+
+      // اعرض بيانات التشغيل الأساسية فور وصولها، ثم حمّل الحسابات والسجلات الإدارية في الخلفية.
+      // بذلك لا تنتظر شاشة أوامر التجهيز اكتمال الجداول الثانوية.
+      render();
+
+      const loadSecondaryCloudData = () => Promise.all([
+        supabaseClient.from('wallet_accounts').select('*').order('created_at'),
+        supabaseClient.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(500),
+        supabaseClient.from('company_app_data').select('payload').eq('branch_id', ATLAS_BRANCH_ID).eq('id', true).maybeSingle(),
+        supabaseClient.from('company_operational_records').select('*').order('created_at'),
+        supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(500)
+      ]);
+      let secondaryResults = await loadSecondaryCloudData();
+      if (secondaryResults.some(isAuthFailure)) {
+        const { data: refreshedSecondarySession, error: secondaryRefreshError } = await supabaseClient.auth.refreshSession();
+        if (secondaryRefreshError || !refreshedSecondarySession?.session) {
+          throw new Error('انتهت صلاحية جلسة الدخول أثناء تحميل البيانات الإدارية. سجّل الدخول مجدداً.');
+        }
+        secondaryResults = await loadSecondaryCloudData();
+        if (secondaryResults.some(isAuthFailure)) {
+          throw new Error('تعذر تحديث البيانات الإدارية من قاعدة البيانات.');
+        }
+      }
+      [walletAccountsResult, walletTransactionsResult, companyResult, operationalResult, auditResult] = secondaryResults;
+
       if(walletAccountsResult.error) throw new Error('الحسابات: ' + (walletAccountsResult.error.message || walletAccountsResult.error.code || 'تعذر الاستعلام'));
       if(walletTransactionsResult.error) throw new Error('حركات الحسابات: ' + (walletTransactionsResult.error.message || walletTransactionsResult.error.code || 'تعذر الاستعلام'));
       data.walletAccounts = walletAccountsResult.data || [];
