@@ -4839,6 +4839,33 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
  #loginScreen.atlas-login .atlas-login-card button{height:46px!important;min-height:46px!important}
 }
 </style>
+
+<style id="atlas-report-order-highlight-20261209">
+/* تمييز جميع صفوف أوامر التجهيز عن صفوف الحمولات */
+#mainApp .report-table tbody tr.report-main-row td,
+#reports .report-table tbody tr.report-main-row td,
+#detailedReportsBody tr.report-main-row td{
+  background:#DCEBFA!important;
+  color:#173B63!important;
+  border-top:2px solid #7EA9D8!important;
+  border-bottom:1px solid #AFC9E6!important;
+}
+#mainApp .report-table tbody tr.report-main-row td.report-customer,
+#reports .report-table tbody tr.report-main-row td.report-customer{
+  color:#1764A5!important;
+}
+#mainApp .report-table tbody tr.report-main-row td.report-actual,
+#reports .report-table tbody tr.report-main-row td.report-actual{
+  color:#A8432B!important;
+  -webkit-text-fill-color:#A8432B!important;
+}
+#mainApp .report-table tbody tr.report-main-row td:first-child,
+#reports .report-table tbody tr.report-main-row td:first-child{
+  border-right:4px solid #2458C6!important;
+  font-weight:800!important;
+}
+</style>
+
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
