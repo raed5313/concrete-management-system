@@ -2,6 +2,8 @@
 name: Deploy static content to Pages
 
 on:
+  push:
+    branches: [main]
   workflow_run:
     workflows: ["Sync ATLAS A updates to branch B"]
     types: [completed]
@@ -40,8 +42,8 @@ jobs:
           test -s B/manifest.webmanifest
           test -s service-worker.js
           test -s B/service-worker.js
-          grep -q 'nwhmcbwjjpusvxyyquaz.supabase.co' index.html
-          grep -q 'lnccpommcksrilekelvk.supabase.co' B/index.html
+          test -s supabase-config.js
+          test -s B/supabase-config.js
           echo "Main, branch B, and PWA entry points are ready for one Pages deployment."
 
       - name: Setup Pages
@@ -64,7 +66,7 @@ jobs:
           BASE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
           set -euo pipefail
-          for page in index.html manager.html plant.html accountant.html B/index.html B/manager.html B/plant.html B/accountant.html manifest.webmanifest B/manifest.webmanifest service-worker.js B/service-worker.js atllas-logo.png salat_alnabi_audio.mp3 icons/atlas.svg assets/atlas-logo.svg B/atllas-logo.png B/salat_alnabi_audio.mp3 B/icons/atlas.svg B/assets/atlas-logo.svg; do
+          for page in index.html manager.html plant.html accountant.html B/index.html B/manager.html B/plant.html B/accountant.html manifest.webmanifest B/manifest.webmanifest service-worker.js B/service-worker.js atllas-logo.png atlas_login_sound.mp3 icons/atlas.svg assets/atlas-logo.svg B/atllas-logo.png B/atlas_login_sound.mp3 B/icons/atlas.svg B/assets/atlas-logo.svg; do
             echo "Checking ${BASE_URL%/}/$page"
             curl --retry 10 --retry-delay 5 --retry-all-errors --connect-timeout 15 --max-time 45 -fsS "${BASE_URL%/}/$page" -o /tmp/atlas-page-check
             test -s /tmp/atlas-page-check
