@@ -2145,16 +2145,10 @@ data.mixes = mixesResult.data || [];
     window.atlasRealtimeSyncTimer=setTimeout(()=>{
       if(!navigator.onLine)return;
       syncCloudData();
-      // إذا وصلت حمولة أصلية إلى فرع B، أرسل انعكاسها إلى A فوراً عبر خدمة الربط بين المشروعين.
-      const row=payload?.eventType==='DELETE'?(payload?.old||{}):(payload?.new||{});
-      const sourceId=String(row.source_load_id||'');
-      if(payload?.table==='loads' && String(row.branch_id||'B')==='B' && !sourceId.startsWith('A:')){
-        clearTimeout(window.atlasSharedRealtimeTimer);
-        window.atlasSharedRealtimeTimer=setTimeout(()=>syncSharedLoadsToOtherBranch(),180);
-      }
+      
     },50);
   };
-  let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-b');
+  let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-a');
   const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","audit_logs","user_profiles","atlas_change_history"];
   atlasRealtimeTables.forEach(table=>{
     atlasRealtimeChannel=atlasRealtimeChannel.on('postgres_changes',
