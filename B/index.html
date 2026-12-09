@@ -1086,6 +1086,33 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   }
 }
 </style>
+
+<style id="atlas-all-order-report-text-black-20261209">
+/* جميع معلومات أوامر التجهيز بالأسود في التقارير والشاشة والطباعة */
+#mainApp .report-table tbody tr.report-main-row td,
+#mainApp .report-table tbody tr.report-main-row td *,
+#reports .report-table tbody tr.report-main-row td,
+#reports .report-table tbody tr.report-main-row td *,
+#detailedReportsBody .report-table tbody tr.report-main-row td,
+#detailedReportsBody .report-table tbody tr.report-main-row td *,
+.report-table tr.report-main-row td,
+.report-table tr.report-main-row td *{
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  text-shadow:none!important;
+}
+@media print{
+  .order-row td,.order-row td *,
+  tr.report-main-row td,tr.report-main-row td *,
+  .report-table tr.report-main-row td,
+  .report-table tr.report-main-row td *{
+    color:#000!important;
+    -webkit-text-fill-color:#000!important;
+    text-shadow:none!important;
+  }
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
