@@ -4943,6 +4943,21 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 }
 </style>
 
+
+<style id="atlas-order-row-text-black-final-20261209">
+/* صفوف أوامر التجهيز الفعلية في جدول التقارير */
+#mainApp .report-table tr.order-row,
+#mainApp .report-table tr.order-row *,
+#reports .report-table tr.order-row,
+#reports .report-table tr.order-row *,
+.report-table tr.order-row,
+.report-table tr.order-row *{
+ color:#000!important;
+ -webkit-text-fill-color:#000!important;
+ text-shadow:none!important;
+}
+</style>
+
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
@@ -5073,6 +5088,16 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
  .sign{display:flex;gap:5px;margin-top:5px;}
  .sign div{border:1px solid #777;flex:1;text-align:center;padding:12px 6px 22px;font-weight:bold;font-size:13px;}
  .foot{text-align:center;border-top:1px solid #b28a29;margin-top:8px;padding-top:5px;font-size:11px;color:#555;}
+
+/* جميع بيانات أمر التجهيز سوداء في ورقة الطباعة */
+.order-row td,.order-row td *,
+.order-row .customer,.order-row .customer *,
+.order-row .customer small,.order-row .qty{
+ color:#000!important;
+ -webkit-text-fill-color:#000!important;
+ text-shadow:none!important;
+}
+
 </style>
 </head><body>${content}
 <script>window.onload=function(){setTimeout(function(){window.print();window.close();},300);};<\/script>
