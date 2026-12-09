@@ -3198,7 +3198,12 @@ function printOperationalRecord(type,id){
   const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف راتب الموظف</div><table class="data">'+details+'</table><h3>تفاصيل جميع السلف خلال الشهر</h3><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>ملاحظات</th><th>مبلغ السلفة</th><th>المستقطع</th><th>المتبقي</th></tr></thead><tbody>'+advRows+'</tbody></table><h3>تفاصيل جميع الغرامات خلال الشهر</h3><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>سبب الغرامة</th><th>ملاحظات</th><th>المبلغ</th></tr></thead><tbody>'+fineRows+'</tbody></table><div style="display:flex;justify-content:space-between;gap:35px;margin-top:65px;text-align:center"><div style="width:45%">توقيع الموظف<br><br>..............................</div><div style="width:45%">توقيع المحاسب<br><br>..............................</div></div></div>';
   printDocA4('كشف راتب الموظف',html);return;
  }
- const labels=operationalConfig[type].fields.map(([key,label])=>'<tr><td>'+esc(label)+'</td><td>'+esc(r[key]??'—')+'</td></tr>').join('');
+ const returnPrintColors={quantity:'#D00000',returned_from:'#1769C2',supplied_to:'#16813A',resistance:'#E07812'};
+ const labels=operationalConfig[type].fields.map(([key,label])=>{
+  const color=type==='concrete_returns'?returnPrintColors[key]:'';
+  const valueStyle=color?' style="color:'+color+'!important;-webkit-text-fill-color:'+color+'!important;font-weight:900!important"':'';
+  return '<tr><td>'+esc(label)+'</td><td'+valueStyle+'>'+esc(r[key]??'—')+'</td></tr>';
+ }).join('');
  if(type==='concrete_returns'){
   const signatures='<table style="width:100%;margin-top:12mm;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid"><tr><td style="width:50%;text-align:center;vertical-align:top;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;padding:2mm 5mm">توقيع المعمل<div style="height:15mm;border-bottom:1.5px solid #111;margin-top:2mm"></div></td><td style="width:50%;text-align:center;vertical-align:top;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;padding:2mm 5mm">توقيع المدير<div style="height:15mm;border-bottom:1.5px solid #111;margin-top:2mm"></div></td></tr></table>';
   const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">سند راجع كونكريت</div><table class="data">'+labels+'</table>'+signatures+'</div>';
