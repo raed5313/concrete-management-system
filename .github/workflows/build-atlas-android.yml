@@ -1,0 +1,53 @@
+name: Build ATLAS Android apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "android-apk/**"
+      - ".github/workflows/build-atlas-android.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: atlas-android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build manager, plant, and accountant variants
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out ATLAS
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build release APKs and Play bundles
+        working-directory: android-apk
+        run: |
+          gradle --no-daemon app:assembleManagerRelease app:assemblePlantRelease app:assembleAccountantRelease app:bundleManagerRelease app:bundlePlantRelease app:bundleAccountantRelease
+
+      - name: Upload Android build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: atlas-android-release-${{ github.sha }}
+          if-no-files-found: error
+          path: |
+            android-apk/app/build/outputs/apk/
+            android-apk/app/build/outputs/bundle/
+          retention-days: 14
