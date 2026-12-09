@@ -13,12 +13,13 @@ permissions:
 
 concurrency:
   group: atlas-android-build
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Build manager, plant, and accountant variants
+    name: Compile ATLAS Android variants
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Check out ATLAS
         uses: actions/checkout@v4
@@ -32,20 +33,28 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Set up Gradle 8.9
+      - name: Install Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
-      - name: Build release APKs and Play bundles
-        working-directory: android-apk
+      - name: Verify build tools
         run: |
-          gradle --no-daemon app:assembleManagerRelease app:assemblePlantRelease app:assembleAccountantRelease app:bundleManagerRelease app:bundlePlantRelease app:bundleAccountantRelease
+          java -version
+          gradle --version
+
+      - name: Build installable debug APKs
+        working-directory: android-apk
+        run: gradle --no-daemon app:assembleManagerDebug app:assemblePlantDebug app:assembleAccountantDebug
+
+      - name: Build Android App Bundles
+        working-directory: android-apk
+        run: gradle --no-daemon app:bundleManagerRelease app:bundlePlantRelease app:bundleAccountantRelease
 
       - name: Upload Android build outputs
         uses: actions/upload-artifact@v4
         with:
-          name: atlas-android-release-${{ github.sha }}
+          name: atlas-android-build-${{ github.sha }}
           if-no-files-found: error
           path: |
             android-apk/app/build/outputs/apk/
