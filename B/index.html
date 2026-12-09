@@ -1064,6 +1064,28 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 #mainApp .report-table .report-main-row td.report-actual,
 #reports .report-table .report-main-row td.report-actual{font-size:15px!important}
 </style>
+
+<style id="atlas-order-report-all-black-20261209">
+/* جميع بيانات سطر أمر التجهيز باللون الأسود في التقارير والطباعة */
+#mainApp .report-table tr.report-main-row,
+#mainApp .report-table tr.report-main-row *,
+#reports .report-table tr.report-main-row,
+#reports .report-table tr.report-main-row *,
+#detailedReportsBody .report-table tr.report-main-row,
+#detailedReportsBody .report-table tr.report-main-row *{
+  color:#000!important;
+  -webkit-text-fill-color:#000!important;
+  text-shadow:none!important;
+}
+@media print{
+  .order-row,
+  .order-row *{
+    color:#000!important;
+    -webkit-text-fill-color:#000!important;
+    text-shadow:none!important;
+  }
+}
+</style>
 </head>
 <body class="atlas-session-checking">
 
