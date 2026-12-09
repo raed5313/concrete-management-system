@@ -5405,7 +5405,14 @@ function renderDetailedReports(){
     const loads=reportLoadsForOrder(o);
     const actualQty=loads.reduce((s,l)=>s+(Number(l.qty)||0),0);
     const details=loads.length?loads.map((l,i)=>'<tr class="report-load-row"><td colspan="2">حمولة '+reportLoadBadge(l)+esc(l.no||i+1)+'</td><td>السائق: '+esc(l.driver||'—')+' | الآلية: '+esc(l.vehicle||'—')+'</td><td>نقلة | '+esc(reportLoadDateTime(l.time||l.date))+'</td><td>'+fmt(l.qty)+' m³</td><td class="report-actual">'+fmt(l.qty)+' m³</td></tr>').join(''):'<tr class="report-load-row"><td colspan="6">لا توجد حمولات مسجلة لهذا الأمر</td></tr>';
-    return '<tr class="report-main-row"><td>'+reportOrderBadge(o)+esc(o.no)+'</td><td>'+esc(dateOnly(o.date))+'</td><td class="report-customer">'+esc(o.customer||'—')+'<br><small>'+esc(o.site||'—')+'</small></td><td>'+esc(o.grade||'—')+'<br>'+esc(o.pour||'—')+'</td><td class="report-qty">'+fmt(o.qty)+' m³</td><td class="report-actual">'+fmt(actualQty)+' m³</td></tr>'+details;
+    const orderCellStyle='background:#DCEBFA!important;color:#173B63!important;border-top:2px solid #7EA9D8!important;border-bottom:1px solid #AFC9E6!important;';
+    return '<tr class="report-main-row" style="background:#DCEBFA!important;color:#173B63!important">'+
+      '<td style="'+orderCellStyle+'">'+reportOrderBadge(o)+esc(o.no)+'</td>'+
+      '<td style="'+orderCellStyle+'">'+esc(dateOnly(o.date))+'</td>'+
+      '<td class="report-customer" style="'+orderCellStyle+'color:#1764A5!important">'+esc(o.customer||'—')+'<br><small>'+esc(o.site||'—')+'</small></td>'+
+      '<td style="'+orderCellStyle+'">'+esc(o.grade||'—')+'<br>'+esc(o.pour||'—')+'</td>'+
+      '<td class="report-qty" style="'+orderCellStyle+'">'+fmt(o.qty)+' m³</td>'+
+      '<td class="report-actual" style="'+orderCellStyle+'color:#A8432B!important;-webkit-text-fill-color:#A8432B!important;font-weight:900!important">'+fmt(actualQty)+' m³</td></tr>'+details;
   }).join('');
 }
 
