@@ -1,8 +1,8 @@
 {
   "id": "/concrete-management-system/?role=manager",
-  "name": "ATLAS المدير",
-  "short_name": "ATLAS مدير",
-  "description": "نظام إدارة الخرسانة الجاهزة ATLAS",
+  "name": "ATLAS مدير A",
+  "short_name": "مدير A",
+  "description": "نظام أطلس للكونكريت - مدير A",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./?role=manager",
