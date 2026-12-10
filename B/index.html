@@ -3690,15 +3690,12 @@ async function openLoad(no, orderId) {
 
     // بطاقة تسجيل الحمولة بتنسيق الصورة المرجعية، مع إبقاء الحفظ المركزي كما هو.
     openForm('🚚 تسجيل حمولة شاحنة — أمر ' + o.no, [
-        {name:'showDepartureTime', label:'إظهار وقت المغادرة في الطباعة', type:'checkbox', full:true},
+        {name:'time', label:'الوقت', type:'time', value:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}), full:true},
         {name:'customer', label:'الزبون', type:'readonly', value:o.customer||'—', full:true},
         {name:'driver', label:'اسم السائق', type:'suggestCombo', required:false, placeholder:'اختر من القائمة أو أدخل الاسم يدوياً', options:(data.drivers||[]).map(x=>x.name)},
         {name:'vehicle', label:'الآلية (الخلاطة)', type:'suggestCombo', required:false, placeholder:'— اختر الآلية —', options:(data.vehicles||[]).map(x=>x.name)},
         {name:'qty', label:'الكمية المسحوبة (م³)', type:'number', required:true, min:0.01, step:'0.01'}
     ], v => {
-        v.time = v.showDepartureTime === 'on'
-          ? new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})
-          : '';
         v.driver = String(v.driver||'').trim();
         v.vehicle = String(v.vehicle||'').trim();
         if (!v.qty || Number(v.qty) <= 0) {
@@ -5310,6 +5307,11 @@ function receiptLoad(loadId) {
     const accumulatedQty = orderLoads.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
     const fmtQty = n => Number(n.toFixed(2)).toString();
     const d = dateOnly(l.date || o.date);
+    const rawReceiptTime = String(l.time || '').trim();
+    const timeMatch = rawReceiptTime.match(/^(\\d{1,2}):(\\d{2})/);
+    const receiptTimeText = timeMatch
+      ? (String((Number(timeMatch[1]) % 12) || 12).padStart(2,'0') + ':' + timeMatch[2] + (Number(timeMatch[1]) >= 12 ? ' م' : ' ص'))
+      : '';
     const receiptNumber = (String(l.receiptNo || '').trim() || String(data.loads.findIndex(x => String(x.id) === String(l.id)) + 1)).replace(/^0+(?=\d)/, ''); // عرض رقم الوصل دون أصفار بادئة مع إبقاء الرقم الموحد كما هو في قاعدة البيانات
     // في وصل التجهيز المطبوع فقط: إظهار حرف M ورقم الآلية دون بقية الاسم أو الوصف
     const vehicleText = String(l.vehicle || '').trim();
@@ -5437,7 +5439,7 @@ function receiptLoad(loadId) {
         </style>
         <table class="atlas-receipt-fields">
           <tr><td>رقم أمر التجهيز:</td><td style="font-size:16.5px!important;font-weight:625!important;-webkit-text-stroke:.125px currentColor!important;color:#e0141d!important;text-shadow:0 0 .08px currentColor!important">${esc(o.no || '—')}</td></tr>
-          <tr><td>تاريخ التسجيل:</td><td>${esc(d)}</td></tr>
+          <tr><td>تاريخ التسجيل:</td><td>${esc(d)}${receiptTimeText ? " " + esc(receiptTimeText) : ""}</td></tr>
           <tr><td>اسم الزبون:</td><td>${esc(o.customer || '—')}</td></tr>
           <tr><td>العنوان:</td><td>${esc(o.site || '—')}</td></tr>
           <tr><td>نوع الصب:</td><td>${esc(o.pour || '—')}</td></tr>
