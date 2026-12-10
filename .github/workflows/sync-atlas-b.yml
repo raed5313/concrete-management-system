@@ -155,7 +155,10 @@ jobs:
                   "orientation": "any",
                   "background_color": "#090d12",
                   "theme_color": "#090d12",
-                  "icons": [{"src": icon, "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+                  "icons": [
+                  {"src": icon.replace(".svg", "-192.png"), "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": icon.replace(".svg", "-512.png"), "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+              ]
               }
               (base / files[role]).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
