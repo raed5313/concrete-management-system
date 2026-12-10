@@ -3380,6 +3380,23 @@ f.type==='textarea'?`<textarea name="${f.name}" rows="3">${esc(f.value??'')}</te
 </div>`).join('')+
 '<div class="full"><button class="btn primary" type="submit">حفظ البيانات</button></div>';
 
+if(isLoadEntry){
+ /* منع ظهور أي خلفية بيضاء داخل خانات بطاقة تسجيل الحمولة */
+ $('form').querySelectorAll('input:not([type="hidden"]),select,textarea').forEach(el=>{
+  el.style.setProperty('background','#202329','important');
+  el.style.setProperty('background-color','#202329','important');
+  el.style.setProperty('background-image','none','important');
+  el.style.setProperty('color','#ffffff','important');
+  el.style.setProperty('-webkit-text-fill-color','#ffffff','important');
+  el.style.setProperty('border','1px solid #42d8e8','important');
+  el.style.setProperty('box-shadow','inset 0 0 7px rgba(0,0,0,.65)','important');
+ });
+ $('form').querySelectorAll('input[type="checkbox"]').forEach(el=>el.style.setProperty('accent-color','#42d8e8','important'));
+ $('form').querySelectorAll('select option').forEach(el=>{
+  el.style.setProperty('background','#202329','important');
+  el.style.setProperty('color','#ffffff','important');
+ });
+}
 $('form').querySelectorAll('.atlas-suggest-input').forEach(input=>{
  const menu=input.parentElement.querySelector('.atlas-suggest-menu');
  const options=(fields.find(x=>x.name===input.name)?.options||[]).filter(Boolean);
