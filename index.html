@@ -1733,7 +1733,7 @@ const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
 const roleManifest = roleManifestFiles[roleEntry];
 const manifestLink = document.querySelector('link[rel="manifest"]');
 if (manifestLink && roleManifest) manifestLink.href = roleManifest;
-const atlasRoleTitles = { manager:'ATLAS مدير', plant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS معمل B' : 'ATLAS معمل A', accountant:'ATLAS محاسب' };
+const atlasRoleTitles = { manager:ATLAS_BRANCH_ID === 'B' ? 'ATLAS مدير B' : 'ATLAS مدير A', plant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS معمل B' : 'ATLAS معمل A', accountant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS محاسب B' : 'ATLAS محاسب A' };
 if (roleEntry && atlasRoleTitles[roleEntry]) {
   const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if (appleTitle) appleTitle.content = atlasRoleTitles[roleEntry];
