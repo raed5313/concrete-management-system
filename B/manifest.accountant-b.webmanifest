@@ -1,0 +1,22 @@
+{
+  "id": "/concrete-management-system/B/?role=accountant",
+  "name": "ATLAS محاسب B",
+  "short_name": "محاسب B",
+  "description": "نظام أطلس للكونكريت - محاسب B",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?role=accountant",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "../icons/atlas-accountant-b.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
