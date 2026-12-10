@@ -203,7 +203,11 @@ jobs:
                   target = Path("icons") / f"{stem}-{size}.png"
                   cairosvg.svg2png(url=str(source), write_to=str(target), output_width=size, output_height=size)
               manifest = Path(manifest_name)
-              data = json.loads(manifest.read_text(encoding="utf-8"))
+              raw_manifest = manifest.read_text(encoding="utf-8").strip()
+              # Repair literal backslash-n suffixes left by the previous generator.
+              if raw_manifest.endswith(r"\\n"):
+                  raw_manifest = raw_manifest[:-2]
+              data = json.loads(raw_manifest)
               prefix = "../icons/" if manifest_name.startswith("B/") else "./icons/"
               data["icons"] = [
                   {"src": f"{prefix}{stem}-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
