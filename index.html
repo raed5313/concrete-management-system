@@ -8662,3 +8662,133 @@ html[data-atlas-theme] .btn.primary:hover,html[data-atlas-theme] .atlas-quick-bt
 html[data-atlas-theme] .atlas-palette-choice[aria-pressed="true"]{background:color-mix(in srgb,var(--cyan) 15%,#202b36);border-color:var(--gold)}
 html[data-atlas-theme] .atlas-palette-card{border-color:var(--gold)}
 </style>
+
+<style id="atlas-theme-apply-all-surfaces">
+/* تطبيق اللونين على كامل واجهة أطلس مع إبقاء ألوان الحالات والطباعة */
+html[data-atlas-theme]{
+ --atlas-main:var(--cyan);
+ --atlas-accent:var(--gold);
+ --atlas-soft:color-mix(in srgb,var(--cyan) 9%,#ffffff);
+ --atlas-soft2:color-mix(in srgb,var(--gold) 13%,#ffffff);
+ --atlas-border:color-mix(in srgb,var(--cyan) 38%,#cbd5e1);
+ --atlas-ink:color-mix(in srgb,var(--cyan) 25%,#18232d);
+}
+html[data-atlas-theme] body,
+html[data-atlas-theme] .main,
+html[data-atlas-theme] .content-area{
+ background:linear-gradient(135deg,color-mix(in srgb,var(--cyan) 5%,#f4f7fa),color-mix(in srgb,var(--gold) 7%,#f4f7fa))!important;
+}
+html[data-atlas-theme] .panel,
+html[data-atlas-theme] .card,
+html[data-atlas-theme] .stat,
+html[data-atlas-theme] .box,
+html[data-atlas-theme] .form-card,
+html[data-atlas-theme] .summary-card,
+html[data-atlas-theme] .dashboard-card,
+html[data-atlas-theme] .tablewrap,
+html[data-atlas-theme] .orders-filterbar,
+html[data-atlas-theme] .filter-bar,
+html[data-atlas-theme] .toolbar,
+html[data-atlas-theme] .modal .panel{
+ background:linear-gradient(125deg,color-mix(in srgb,var(--cyan) 8%,#fff),color-mix(in srgb,var(--gold) 12%,#fff))!important;
+ border-color:var(--atlas-border)!important;
+}
+html[data-atlas-theme] .sidebar,
+html[data-atlas-theme] aside,
+html[data-atlas-theme] .side,
+html[data-atlas-theme] .nav-sidebar{
+ background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 30%,#10232d),color-mix(in srgb,var(--gold) 20%,#10232d))!important;
+ border-color:var(--atlas-border)!important;
+}
+html[data-atlas-theme] .sidebar a,
+html[data-atlas-theme] .sidebar button,
+html[data-atlas-theme] .nav-sidebar a,
+html[data-atlas-theme] .nav-sidebar button{
+ border-color:color-mix(in srgb,var(--gold) 35%,transparent)!important;
+}
+html[data-atlas-theme] table{
+ border-color:var(--atlas-border)!important;
+}
+html[data-atlas-theme] table thead,
+html[data-atlas-theme] table thead tr,
+html[data-atlas-theme] table th{
+ background:linear-gradient(100deg,var(--cyan),var(--gold))!important;
+ color:#fff!important;
+ border-color:color-mix(in srgb,var(--cyan) 55%,#fff)!important;
+}
+html[data-atlas-theme] table tbody tr:nth-child(odd){
+ background:color-mix(in srgb,var(--cyan) 7%,#fff)!important;
+}
+html[data-atlas-theme] table tbody tr:nth-child(even){
+ background:color-mix(in srgb,var(--gold) 10%,#fff)!important;
+}
+html[data-atlas-theme] table tbody tr:hover{
+ background:color-mix(in srgb,var(--cyan) 18%,#fff)!important;
+}
+html[data-atlas-theme] table td{
+ border-color:color-mix(in srgb,var(--cyan) 20%,#d9e0e6)!important;
+}
+html[data-atlas-theme] input:not([type=checkbox]):not([type=radio]),
+html[data-atlas-theme] select,
+html[data-atlas-theme] textarea,
+html[data-atlas-theme] .field input,
+html[data-atlas-theme] .field select,
+html[data-atlas-theme] .field textarea{
+ background:linear-gradient(110deg,color-mix(in srgb,var(--cyan) 5%,#fff),color-mix(in srgb,var(--gold) 8%,#fff))!important;
+ border-color:var(--atlas-border)!important;
+}
+html[data-atlas-theme] .btn,
+html[data-atlas-theme] button:not(.atlas-palette-choice):not(.atlas-palette-close):not(.atlas-quick-btn){
+ border-color:color-mix(in srgb,var(--cyan) 42%,#cbd5e1);
+}
+html[data-atlas-theme] .btn.primary,
+html[data-atlas-theme] button.primary,
+html[data-atlas-theme] .btn-success,
+html[data-atlas-theme] .btn-info{
+ background:linear-gradient(110deg,var(--cyan),var(--gold))!important;
+ border-color:var(--cyan)!important;
+ color:#fff!important;
+}
+html[data-atlas-theme] .tabs,
+html[data-atlas-theme] .tabbar,
+html[data-atlas-theme] .nav-tabs{
+ background:color-mix(in srgb,var(--cyan) 8%,#fff)!important;
+ border-color:var(--atlas-border)!important;
+}
+html[data-atlas-theme] .tabs button.active,
+html[data-atlas-theme] .tabbar button.active,
+html[data-atlas-theme] .nav-tabs .active{
+ background:linear-gradient(110deg,var(--cyan),var(--gold))!important;
+ color:#fff!important;
+}
+html[data-atlas-theme] .dropdown-menu,
+html[data-atlas-theme] .suggestions,
+html[data-atlas-theme] .autocomplete-list,
+html[data-atlas-theme] .select-options,
+html[data-atlas-theme] .menu-popover{
+ background:linear-gradient(135deg,#fff,color-mix(in srgb,var(--gold) 14%,#fff))!important;
+ border-color:var(--atlas-border)!important;
+}
+html[data-atlas-theme] .dropdown-menu button:hover,
+html[data-atlas-theme] .suggestions>*:hover,
+html[data-atlas-theme] .menu-popover>*:hover{
+ background:color-mix(in srgb,var(--cyan) 13%,#fff)!important;
+}
+html[data-atlas-theme] .section-title,
+html[data-atlas-theme] .page-title,
+html[data-atlas-theme] .panel h3,
+html[data-atlas-theme] .card h3{
+ color:var(--atlas-ink);
+ text-decoration-color:var(--atlas-accent);
+}
+html[data-atlas-theme] .progress-bar,
+html[data-atlas-theme] progress::-webkit-progress-value{
+ background:linear-gradient(90deg,var(--cyan),var(--gold))!important;
+}
+html[data-atlas-theme] .atlas-quickbar{
+ border-bottom:3px solid var(--atlas-accent)!important;
+}
+@media print{
+ html[data-atlas-theme] body,html[data-atlas-theme] .main{background:#fff!important}
+}
+</style>
