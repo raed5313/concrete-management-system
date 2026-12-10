@@ -1,19 +1,19 @@
 {
-  "id": "/concrete-management-system/app/b/manager",
-  "name": "ATLAS مدير B",
-  "short_name": "مدير B",
-  "description": "نظام أطلس للكونكريت - مدير B",
+  "id": "/concrete-management-system/app/a/manager",
+  "name": "ATLAS مدير A",
+  "short_name": "مدير A",
+  "description": "نظام أطلس للكونكريت - مدير A",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "/concrete-management-system/B/?role=manager",
-  "scope": "/concrete-management-system/B/",
+  "start_url": "/concrete-management-system/?role=manager",
+  "scope": "/concrete-management-system/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#090d12",
   "theme_color": "#090d12",
   "icons": [
     {
-      "src": "../icons/atlas-manager-b.svg",
+      "src": "./icons/atlas-manager.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
