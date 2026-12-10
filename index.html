@@ -3611,17 +3611,12 @@ async function openLoad(no, orderId) {
     }
 
     // بطاقة تسجيل الحمولة بتنسيق الصورة المرجعية، مع إبقاء الحفظ المركزي كما هو.
-    const orderLoadsNow = (data.loads||[]).filter(x =>
-      (x.orderId && o.id) ? String(x.orderId)===String(o.id) : String(x.orderNo)===String(o.no)
-    );
-    const remainingAtOpen = Math.max(0, Number(o.qty||0)-orderLoadsNow.reduce((sum,x)=>sum+(Number(x.qty)||0),0));
     openForm('🚚 تسجيل حمولة شاحنة — أمر ' + o.no, [
         {name:'showDepartureTime', label:'إظهار وقت المغادرة في الطباعة', type:'checkbox', full:true},
         {name:'customer', label:'الزبون', type:'readonly', value:o.customer||'—', full:true},
         {name:'driver', label:'اسم السائق', type:'suggestCombo', required:false, placeholder:'اختر من القائمة أو أدخل الاسم يدوياً', options:(data.drivers||[]).map(x=>x.name)},
         {name:'vehicle', label:'الآلية (الخلاطة)', type:'suggestCombo', required:false, placeholder:'— اختر الآلية —', options:(data.vehicles||[]).map(x=>x.name)},
-        {name:'qty', label:'الكمية المسحوبة (م³)', type:'number', required:true, min:0.01, step:'0.01'},
-        {name:'remaining', label:'المتبقي الحالي (م³)', type:'readonly', value:remainingAtOpen}
+        {name:'qty', label:'الكمية المسحوبة (م³)', type:'number', required:true, min:0.01, step:'0.01'}
     ], v => {
         v.time = v.showDepartureTime === 'on'
           ? new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false})
@@ -3806,15 +3801,6 @@ async function openLoad(no, orderId) {
             }
         })();
     });
-    // تحديث المتبقي مباشرة أثناء كتابة الكمية دون أي طلب شبكة.
-    const qtyInput=$('form')?.elements?.qty;
-    const remainingInput=$('form')?.elements?.remaining;
-    if(qtyInput&&remainingInput){
-      qtyInput.addEventListener('input',()=>{
-        const requested=Number(qtyInput.value||0);
-        remainingInput.value=fmt(Math.max(0,remainingAtOpen-requested));
-      });
-    }
 }
 
 async function editOrderMix(no){
@@ -8205,6 +8191,8 @@ body{background:#ffffff!important}
 #modal .panel.atlas-load-entry-panel .formgrid input:not([type=checkbox]),
 #modal .panel.atlas-load-entry-panel .formgrid select{min-height:46px!important;width:100%!important;font-size:16px!important;text-align:right!important}
 #modal .panel.atlas-load-entry-panel .formgrid input[readonly]{color:#36d9f2!important;font-weight:800!important}
+#modal .panel.atlas-load-entry-panel .formgrid input[name="customer"][readonly]{color:#fff!important;-webkit-text-fill-color:#fff!important;font-weight:800!important;opacity:1!important}
+
 #modal .panel.atlas-load-entry-panel .formgrid .field:has(input[type=checkbox]){display:flex!important;align-items:center!important;gap:12px!important;min-height:34px!important}
 #modal .panel.atlas-load-entry-panel .formgrid .field:has(input[type=checkbox]) label{order:2!important}
 #modal .panel.atlas-load-entry-panel .formgrid input[type=checkbox]{width:20px!important;height:20px!important;accent-color:#20b9d2!important}
