@@ -4097,71 +4097,98 @@ function openInventoryModal(){
  openOperationalForm('inventory_items');
 }
 
+function bindCustomerOrderOptions(customer,orderNo){
+ const refresh=()=>{
+  const name=String(customer.value||'').trim();
+  const matches=name?data.orders.filter(o=>String(o.customer||'').trim()===name):[];
+  const previous=String(orderNo.value||'');
+  orderNo.innerHTML='';
+  const first=document.createElement('option');
+  first.value='';
+  first.textContent=name?(matches.length?'— اختر رقم أمر التجهيز —':'لا توجد أوامر تجهيز لهذا العميل'):'— اختر العميل أولاً —';
+  orderNo.appendChild(first);
+  matches.forEach(o=>{
+   const option=document.createElement('option');
+   option.value=String(o.no);
+   option.textContent=String(o.no);
+   orderNo.appendChild(option);
+  });
+  if(matches.some(o=>String(o.no)===previous))orderNo.value=previous;
+ };
+ customer.addEventListener('input',refresh);
+ customer.addEventListener('change',refresh);
+ refresh();
+}
+
 function openInvoiceModal(){
-openForm('إصدار فاتورة مبيعات',[
-{name:'customer',label:'العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
-{name:'orderNo',label:'رقم أمر التجهيز',options:['',...data.orders.map(x=>x.no)]},
-{name:'total',label:'إجمالي المبلغ',type:'number',required:true},
-{name:'paid',label:'المبلغ المدفوع',type:'number',required:true},
-{name:'discount',label:'الخصم',type:'number',value:0}
-],async v=>{
-v.no = data.nextInvNo++;
-v.date = new Date().toISOString().slice(0,10);
-v.created_at = new Date().toISOString();
-v.remaining = Number(v.total) - Number(v.paid) - Number(v.discount||0);
-data.invoices.push(v);
-logAction(currentUserName, 'إصدار فاتورة', `رقم الفاتورة: ${v.no}`);
-if(!await save()){data.invoices.pop();data.nextInvNo--;data.audit.shift();render();return;}
-closeModal();toast('تم إصدار الفاتورة وحفظها مركزياً');
-});
+ openForm('إصدار فاتورة مبيعات',[
+ {name:'customer',label:'العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
+ {name:'orderNo',label:'رقم أمر التجهيز الخاص بالعميل',options:['']},
+ {name:'total',label:'إجمالي المبلغ',type:'number',required:true},
+ {name:'paid',label:'المبلغ المدفوع',type:'number',required:true},
+ {name:'discount',label:'الخصم',type:'number',value:0}
+ ],async v=>{
+ v.no = data.nextInvNo++;
+ v.date = new Date().toISOString().slice(0,10);
+ v.created_at = new Date().toISOString();
+ v.remaining = Number(v.total) - Number(v.paid) - Number(v.discount||0);
+ data.invoices.push(v);
+ logAction(currentUserName, 'إصدار فاتورة', `رقم الفاتورة: ${v.no}`);
+ if(!await save()){data.invoices.pop();data.nextInvNo--;data.audit.shift();render();return;}
+ closeModal();toast('تم إصدار الفاتورة وحفظها مركزياً');
+ });
+ const form=$('form');
+ bindCustomerOrderOptions(form.querySelector('[name="customer"]'),form.querySelector('[name="orderNo"]'));
 }
 
 function openReceiptModal(){
-openForm('إصدار سند قبض — ربط بأمر تجهيز',[
-{name:'customer',label:'اختيار العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',required:true,options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
-{name:'orderNo',label:'اكتب رقم أمر التجهيز',required:true},
-{name:'amount',label:'المبلغ المقبوض فعلياً (دينار)',type:'number',required:true},
-{name:'method',label:'طريقة الدفع',options:['نقداً','تحويل مصرفي','صك']},
-{name:'notes',label:'ملاحظات / البيان',type:'textarea'}
-],async v=>{
-const order=data.orders.find(o=>String(o.no).trim()===String(v.orderNo).trim() && String(o.customer)===String(v.customer));
-if(!order){toast('لم يتم العثور على أمر بهذا الرقم لهذا العميل');return;}
-const deliveredQty=order.status==='مكتمل ومجهز' && Number.isFinite(Number(order.actualQty)) ? Number(order.actualQty) : data.loads.filter(l=>String(l.orderNo)===String(order.no)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
-const orderTotal=deliveredQty*(Number(order.price)||0);
-if(Number(v.amount)<=0){toast('أدخل مبلغ قبض صحيح');return;}
-v.orderNo=order.no;
-v.orderTotal=orderTotal;
-v.orderSite=order.site||'';
-v.orderQty=deliveredQty;
-v.no = data.nextRecNo++;
-v.created_at = new Date().toISOString();
-v.date = new Date().toISOString().slice(0,10);
-data.receipts.push(v);
-logAction(currentUserName, 'سند قبض', `مبلغ: ${v.amount} من العميل ${v.customer} للأمر ${v.orderNo}`);
-if(!await save()){data.receipts.pop();data.nextRecNo--;data.audit.shift();render();return;}
-let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+' لأمر التجهيز '+v.orderNo,'receipt',v.no);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
-closeModal();toast(walletLinked?'تم حفظ سند القبض وإضافته تلقائياً إلى المحفظة':'تم حفظ سند القبض، لكن تعذرت إضافته للمحفظة. أضف حركة إيراد يدوياً بعد التحقق من السجل.');
-});
-const form=$('form');
-const customer=form.querySelector('[name="customer"]');
-const orderNo=form.querySelector('[name="orderNo"]');
-const amount=form.querySelector('[name="amount"]');
-const preview=document.createElement('div');
-preview.className='field full';
-preview.id='receiptOrderPreview';
-preview.style.cssText='background:#eef6fb;color:#17384b;border:1px solid #b8d2e0;border-radius:10px;padding:12px;line-height:1.9;font-weight:700';
-preview.textContent='اختر العميل واكتب رقم الأمر لعرض تفاصيله والمبلغ الكلي.';
-form.insertBefore(preview,form.querySelector('button[type="submit"]').parentElement);
-const updatePreview=()=>{
- const o=data.orders.find(x=>String(x.no).trim()===String(orderNo.value).trim() && String(x.customer)===String(customer.value));
- if(!customer.value||!orderNo.value){preview.textContent='اختر العميل واكتب رقم الأمر لعرض تفاصيله والمبلغ الكلي.';return;}
- if(!o){preview.textContent='لا يوجد أمر تجهيز مطابق لهذا العميل ورقم الأمر.';return;}
- const delivered=o.status==='مكتمل ومجهز' && Number.isFinite(Number(o.actualQty)) ? Number(o.actualQty) : data.loads.filter(l=>String(l.orderNo)===String(o.no)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
- const total=delivered*(Number(o.price)||0);
- preview.innerHTML='<div>العميل: '+esc(o.customer)+'</div><div>رقم الأمر: '+esc(o.no)+'</div><div>موقع الصب: '+esc(o.site||'—')+'</div><div>نوع الصب والمواصفة: '+esc(o.pour||'—')+' — '+esc(o.grade||'—')+'</div><div>الكمية المجهزة فعلياً: '+fmt(delivered)+' m³</div><div>سعر المتر: '+fmt(o.price)+'</div><div style="font-size:18px;color:#9b6410">المبلغ الكلي للكمية المجهزة: '+fmt(total)+' دينار</div>';
-};
-customer.addEventListener('change',updatePreview);
-orderNo.addEventListener('input',updatePreview);
+ openForm('إصدار سند قبض — ربط بأمر تجهيز',[
+ {name:'customer',label:'اختيار العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',required:true,options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
+ {name:'orderNo',label:'اختر رقم أمر التجهيز الخاص بالعميل',required:true,options:['']},
+ {name:'amount',label:'المبلغ المقبوض فعلياً (دينار)',type:'number',required:true},
+ {name:'method',label:'طريقة الدفع',options:['نقداً','تحويل مصرفي','صك']},
+ {name:'notes',label:'ملاحظات / البيان',type:'textarea'}
+ ],async v=>{
+ const order=data.orders.find(o=>String(o.no).trim()===String(v.orderNo).trim() && String(o.customer).trim()===String(v.customer).trim());
+ if(!order){toast('لم يتم العثور على أمر بهذا الرقم لهذا العميل');return;}
+ const deliveredQty=order.status==='مكتمل ومجهز' && Number.isFinite(Number(order.actualQty)) ? Number(order.actualQty) : data.loads.filter(l=>String(l.orderNo)===String(order.no)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
+ const orderTotal=deliveredQty*(Number(order.price)||0);
+ if(Number(v.amount)<=0){toast('أدخل مبلغ قبض صحيح');return;}
+ v.orderNo=order.no;
+ v.orderTotal=orderTotal;
+ v.orderSite=order.site||'';
+ v.orderQty=deliveredQty;
+ v.no = data.nextRecNo++;
+ v.created_at = new Date().toISOString();
+ v.date = new Date().toISOString().slice(0,10);
+ data.receipts.push(v);
+ logAction(currentUserName, 'سند قبض', `مبلغ: ${v.amount} من العميل ${v.customer} للأمر ${v.orderNo}`);
+ if(!await save()){data.receipts.pop();data.nextRecNo--;data.audit.shift();render();return;}
+ let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+' لأمر التجهيز '+v.orderNo,'receipt',v.no);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
+ closeModal();toast(walletLinked?'تم حفظ سند القبض وإضافته تلقائياً إلى المحفظة':'تم حفظ سند القبض، لكن تعذرت إضافته للمحفظة. أضف حركة إيراد يدوياً بعد التحقق من السجل.');
+ });
+ const form=$('form');
+ const customer=form.querySelector('[name="customer"]');
+ const orderNo=form.querySelector('[name="orderNo"]');
+ const amount=form.querySelector('[name="amount"]');
+ bindCustomerOrderOptions(customer,orderNo);
+ const preview=document.createElement('div');
+ preview.className='field full';
+ preview.id='receiptOrderPreview';
+ preview.style.cssText='background:#eef6fb;color:#17384b;border:1px solid #b8d2e0;border-radius:10px;padding:12px;line-height:1.9;font-weight:700';
+ preview.textContent='اختر العميل ثم اختر رقم أمر التجهيز لعرض التفاصيل والمبلغ الكلي.';
+ form.insertBefore(preview,form.querySelector('button[type="submit"]').parentElement);
+ const updatePreview=()=>{
+  const o=data.orders.find(x=>String(x.no).trim()===String(orderNo.value).trim() && String(x.customer).trim()===String(customer.value).trim());
+  if(!customer.value||!orderNo.value){preview.textContent='اختر العميل ثم اختر رقم أمر التجهيز لعرض التفاصيل والمبلغ الكلي.';return;}
+  if(!o){preview.textContent='لا يوجد أمر تجهيز مطابق لهذا العميل ورقم الأمر.';return;}
+  const delivered=o.status==='مكتمل ومجهز' && Number.isFinite(Number(o.actualQty)) ? Number(o.actualQty) : data.loads.filter(l=>String(l.orderNo)===String(o.no)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
+  const total=delivered*(Number(o.price)||0);
+  preview.innerHTML='<div>العميل: '+esc(o.customer)+'</div><div>رقم الأمر: '+esc(o.no)+'</div><div>موقع الصب: '+esc(o.site||'—')+'</div><div>نوع الصب والمواصفة: '+esc(o.pour||'—')+' — '+esc(o.grade||'—')+'</div><div>الكمية المجهزة فعلياً: '+fmt(delivered)+' m³</div><div>سعر المتر: '+fmt(o.price)+'</div><div style="font-size:18px;color:#9b6410">المبلغ الكلي للكمية المجهزة: '+fmt(total)+' دينار</div>';
+ };
+ customer.addEventListener('input',updatePreview);
+ customer.addEventListener('change',updatePreview);
+ orderNo.addEventListener('change',updatePreview);
 }
 
 function openExpenseModal(){
