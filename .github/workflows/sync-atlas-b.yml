@@ -12,7 +12,7 @@ permissions:
 
 # Keep branch synchronization runs serialized to avoid competing pushes.
 concurrency:
-  group: atlas-main-writes
+  group: atlas-sync-b-icons
   cancel-in-progress: false
 
 jobs:
@@ -23,6 +23,9 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Install SVG renderer
+        run: python3 -m pip install --user cairosvg
 
       - name: Copy shared application files into B
         run: |
@@ -177,9 +180,45 @@ jobs:
           index.write_text(html, encoding="utf-8")
           PY
 
+      - name: Generate real PNG icons for all six applications
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          import cairosvg
+
+          manifests = {
+              "manifest.manager.webmanifest": "atlas-manager",
+              "manifest.plant-a.webmanifest": "atlas-plant-a",
+              "manifest.accountant.webmanifest": "atlas-accountant",
+              "B/manifest.manager-b.webmanifest": "atlas-manager-b",
+              "B/manifest.plant-b.webmanifest": "atlas-plant-b",
+              "B/manifest.accountant-b.webmanifest": "atlas-accountant-b",
+          }
+          for manifest_name, stem in manifests.items():
+              source = Path("icons") / f"{stem}.svg"
+              if not source.is_file():
+                  raise SystemExit(f"Missing SVG source: {source}")
+              for size in (192, 512):
+                  target = Path("icons") / f"{stem}-{size}.png"
+                  cairosvg.svg2png(url=str(source), write_to=str(target), output_width=size, output_height=size)
+              manifest = Path(manifest_name)
+              data = json.loads(manifest.read_text(encoding="utf-8"))
+              prefix = "../icons/" if manifest_name.startswith("B/") else "./icons/"
+              data["icons"] = [
+                  {"src": f"{prefix}{stem}-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": f"{prefix}{stem}-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+              ]
+              manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+          worker = Path("service-worker.js")
+          if worker.exists():
+              worker.write_text(worker.read_text(encoding="utf-8").replace("atlas-shell-live-20261210-v2", "atlas-shell-live-20261210-v4"), encoding="utf-8")
+          PY
+
       - name: Commit synchronized branch B
         run: |
-          git add B
+          git add B icons/*.png manifest.*.webmanifest install/*.html service-worker.js
           if git diff --cached --quiet; then
             echo "Branch B is already synchronized."
             exit 0
