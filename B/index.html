@@ -1284,6 +1284,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <span class="atlas-legend-item"><i class="atlas-legend-swatch atlas-legend-yellow"></i> مقفل 🔒</span>
   <span class="atlas-legend-item"><i class="atlas-legend-swatch atlas-legend-green"></i> مرحّل الفاتورة</span>
   <span class="atlas-legend-item"><i class="atlas-legend-swatch atlas-legend-blue"></i> أمر مشترك بين المعملين</span>
+  <button type="button" class="btn atlas-legend-theme-btn" onclick="document.getElementById('atlasPaletteBtn').click()">🎨 تغيير ألوان النظام</button>
 </div>
 <div class="tablewrap">
 <table>
@@ -8581,3 +8582,8 @@ html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b641
  try{const theme=localStorage.getItem('atlas-system-theme-v1');if(['blue','green','purple','gold'].includes(theme))document.documentElement.setAttribute('data-atlas-theme',theme);}catch(e){}
 })();
 </script>
+
+<style id="atlas-legend-theme-button">
+.atlas-order-color-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.atlas-legend-theme-btn{background:#173b45!important;color:#fff!important;border:1px solid #42d8e8!important;border-radius:9px!important;min-height:34px!important;font-weight:800!important}
+</style>
