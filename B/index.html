@@ -1737,7 +1737,7 @@ if(document.body){
 // هوية مستقلة لكل نسخة مثبتة حسب الفرع والدور.
 const roleEntryNames = { plant:'المعمل', accountant:'المحاسب', manager:'المدير' };
 const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
-  ? { manager:'./manifest.manager-b.webmanifest', plant:'./manifest.plant-b.webmanifest', accountant:'./manifest.accountant-b.webmanifest' }
+  ? { plant:'./manifest.plant-b.webmanifest' }
   : { manager:'./manifest.manager.webmanifest', plant:'./manifest.plant-a.webmanifest', accountant:'./manifest.accountant.webmanifest' };
 const roleManifest = roleManifestFiles[roleEntry];
 const manifestLink = document.querySelector('link[rel="manifest"]');
