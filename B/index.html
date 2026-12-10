@@ -4108,7 +4108,7 @@ function openInventoryModal(){
 
 function openInvoiceModal(){
 openForm('إصدار فاتورة مبيعات',[
-{name:'customer',label:'العميل',options:['',...data.customers.map(x=>x.name)]},
+{name:'customer',label:'العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
 {name:'orderNo',label:'رقم أمر التجهيز',options:['',...data.orders.map(x=>x.no)]},
 {name:'total',label:'إجمالي المبلغ',type:'number',required:true},
 {name:'paid',label:'المبلغ المدفوع',type:'number',required:true},
@@ -4127,7 +4127,7 @@ closeModal();toast('تم إصدار الفاتورة وحفظها مركزياً
 
 function openReceiptModal(){
 openForm('إصدار سند قبض — ربط بأمر تجهيز',[
-{name:'customer',label:'اختيار اسم العميل',required:true,options:['',...data.customers.map(x=>x.name)]},
+{name:'customer',label:'اختيار العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',required:true,options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
 {name:'orderNo',label:'اكتب رقم أمر التجهيز',required:true},
 {name:'amount',label:'المبلغ المقبوض فعلياً (دينار)',type:'number',required:true},
 {name:'method',label:'طريقة الدفع',options:['نقداً','تحويل مصرفي','صك']},
