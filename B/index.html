@@ -1582,6 +1582,8 @@ if (ATLAS_BRANCH_ID === 'B') {
 }
 let currentRole = '';
 let currentUserName = '';
+let currentUserId = '';
+const atlasLastPageKey = () => 'atlas-last-page-' + ATLAS_BRANCH_ID + '-' + (currentUserId || 'guest');
 
 const SUPABASE_URL = 'https://lnccpommcksrilekelvk.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_5nooVdw5hjgd97KuGVYEOw_SDcM2pAp';
@@ -1771,6 +1773,7 @@ async function activateUserSession(user) {
     throw new Error('هذا الرابط مخصص لحساب ' + (roleEntryNames[roleEntry] || '') + '. استخدم حسابه الصحيح.');
   }
   currentRole = authenticatedRole;
+  currentUserId = user.id || '';
   document.body.classList.toggle('atlas-role-plant', currentRole === 'plant');
 
   currentUserName = profile.display_name || user.email;
@@ -2147,7 +2150,10 @@ data.mixes = mixesResult.data || [];
   }
   // افتح أول صفحة مسموحة للدور الحالي؛ مشغّل المعمل يبدأ بأوامر التجهيز دون لوحة التحكم.
   const allowedPages = roleMenus[currentRole] || roleMenus.manager;
-  const requestedPage = decodeURIComponent(location.hash.replace(/^#\/?/, '').split(/[?&]/)[0]);
+  const hashPage = decodeURIComponent(location.hash.replace(/^#\/?/, '').split(/[?&]/)[0]);
+  let savedPage = '';
+  try { savedPage = localStorage.getItem(atlasLastPageKey()) || ''; } catch(e) {}
+  const requestedPage = hashPage || savedPage;
   const firstAllowedPage = allowedPages.some(item => item[0] === requestedPage) ? requestedPage : (allowedPages[0]?.[0] || 'orders');
   navigate(firstAllowedPage);
   if (currentRole === 'plant') {
@@ -2330,6 +2336,7 @@ b.classList.toggle('active', b.dataset.page===p)
 );
 render();
 if(location.hash !== '#'+p) history.replaceState(null,'','#'+p);
+try { if(currentUserId) localStorage.setItem(atlasLastPageKey(), p); } catch(e) {}
 }
 window.addEventListener('hashchange',()=>{if(currentRole){const p=decodeURIComponent(location.hash.replace(/^#\/?/, '').split(/[?&]/)[0]);if(p)navigate(p);}});
 
