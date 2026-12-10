@@ -1564,6 +1564,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 'use strict';
 
 const ATLAS_BRANCH_ID = location.pathname.split('/').includes('B') ? 'B' : 'A';
+const roleEntry = new URLSearchParams(location.search).get('role');
 const isBBranchLoad = l => l.sourceLoadId ? !String(l.sourceLoadId).startsWith('A:') : ATLAS_BRANCH_ID === 'B';
 const KEY = (ATLAS_BRANCH_ID === 'B') ? 'sada-concrete-v8-B' : 'sada-concrete-v8';
 if (ATLAS_BRANCH_ID === 'B') {
@@ -1725,7 +1726,6 @@ if(document.body){
 }
 
 // هوية مستقلة لكل نسخة مثبتة حسب الفرع والدور.
-const roleEntry = new URLSearchParams(location.search).get('role');
 const roleEntryNames = { plant:'المعمل', accountant:'المحاسب', manager:'المدير' };
 const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
   ? { plant:'./manifest.plant-b.webmanifest' }
@@ -1733,6 +1733,11 @@ const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
 const roleManifest = roleManifestFiles[roleEntry];
 const manifestLink = document.querySelector('link[rel="manifest"]');
 if (manifestLink && roleManifest) manifestLink.href = roleManifest;
+const atlasRoleTitles = { manager:'ATLAS مدير', plant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS معمل B' : 'ATLAS معمل A', accountant:'ATLAS محاسب' };
+if (roleEntry && atlasRoleTitles[roleEntry]) {
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (appleTitle) appleTitle.content = atlasRoleTitles[roleEntry];
+}
 const roleEntryHint = document.getElementById('roleEntryHint');
 if (roleEntryHint) {
   roleEntryHint.textContent = roleEntryNames[roleEntry]
