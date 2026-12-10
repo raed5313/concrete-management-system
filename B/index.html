@@ -7644,11 +7644,16 @@ body{background:#ffffff!important}
 }
 </style>
 
-<style id="atlas-customer-entry-label-black">
-/* اسم الزبون داخل بطاقة إدخال المعلومات باللون الأسود */
-#modal #form .field:has([name="customer"])>label{
- color:#000!important;
- text-shadow:0 1px 0 rgba(255,255,255,.45)!important;
+<style id="atlas-load-customer-readonly-white">
+/* اسم الزبون في بطاقة تسجيل الحمولة للعرض فقط وباللون الأبيض */
+#modal #form .field:has(input[name="customer"][readonly])>label,
+#modal #form input[name="customer"][readonly]{
+ color:#fff!important;
+ -webkit-text-fill-color:#fff!important;
+}
+#modal #form input[name="customer"][readonly]{
+ cursor:default!important;
+ user-select:text!important;
 }
 </style>
 
