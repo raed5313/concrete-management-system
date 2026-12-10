@@ -124,6 +124,54 @@ jobs:
           sed -i "s/^const CACHE_NAME = .*/const CACHE_NAME = \"atlas-b-shell-${GITHUB_SHA:0:8}\";/" B/service-worker.js
           sed -i 's/key.startsWith("atlas-shell-")/key.startsWith("atlas-b-shell-")/' B/service-worker.js
 
+      - name: Restore independent B app identities after sync
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+
+          base = Path("B")
+          roles = {
+              "manager": ("ATLAS مدير B", "مدير B", "../icons/atlas-manager-b.svg"),
+              "plant": ("ATLAS معمل B", "معمل B", "../icons/atlas-plant-b.svg"),
+              "accountant": ("ATLAS محاسب B", "محاسب B", "../icons/atlas-accountant-b.svg"),
+          }
+          files = {
+              "manager": "manifest.manager-b.webmanifest",
+              "plant": "manifest.plant-b.webmanifest",
+              "accountant": "manifest.accountant-b.webmanifest",
+          }
+          for role, (name, short, icon) in roles.items():
+              data = {
+                  "id": f"/concrete-management-system/app/b/{role}",
+                  "name": name,
+                  "short_name": short,
+                  "description": "نظام أطلس للكونكريت - الفرع B",
+                  "lang": "ar",
+                  "dir": "rtl",
+                  "start_url": f"/concrete-management-system/B/?role={role}",
+                  "scope": "/concrete-management-system/B/",
+                  "display": "standalone",
+                  "orientation": "any",
+                  "background_color": "#090d12",
+                  "theme_color": "#090d12",
+                  "icons": [{"src": icon, "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
+              }
+              (base / files[role]).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+
+          index = base / "index.html"
+          html = index.read_text(encoding="utf-8")
+          old = """const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
+            ? { plant:'./manifest.plant-b.webmanifest' }
+            : { manager:'./manifest.manager.webmanifest', plant:'./manifest.plant-a.webmanifest', accountant:'./manifest.accountant.webmanifest' };"""
+          new = """const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
+            ? { manager:'./manifest.manager-b.webmanifest', plant:'./manifest.plant-b.webmanifest', accountant:'./manifest.accountant-b.webmanifest' }
+            : { manager:'./manifest.manager.webmanifest', plant:'./manifest.plant-a.webmanifest', accountant:'./manifest.accountant.webmanifest' };"""
+          if old not in html:
+              raise SystemExit("Expected B manifest selection block not found after sync.")
+          index.write_text(html.replace(old, new, 1), encoding="utf-8")
+          PY
+
       - name: Commit synchronized branch B
         run: |
           git add B
