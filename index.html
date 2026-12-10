@@ -1181,7 +1181,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="brand">
 <div class="atlas-brand-mark" aria-label="شعار أطلس للكونكريت ATLAS"><img class="atlas-full-logo" src="./atllas-logo.png?v=3" alt="ATLAS أطلس للكونكريت"></div>
 
-<div class="atlas-branch-caption" aria-label="معمل A"><span class="atlas-branch-a">خرسانة A</span></div>
+<div class="atlas-branch-caption" id="atlasBranchCaption" aria-label="ATLAS A"><span class="atlas-branch-a" id="atlasBranchCaptionText">ATLAS A</span><small>اطلس للكونكريت</small></div>
 </div>
 
 <nav class="nav" id="nav"></nav>
@@ -1192,6 +1192,15 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </aside>
 
 <main class="main">
+<div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
+ <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
+ <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
+ <button type="button" class="atlas-quick-btn" id="atlasPaletteBtn" title="تغيير ألوان النظام" aria-label="تغيير ألوان النظام">🎨</button>
+ <button type="button" class="atlas-quick-btn" id="atlasHomeBtn" title="الرئيسية" aria-label="الرئيسية">⌂</button>
+ <button type="button" class="atlas-quick-btn" id="atlasRefreshBtn" title="تحديث" aria-label="تحديث">↻</button>
+ <button type="button" class="atlas-quick-btn" id="atlasBackBtn" title="رجوع" aria-label="رجوع">←</button>
+ <span class="atlas-branch-chip" id="atlasQuickBranch">ATLAS A <i></i></span>
+</div>
 <header class="top">
 <div>
 <h2 id="pageTitle">لوحة التحكم</h2>
@@ -5102,6 +5111,52 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 
 <!-- ATLAS live entrypoint validation -->
 <!-- ATLAS runtime verification after syntax repair -->
+
+<style id="atlas-quickbar-style">
+.atlas-quickbar{direction:rtl;display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;width:100%;min-height:58px;margin:0 0 12px;padding:8px 12px;background:#fff;border:1px solid #d8e0e6;border-radius:15px;box-shadow:0 3px 12px #102b3a12}
+.atlas-quickbar-hint{color:#89939b;font-size:13px;margin-inline-end:8px}
+.atlas-quick-btn{width:42px;height:40px;border:1px solid #d3dbe2;border-radius:11px;background:#f5f7f9;color:#253746;font-size:21px;cursor:pointer}
+.atlas-quick-btn:active{transform:scale(.96)}
+.atlas-branch-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:22px;background:#e8f3ff;border:1px solid #9cc9f3;color:#1764a8;font-size:14px;font-weight:800;white-space:nowrap}
+.atlas-branch-chip i{width:8px;height:8px;border-radius:50%;background:#27a9e8}
+.atlas-branch-caption{display:flex!important;flex-direction:column;align-items:center;gap:3px}
+.atlas-branch-caption .atlas-branch-a{font-weight:900;letter-spacing:.4px}
+.atlas-branch-caption small{font-size:11px;opacity:.8}
+html[data-atlas-theme="green"] .atlas-quick-btn{border-color:#79c9a5}
+html[data-atlas-theme="green"] .atlas-branch-chip{background:#e7f7ef;color:#137348;border-color:#9bd8b8}
+html[data-atlas-theme="purple"] .atlas-quick-btn{border-color:#b9a3ee}
+html[data-atlas-theme="purple"] .atlas-branch-chip{background:#f1ebff;color:#6841b6;border-color:#c9b8f2}
+html[data-atlas-theme="gold"] .atlas-quick-btn{border-color:#d9bd72}
+html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b6412;border-color:#e8d18c}
+@media(max-width:650px){.atlas-quickbar{gap:6px;padding:7px}.atlas-quickbar-hint{width:100%;font-size:11px}.atlas-quick-btn{width:38px;height:37px}.atlas-branch-chip{margin-inline-start:auto}}
+</style>
+<script id="atlas-quickbar-script">
+(function(){
+ const branch=(new URLSearchParams(location.search).get('branch')||'A').toUpperCase()==='B'?'B':'A';
+ const label='ATLAS '+branch;
+ const caption=document.getElementById('atlasBranchCaptionText');
+ const captionWrap=document.getElementById('atlasBranchCaption');
+ const chip=document.getElementById('atlasQuickBranch');
+ if(caption)caption.textContent=label;
+ if(captionWrap)captionWrap.setAttribute('aria-label',label);
+ if(chip)chip.innerHTML=label+' <i></i>';
+ const fav=document.getElementById('atlasFavoriteBtn');
+ if(fav){
+  const key='atlas-favorite-'+branch+'-'+location.pathname;
+  const update=()=>{const on=localStorage.getItem(key)==='1';fav.textContent=on?'★':'☆';fav.title=on?'إزالة الاختصار':'حفظ الصفحة';};
+  fav.addEventListener('click',()=>{localStorage.setItem(key,localStorage.getItem(key)==='1'?'0':'1');update();});
+  update();
+ }
+ const palette=document.getElementById('atlasPaletteBtn');
+ if(palette){const themes=['default','blue','green','purple','gold'];palette.addEventListener('click',()=>{const cur=document.documentElement.getAttribute('data-atlas-theme')||'default';const next=themes[(themes.indexOf(cur)+1)%themes.length];document.documentElement.setAttribute('data-atlas-theme',next==='default'?'':next);try{if(next==='default')localStorage.removeItem('atlas-system-theme-v1');else localStorage.setItem('atlas-system-theme-v1',next);}catch(e){};});}
+ const home=document.getElementById('atlasHomeBtn');
+ if(home)home.addEventListener('click',()=>{const first=(window.roleMenus&&window.currentRole&&window.roleMenus[window.currentRole]||[])[0];if(first&&typeof window.navigate==='function')window.navigate(first[0]);else location.href=location.pathname+'?branch='+branch+'&role='+(new URLSearchParams(location.search).get('role')||'manager');});
+ const refresh=document.getElementById('atlasRefreshBtn');if(refresh)refresh.addEventListener('click',()=>location.reload());
+ const back=document.getElementById('atlasBackBtn');if(back)back.addEventListener('click',()=>{if(history.length>1)history.back();else{const role=new URLSearchParams(location.search).get('role')||'manager';location.href=location.pathname+'?branch='+branch+'&role='+role;}});
+ try{const theme=localStorage.getItem('atlas-system-theme-v1');if(['blue','green','purple','gold'].includes(theme))document.documentElement.setAttribute('data-atlas-theme',theme);}catch(e){}
+})();
+</script>
+
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
