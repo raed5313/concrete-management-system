@@ -157,7 +157,7 @@ jobs:
                   "theme_color": "#090d12",
                   "icons": [{"src": icon, "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}]
               }
-              (base / files[role]).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+              (base / files[role]).write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
           index = base / "index.html"
           html = index.read_text(encoding="utf-8")
