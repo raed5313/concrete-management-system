@@ -1,10 +1,10 @@
 {
   "id": "/concrete-management-system/?role=accountant",
-  "name": "ATLAS المحاسب",
-  "short_name": "ATLAS محاسب",
+  "name": "ATLAS محاسب A",
+  "short_name": "محاسب A",
   "start_url": "./?role=accountant",
   "scope": "./",
-  "description": "نظام إدارة الخرسانة الجاهزة ATLAS",
+  "description": "نظام أطلس للكونكريت - محاسب A",
   "lang": "ar",
   "dir": "rtl",
   "display": "standalone",
