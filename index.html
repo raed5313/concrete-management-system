@@ -2215,7 +2215,7 @@ data.mixes = mixesResult.data || [];
   if(window.atlasCloudFallbackTimer)clearInterval(window.atlasCloudFallbackTimer);
   window.atlasCloudFallbackTimer=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncCloudData();
-  },currentRole==='plant'?1000:60000);
+  },15000);
   if(!window.atlasSharedSyncEventsBoundA){
     window.atlasSharedSyncEventsBoundA=true;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){syncSharedLoadsToOtherBranch();syncCloudData();}});
@@ -2260,7 +2260,7 @@ data.mixes = mixesResult.data || [];
       
     },50);
   };
-  let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-a');
+  let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-' + ATLAS_BRANCH_ID.toLowerCase() + '-' + currentRole);
   const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","audit_logs","user_profiles","atlas_change_history"];
   atlasRealtimeTables.forEach(table=>{
     atlasRealtimeChannel=atlasRealtimeChannel.on('postgres_changes',
