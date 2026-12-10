@@ -1,9 +1,9 @@
 {
-  "id": "/concrete-management-system/?role=plant",
+  "id": "/concrete-management-system/app/a/plant",
   "name": "ATLAS معمل A",
-  "short_name": "ATLAS معمل A",
-  "start_url": "./?role=plant",
-  "scope": "./",
+  "short_name": "معمل A",
+  "start_url": "/concrete-management-system/?role=plant",
+  "scope": "/concrete-management-system/",
   "description": "نظام إدارة الخرسانة الجاهزة ATLAS",
   "lang": "ar",
   "dir": "rtl",
