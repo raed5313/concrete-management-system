@@ -1,10 +1,14 @@
-const CACHE_NAME = "atlas-shell-audio-20261207";
+const CACHE_NAME = "atlas-shell-live-20261210-v2";
 const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
   "./icons/atlas.svg",
   "./assets/atlas-logo.svg"
 ];
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
