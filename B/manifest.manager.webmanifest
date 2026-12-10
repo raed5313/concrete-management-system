@@ -1,0 +1,22 @@
+{
+  "id": "/concrete-management-system/?role=manager",
+  "name": "ATLAS المدير",
+  "short_name": "ATLAS مدير",
+  "description": "نظام إدارة الخرسانة الجاهزة ATLAS",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./?role=manager",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "./icons/atlas.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
