@@ -1165,15 +1165,6 @@ body.atlas-session-checking #loginScreen{visibility:visible!important;opacity:1!
       <h2 id="roleEntryTitle">تسجيل الدخول إلى نظام أطلس</h2>
       <p id="roleEntryHint" class="muted atlas-login-hint">أدخل بيانات حسابك للدخول إلى النظام، وستظهر لك الصفحات حسب صلاحياتك.</p>
       <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="field" id="loginRoleField">
-          <label for="loginRole">الحساب المخصص</label>
-          <select id="loginRole" required onchange="selectAtlasLoginRole(this.value)" style="background:#080f15;color:white;border:1px solid #287dce;border-radius:8px;padding:12px;width:100%">
-            <option value="">اختر الحساب للدخول</option>
-            <option value="manager">مدير A</option>
-            <option value="plant">معمل A</option>
-            <option value="accountant">محاسب A</option>
-          </select>
-        </div>
         <div class="field"><label>اسم المستخدم</label><input type="text" id="loginUser" required placeholder="أدخل اسم المستخدم" autocomplete="username"></div>
         <div class="field"><label>كلمة المرور</label><input type="password" id="loginPass" required placeholder="أدخل كلمة المرور" autocomplete="current-password"></div>
         <button type="submit">تسجيل الدخول <span>←</span></button>
@@ -1576,6 +1567,7 @@ body.atlas-session-checking #loginScreen{visibility:visible!important;opacity:1!
 
 const ATLAS_BRANCH_ID = location.pathname.split('/').includes('B') ? 'B' : 'A';
 let roleEntry = new URLSearchParams(location.search).get('role') || '';
+if (!['manager','plant','accountant'].includes(roleEntry)) roleEntry = '';
 const isBBranchLoad = l => l.sourceLoadId ? !String(l.sourceLoadId).startsWith('A:') : ATLAS_BRANCH_ID === 'B';
 const KEY = (ATLAS_BRANCH_ID === 'B') ? 'sada-concrete-v8-B' : 'sada-concrete-v8';
 if (ATLAS_BRANCH_ID === 'B') {
@@ -1783,19 +1775,13 @@ if (roleEntry && atlasRoleTitles[roleEntry]) {
 const roleEntryTitle = document.getElementById('roleEntryTitle');
 const roleEntryHint = document.getElementById('roleEntryHint');
 const roleEntryFooter = document.getElementById('roleEntryFooter');
-function selectAtlasLoginRole(selectedRole) {
-  if (!['manager','plant','accountant'].includes(selectedRole)) return;
-  roleEntry = selectedRole;
-  const label = roleEntryNames[selectedRole];
-  if (roleEntryTitle) roleEntryTitle.textContent = 'تسجيل دخول ' + label + ' — الفرع ' + roleEntryBranchName;
-  if (roleEntryHint) roleEntryHint.textContent = 'أدخل بيانات حساب ' + label + ' للفرع ' + roleEntryBranchName + '.';
-  if (roleEntryFooter) roleEntryFooter.textContent = label + ' — الفرع ' + roleEntryBranchName;
-  const userInput = document.getElementById('loginUser');
-  if (userInput) userInput.placeholder = 'أدخل اسم مستخدم ' + label;
+const loginForm = document.getElementById('loginForm');
+if (!roleEntry) {
+  if (roleEntryTitle) roleEntryTitle.textContent = 'رابط دخول غير مخصص';
+  if (roleEntryHint) roleEntryHint.textContent = 'افتح رابط الحساب المخصص لك: المدير أو المعمل أو المحاسب. لا يمكن تسجيل الدخول من الرابط العام.';
+  if (roleEntryFooter) roleEntryFooter.textContent = 'يرجى استخدام رابط الحساب المخصص';
+  if (loginForm) loginForm.classList.add('hidden');
 }
-const loginRoleField = document.getElementById('loginRoleField');
-if (roleEntry && loginRoleField) loginRoleField.classList.add('hidden');
-if (roleEntry && document.getElementById('loginRole')) document.getElementById('loginRole').value = roleEntry;
 if (roleEntryNames[roleEntry]) {
   const roleLabel = roleEntryNames[roleEntry];
   if (roleEntryTitle) roleEntryTitle.textContent = 'تسجيل دخول ' + roleLabel + ' — الفرع ' + roleEntryBranchName;
@@ -1867,11 +1853,7 @@ async function handleLogin(e) {
 
   try {
     if (!roleEntry) {
-      const chosenRole = $('loginRole')?.value || '';
-      if (!['manager','plant','accountant'].includes(chosenRole)) {
-        throw new Error('يرجى اختيار الحساب المخصص أولاً: مدير A أو معمل A أو محاسب A.');
-      }
-      selectAtlasLoginRole(chosenRole);
+      throw new Error('هذا رابط عام. افتح رابط الدخول المخصص لحسابك.');
     }
     msg.textContent = 'جارٍ الاتصال والتحقق...';
     if (btn) btn.disabled = true;
