@@ -47,8 +47,8 @@ jobs:
           ]
           workers = ["service-worker.js", "B/service-worker.js"]
           assets = [
-              "atllas-logo.png", "salat_alnabi_audio.mp3", "icons/atlas.svg",
-              "B/atllas-logo.png", "B/salat_alnabi_audio.mp3", "B/icons/atlas.svg",
+              "atllas-logo.png", "atlas_login_sound.mp3", "icons/atlas.svg",
+              "B/atllas-logo.png", "B/atlas_login_sound.mp3", "B/icons/atlas.svg",
           ]
 
           for name in pages + manifests + workers + assets:
@@ -95,7 +95,7 @@ jobs:
 
           for name in ["index.html", "B/index.html"]:
               html = pathlib.Path(name).read_text(encoding="utf-8")
-              if '<source src="./salat_alnabi_audio.mp3" type="audio/mpeg">' not in html:
+              if '<source src="./atlas_login_sound.mp3" type="audio/mpeg">' not in html:
                   raise SystemExit(f"Opening audio asset reference is missing or incorrect: {name}")
 
           for name in manifests:
