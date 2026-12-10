@@ -1531,16 +1531,17 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="panel">
 <div class="head"><h3>تقارير أوامر التجهيز والحمولات</h3><div class="actions"><button class="btn primary" onclick="printFilteredOrdersReport()">طباعة التقرير</button><button class="btn gold" onclick="printDailyPlantReport()">تقرير الحمولات اليومية</button></div></div>
 <div class="report-shell">
+<div class="report-kpis">
+<div class="report-kpi"><span>عدد الأوامر الرئيسية</span><strong id="reportOrders">0</strong></div>
+<div class="report-kpi"><span>إجمالي النقليات</span><strong id="reportLoadsTotal">0</strong></div>
+<div class="report-kpi"><span>إجمالي ما تم تجهيزه</span><strong id="reportQty">0.00 m³</strong></div>
+<div class="report-kpi"><span>السائقون النشطون</span><strong id="reportActiveDrivers">0</strong></div>
+</div>
 <div class="report-filters">
 <div><label for="reportFrom">من تاريخ</label><input type="date" id="reportFrom"></div>
 <div><label for="reportTo">إلى تاريخ</label><input type="date" id="reportTo"></div>
 <div class="report-customer-filter"><label for="reportCustomer">اسم الزبون (اختياري)</label><input type="search" id="reportCustomer" placeholder="ابحث باسم الزبون"></div>
 <button class="report-search" type="button" onclick="renderDetailedReports()">بحث　⌕</button>
-</div>
-<div class="report-kpis">
-<div class="report-kpi"><span>عدد الأوامر الرئيسية</span><strong id="reportOrders">0</strong></div>
-<div class="report-kpi"><span>إجمالي الكمية المطلوبة</span><strong id="reportRequired">0.00 m³</strong></div>
-<div class="report-kpi"><span>إجمالي ما تم تجهيزه فعلياً</span><strong id="reportQty">0.00 m³</strong></div>
 </div>
 <div class="panel" style="margin:14px 0;padding:12px">
 <div class="head"><h3>إحصائيات وتقلبات السائقين خلال الفترة</h3><div class="actions"><span class="badge" id="driverStatsLoads">0 نقلة</span><span class="badge" id="driverStatsDrivers">0 سائق</span><span class="badge" id="driverStatsQty">0.00 م³</span></div></div>
@@ -5659,6 +5660,8 @@ function renderDriverStats(orders){
   const stats=reportDriverStats(orders);
   if($('driverStatsLoads'))$('driverStatsLoads').textContent=fmt(stats.totalLoads)+' نقلة';
   if($('driverStatsDrivers'))$('driverStatsDrivers').textContent=fmt(stats.rows.length)+' سائق';
+  if($('reportLoadsTotal'))$('reportLoadsTotal').textContent=fmt(stats.totalLoads);
+  if($('reportActiveDrivers'))$('reportActiveDrivers').textContent=fmt(stats.rows.length);
   if($('driverStatsQty'))$('driverStatsQty').textContent=fmt(stats.totalQty.toFixed(2))+' م³';
   const ticker=$('driverStatsTicker');
   if(ticker){
@@ -6283,8 +6286,9 @@ body{background:#ffffff!important}
 
 /* مربعات التقارير الرمادية */
 .report-filters{background:#d9dde2!important}
-.report-filters label{color:#26313b!important}
-.report-filters input{background:#f4f5f6!important;color:#202832!important;border-color:#aeb6bf!important}
+.report-filters label{color:#000!important;-webkit-text-fill-color:#000!important;font-weight:800!important}
+.report-filters input,.report-filters select{background:#fff!important;color:#202020!important;-webkit-text-fill-color:#202020!important;border-color:#aeb6bf!important}
+.report-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .report-kpi{background:linear-gradient(145deg,#d5d9de,#bfc5cc)!important;color:#202832!important;box-shadow:0 3px 10px #0001!important}
 .report-kpi span{color:#424c56!important}
 
