@@ -1,8 +1,8 @@
 {
-  "id": "/concrete-management-system/B/?role=plant",
-  "name": "ATLAS معمل B",
-  "short_name": "ATLAS معمل B",
-  "start_url": "./?role=plant",
+  "id": "/concrete-management-system/?role=accountant",
+  "name": "ATLAS المحاسب",
+  "short_name": "ATLAS محاسب",
+  "start_url": "./?role=accountant",
   "scope": "./",
   "description": "نظام إدارة الخرسانة الجاهزة ATLAS",
   "lang": "ar",
