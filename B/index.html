@@ -1113,31 +1113,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 }
 </style>
 
-<style id="atlas-reference-layout-only-20261210">
-/* ترتيب العناصر مثل الصورة المرجعية مع الحفاظ الكامل على ألوان النظام الحالية */
-@media screen and (min-width:801px){
-  #mainApp aside.side{width:220px!important;min-width:220px!important}
-  #mainApp aside.side .brand{flex:0 0 auto!important}
-  #mainApp aside.side nav#nav{
-    display:flex!important;flex-direction:column!important;
-    align-items:stretch!important;justify-content:flex-start!important;
-    overflow-y:auto!important;overflow-x:hidden!important;
-  }
-  #mainApp .main{min-width:0!important}
-  #mainApp .top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
-  #orders .orders-filterbar{
-    display:flex!important;flex-wrap:nowrap!important;align-items:flex-end!important;
-    gap:7px!important;width:100%!important;box-sizing:border-box!important;
-    overflow-x:auto!important;overflow-y:hidden!important;
-  }
-  #orders .orders-filter-field{flex:1 1 0!important;min-width:105px!important}
-  #orders .orders-filter-search{flex:1.35 1 0!important;min-width:150px!important}
-  #orders .orders-filterbar>.btn{flex:0 0 auto!important;white-space:nowrap!important}
-}
-@media screen and (max-width:800px){
-  #orders .orders-filterbar{display:flex!important;flex-wrap:wrap!important}
-}
-</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -5673,7 +5649,27 @@ function printProfitLossReport(){
  const period=(from||'بداية السجلات')+' إلى '+(to||'آخر السجلات');
  const w=window.open('','_blank','width=950,height=900');
  if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة التقرير');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الأرباح والخسائر</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{zoom:.92;font-family:Tahoma,Arial;padding:0;color:#111;font-size:12px}h2,h3{text-align:center;font-size:18px}h4{font-size:14px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #777;padding:8px;font-size:12px;line-height:1.5;text-align:right}th{background:#eee}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.summary div{border:1px solid #999;padding:10px;text-align:center;font-weight:bold}.profit{font-size:16px;font-weight:bold}.note{font-size:10px;line-height:1.8;color:#444}</style><style id="atlas-white-cards-theme">#mainApp .panel,#mainApp .stat,#mainApp .brand,#mainApp .detail,#mainApp .report-kpi,#mainApp [class*="-card"]:not(.order-card):not(.load-card):not(.sada-alert-card),#mainApp [class*="-box"]:not(.loadbox):not(.order-loadbox):not(.alert-box){background:#fff!important;color:#202a33!important;border-color:#d8dee5!important;box-shadow:0 3px 12px rgba(18,35,48,.09)}#mainApp .panel h1,#mainApp .panel h2,#mainApp .panel h3,#mainApp .stat strong,#mainApp .detail strong,#mainApp .brand h3,#mainApp .brand small{color:#202a33!important}#mainApp .panel .muted,#mainApp .panel .sub,#mainApp .detail .muted,#mainApp .detail .sub{color:#586674!important}#mainApp #orders #ordersBody tr.order-card,#mainApp #orders #ordersBody tr.order-load-row,#mainApp #orders #ordersBody .order-loadbox,#mainApp .loadbox{box-shadow:initial}</style></head><body>'+atlasDocumentBrand()+'<h3>تقرير الأرباح والخسائر — ATLAS</h3><p style="text-align:center">الفترة: '+esc(period)+'</p><div class="summary"><div>قيمة الخرسانة المجهزة<br>'+money(sales)+'</div><div>إجمالي التكاليف والمصروفات<br>'+money(totalCosts)+'</div><div>النتيجة التقديرية<br><span class="profit">'+money(profit)+'</span></div></div><h4>الإيرادات والإنتاج</h4><table><tr><th>البيان</th><th>القيمة</th></tr><tr><td>عدد الحمولات ضمن الفترة</td><td>'+fmt(loadRows.length)+'</td></tr><tr><td>الكمية المجهزة فعلياً</td><td>'+fmt(totalQty)+' m³</td></tr><tr><td>قيمة التجهيز حسب أسعار أوامر العملاء</td><td>'+money(sales)+'</td></tr><tr><td>المقبوضات المسجلة خلال الفترة (للمتابعة النقدية)</td><td>'+money(receipts)+'</td></tr></table><h4>تفصيل التكاليف والمصروفات</h4><table><tr><th>نوع التكلفة</th><th>المبلغ</th></tr><tr><td>المصروفات العامة</td><td>'+money(generalExpenses)+'</td></tr><tr><td>الوقود والگاز</td><td>'+money(fuel)+'</td></tr><tr><td>الصيانة والإصلاح</td><td>'+money(maintenance)+'</td></tr><tr><td>المشتريات</td><td>'+money(purchases)+'</td></tr><tr><td>قطع الغيار</td><td>'+money(spareParts)+'</td></tr><tr><td>صافي الرواتب المحتسبة</td><td>'+money(payroll)+'</td></tr><tr><th>إجمالي التكاليف</th><th>'+money(totalCosts)+'</th></tr></table><p class="note">ملاحظة محاسبية: هذا تقرير إداري تقديري مبني على السجلات المتاحة وتواريخها، وليس قائمة مالية مدققة. لا تُضاف دفعات الموردين مرة أخرى إلى المصروفات لتجنب ازدواج احتساب المشتريات. المكافآت والغرامات مدرجة ضمن صافي الراتب إذا كانت محتسبة في سجل الرواتب؛ لذلك لا تضاف منفصلة إلى إجمالي التكاليف. تُعرض المقبوضات كمؤشر نقدي ولا تُطرح من الإيرادات لحساب الربح.</p><p style="text-align:center;font-size:10px">تاريخ الإصدار: '+new Date().toLocaleDateString('ar-IQ')+' — ATLAS</p><script>window.onload=function(){setTimeout(function(){window.print();},300)};<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الأرباح والخسائر</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{zoom:.92;font-family:Tahoma,Arial;padding:0;color:#111;font-size:12px}h2,h3{text-align:center;font-size:18px}h4{font-size:14px}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid #777;padding:8px;font-size:12px;line-height:1.5;text-align:right}th{background:#eee}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}.summary div{border:1px solid #999;padding:10px;text-align:center;font-weight:bold}.profit{font-size:16px;font-weight:bold}.note{font-size:10px;line-height:1.8;color:#444}</style><style id="atlas-white-cards-theme">#mainApp .panel,#mainApp .stat,#mainApp .brand,#mainApp .detail,#mainApp .report-kpi,#mainApp [class*="-card"]:not(.order-card):not(.load-card):not(.sada-alert-card),#mainApp [class*="-box"]:not(.loadbox):not(.order-loadbox):not(.alert-box){background:#fff!important;color:#202a33!important;border-color:#d8dee5!important;box-shadow:0 3px 12px rgba(18,35,48,.09)}#mainApp .panel h1,#mainApp .panel h2,#mainApp .panel h3,#mainApp .stat strong,#mainApp .detail strong,#mainApp .brand h3,#mainApp .brand small{color:#202a33!important}#mainApp .panel .muted,#mainApp .panel .sub,#mainApp .detail .muted,#mainApp .detail .sub{color:#586674!important}#mainApp #orders #ordersBody tr.order-card,#mainApp #orders #ordersBody tr.order-load-row,#mainApp #orders #ordersBody .order-loadbox,#mainApp .loadbox{box-shadow:initial}</style><style id="atlas-reference-layout-final-20261210">
+/* مطابقة ترتيب الصورة المرجعية؛ لا تغيّر هذه القواعد ألوان النظام */
+@media screen and (min-width:700px) and (orientation:landscape){
+  #mainApp{display:grid!important;grid-template-columns:minmax(0,1fr) 230px!important;direction:rtl!important;min-height:100vh!important}
+  #mainApp aside.side{grid-column:2!important;grid-row:1!important;width:230px!important;min-width:230px!important;max-width:230px!important;height:100vh!important;max-height:100vh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+  #mainApp aside.side .brand{flex:0 0 auto!important}
+  #mainApp aside.side nav#nav{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:7px!important;width:100%!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+  #mainApp .main{grid-column:1!important;grid-row:1!important;min-width:0!important;width:100%!important;max-width:none!important}
+  #mainApp .top{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+  #orders .panel{width:100%!important;max-width:none!important;box-sizing:border-box!important}
+  #orders .orders-filterbar{display:flex!important;flex-flow:row nowrap!important;align-items:flex-end!important;gap:8px!important;width:100%!important;box-sizing:border-box!important;overflow-x:auto!important;overflow-y:hidden!important}
+  #orders .orders-filter-field{display:flex!important;flex:1 1 0!important;flex-direction:column!important;min-width:95px!important;max-width:none!important}
+  #orders .orders-filter-search{flex:1.45 1 0!important;min-width:145px!important}
+  #orders .orders-filter-field input,#orders .orders-filter-field select{width:100%!important;min-height:38px!important;box-sizing:border-box!important}
+  #orders .orders-filterbar>.btn{flex:0 0 auto!important;white-space:nowrap!important;min-height:38px!important}
+}
+@media screen and (max-width:699px),screen and (orientation:portrait){
+  #orders .orders-filterbar{display:flex!important;flex-flow:row wrap!important;align-items:flex-end!important}
+}
+</style>
+</head><body>'+atlasDocumentBrand()+'<h3>تقرير الأرباح والخسائر — ATLAS</h3><p style="text-align:center">الفترة: '+esc(period)+'</p><div class="summary"><div>قيمة الخرسانة المجهزة<br>'+money(sales)+'</div><div>إجمالي التكاليف والمصروفات<br>'+money(totalCosts)+'</div><div>النتيجة التقديرية<br><span class="profit">'+money(profit)+'</span></div></div><h4>الإيرادات والإنتاج</h4><table><tr><th>البيان</th><th>القيمة</th></tr><tr><td>عدد الحمولات ضمن الفترة</td><td>'+fmt(loadRows.length)+'</td></tr><tr><td>الكمية المجهزة فعلياً</td><td>'+fmt(totalQty)+' m³</td></tr><tr><td>قيمة التجهيز حسب أسعار أوامر العملاء</td><td>'+money(sales)+'</td></tr><tr><td>المقبوضات المسجلة خلال الفترة (للمتابعة النقدية)</td><td>'+money(receipts)+'</td></tr></table><h4>تفصيل التكاليف والمصروفات</h4><table><tr><th>نوع التكلفة</th><th>المبلغ</th></tr><tr><td>المصروفات العامة</td><td>'+money(generalExpenses)+'</td></tr><tr><td>الوقود والگاز</td><td>'+money(fuel)+'</td></tr><tr><td>الصيانة والإصلاح</td><td>'+money(maintenance)+'</td></tr><tr><td>المشتريات</td><td>'+money(purchases)+'</td></tr><tr><td>قطع الغيار</td><td>'+money(spareParts)+'</td></tr><tr><td>صافي الرواتب المحتسبة</td><td>'+money(payroll)+'</td></tr><tr><th>إجمالي التكاليف</th><th>'+money(totalCosts)+'</th></tr></table><p class="note">ملاحظة محاسبية: هذا تقرير إداري تقديري مبني على السجلات المتاحة وتواريخها، وليس قائمة مالية مدققة. لا تُضاف دفعات الموردين مرة أخرى إلى المصروفات لتجنب ازدواج احتساب المشتريات. المكافآت والغرامات مدرجة ضمن صافي الراتب إذا كانت محتسبة في سجل الرواتب؛ لذلك لا تضاف منفصلة إلى إجمالي التكاليف. تُعرض المقبوضات كمؤشر نقدي ولا تُطرح من الإيرادات لحساب الربح.</p><p style="text-align:center;font-size:10px">تاريخ الإصدار: '+new Date().toLocaleDateString('ar-IQ')+' — ATLAS</p><script>window.onload=function(){setTimeout(function(){window.print();},300)};<\/script></body></html>');
  w.document.body.insertAdjacentHTML('beforeend',atlasManagerSignatureHTML());
   w.document.close();
 }
