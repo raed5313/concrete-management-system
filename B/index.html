@@ -3381,15 +3381,46 @@ f.type==='textarea'?`<textarea name="${f.name}" rows="3">${esc(f.value??'')}</te
 $('form').querySelectorAll('.atlas-suggest-input').forEach(input=>{
  const menu=input.parentElement.querySelector('.atlas-suggest-menu');
  const options=(fields.find(x=>x.name===input.name)?.options||[]).filter(Boolean);
+ menu.style.position='fixed';
+ menu.style.top='0';
+ menu.style.left='0';
+ menu.style.right='auto';
+ menu.style.zIndex='2147483000';
+ menu.style.maxHeight='min(220px, 35vh)';
+ menu.style.overflowY='auto';
+ menu.style.webkitOverflowScrolling='touch';
+ menu.style.boxSizing='border-box';
+ const placeMenu=()=>{
+   if(menu.hidden)return;
+   const rect=input.getBoundingClientRect();
+   const vv=window.visualViewport;
+   const viewTop=vv?vv.offsetTop:0;
+   const viewHeight=vv?vv.height:window.innerHeight;
+   const topInView=rect.top-viewTop;
+   const bottomInView=rect.bottom-viewTop;
+   const roomBelow=Math.max(0,viewHeight-bottomInView-8);
+   const roomAbove=Math.max(0,topInView-8);
+   const menuHeight=Math.min(220,Math.max(90,Math.min(options.length,6)*44));
+   const openAbove=roomBelow<Math.min(menuHeight,120)&&roomAbove>roomBelow;
+   const available=openAbove?roomAbove:roomBelow;
+   const height=Math.max(48,Math.min(menuHeight,available||menuHeight));
+   menu.style.maxHeight=height+'px';
+   menu.style.width=rect.width+'px';
+   menu.style.left=Math.max(4,Math.min(rect.left,window.innerWidth-rect.width-4))+'px';
+   menu.style.top=(openAbove?rect.top-height-4:rect.bottom+4)+'px';
+ };
  const draw=()=>{
    const q=input.value.trim().toLocaleLowerCase();
    const matches=options.filter(v=>String(v).toLocaleLowerCase().includes(q));
-   menu.innerHTML=matches.map(v=>'<button type="button" data-value="'+esc(v)+'" style="display:block;width:100%;padding:10px 12px;text-align:right;color:#fff;background:transparent;border:0;border-bottom:1px solid #263746;font:inherit">'+esc(v)+'</button>').join('');
+   menu.innerHTML=matches.map(v=>'<button type="button" data-value="'+esc(v)+'" style="display:block;width:100%;padding:10px 12px;text-align:right;color:#fff;background:#101d29;border:0;border-bottom:1px solid #263746;font:inherit;min-height:42px">'+esc(v)+'</button>').join('');
    menu.hidden=matches.length===0;
+   if(!menu.hidden)requestAnimationFrame(placeMenu);
  };
  input.addEventListener('focus',draw);
  input.addEventListener('input',draw);
- input.addEventListener('blur',()=>setTimeout(()=>{menu.hidden=true;},160));
+ input.addEventListener('blur',()=>setTimeout(()=>{menu.hidden=true;},350));
+ input.addEventListener('click',draw);
+ menu.addEventListener('pointerdown',e=>e.preventDefault());
  menu.addEventListener('mousedown',e=>e.preventDefault());
  menu.addEventListener('click',e=>{
    const option=e.target.closest('button[data-value]');
@@ -3398,6 +3429,13 @@ $('form').querySelectorAll('.atlas-suggest-input').forEach(input=>{
    menu.hidden=true;
    input.dispatchEvent(new Event('change',{bubbles:true}));
  });
+ const reposition=()=>{if(!menu.hidden)placeMenu();};
+ window.addEventListener('resize',reposition,{passive:true});
+ window.addEventListener('scroll',reposition,true);
+ if(window.visualViewport){
+   window.visualViewport.addEventListener('resize',reposition,{passive:true});
+   window.visualViewport.addEventListener('scroll',reposition,{passive:true});
+ }
 });
 $('form').onsubmit=async e=>{
 e.preventDefault();
