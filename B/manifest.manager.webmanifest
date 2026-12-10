@@ -13,7 +13,7 @@
   "theme_color": "#090d12",
   "icons": [
     {
-      "src": "./icons/atlas.svg",
+      "src": "./icons/atlas-manager.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
