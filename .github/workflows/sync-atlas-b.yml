@@ -217,7 +217,7 @@ jobs:
 
           worker = Path("service-worker.js")
           if worker.exists():
-              worker.write_text(worker.read_text(encoding="utf-8").replace("atlas-shell-live-20261210-v2", "atlas-shell-live-20261210-v4"), encoding="utf-8")
+              worker.write_text(worker.read_text(encoding="utf-8").replace("atlas-shell-live-20261210-v3", "atlas-shell-live-20261210-v4"), encoding="utf-8")
           PY
 
       - name: Commit synchronized branch B
