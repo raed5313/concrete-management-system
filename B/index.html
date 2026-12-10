@@ -5811,6 +5811,31 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     };
     window.addEventListener("load", checkAtlasUpdate, { once: true });
     window.setInterval(checkAtlasUpdate, 60000);
+
+    // راقب نسخة صفحة النظام نفسها حتى تصل تعديلات HTML أثناء بقاء التطبيق مفتوحاً.
+    let atlasPageRevision = "";
+    const checkAtlasPageRevision = async () => {
+      try {
+        const pageUrl = new URL("./index.html", window.location.href);
+        pageUrl.searchParams.set("_atlas_revision_check", String(Date.now()));
+        const response = await fetch(pageUrl.toString(), { method: "HEAD", cache: "no-store" });
+        if (!response.ok) return;
+        const revision = [
+          response.headers.get("etag"),
+          response.headers.get("last-modified"),
+          response.headers.get("content-length")
+        ].filter(Boolean).join("|");
+        if (!revision) return;
+        if (!atlasPageRevision) atlasPageRevision = revision;
+        else if (revision !== atlasPageRevision) window.location.reload();
+      } catch (err) {
+        console.warn("ATLAS page revision check failed", err);
+      }
+    };
+    window.addEventListener("load", () => {
+      checkAtlasPageRevision();
+      window.setInterval(checkAtlasPageRevision, 60000);
+    }, { once: true });
   }
 })();
 </script>
