@@ -3349,7 +3349,7 @@ function printOperationalRecord(type,id){
 
 function openForm(title,fields,cb){
 const loadEntryPanel=document.querySelector('#modal .panel');
-if(loadEntryPanel)loadEntryPanel.classList.toggle('atlas-load-entry-panel',title.startsWith('تسجيل حمولة لأمر التجهيز'));
+if(loadEntryPanel)loadEntryPanel.classList.toggle('atlas-load-entry-panel',title.startsWith('تسجيل حمولة لأمر التجهيز') || title.startsWith('🚚 تسجيل حمولة شاحنة'));
 if(title.startsWith('تسجيل حمولة لأمر التجهيز') && title.includes(' — الزبون: ')){
  const parts=title.split(' — الزبون: ');
  $('modalTitle').innerHTML=esc(parts[0])+' — <span style="color:#fff!important;font-weight:800">'+esc(parts.slice(1).join(' — الزبون: '))+'</span>';
