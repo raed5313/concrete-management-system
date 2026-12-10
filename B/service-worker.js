@@ -1,10 +1,14 @@
-const CACHE_NAME = "atlas-b-shell-2167b299";
+const CACHE_NAME = "atlas-b-shell-b1ce9bd1";
 const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
   "./icons/atlas.svg",
   "./assets/atlas-logo.svg"
 ];
+
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
+});
 
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
