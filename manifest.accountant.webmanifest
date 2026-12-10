@@ -1,0 +1,22 @@
+{
+  "id": "/concrete-management-system/?role=accountant",
+  "name": "ATLAS المحاسب",
+  "short_name": "ATLAS محاسب",
+  "start_url": "./?role=accountant",
+  "scope": "./",
+  "description": "نظام إدارة الخرسانة الجاهزة ATLAS",
+  "lang": "ar",
+  "dir": "rtl",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d12",
+  "theme_color": "#090d12",
+  "icons": [
+    {
+      "src": "./icons/atlas.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
