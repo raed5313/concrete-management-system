@@ -205,7 +205,7 @@ jobs:
               manifest = Path(manifest_name)
               raw_manifest = manifest.read_text(encoding="utf-8").strip()
               # Repair literal backslash-n suffixes left by the previous generator.
-              if raw_manifest.endswith(r"\\n"):
+              if raw_manifest.endswith(r"\n"):
                   raw_manifest = raw_manifest[:-2]
               data = json.loads(raw_manifest)
               prefix = "../icons/" if manifest_name.startswith("B/") else "./icons/"
