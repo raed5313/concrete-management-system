@@ -1196,11 +1196,24 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
  <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
  <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
- <button type="button" class="atlas-quick-btn" id="atlasPaletteBtn" title="تغيير ألوان النظام" aria-label="تغيير ألوان النظام">🎨</button>
+ <button type="button" class="atlas-quick-btn" id="atlasPaletteBtn" title="تغيير ألوان النظام" aria-label="تغيير ألوان النظام" aria-haspopup="dialog">🎨</button>
  <button type="button" class="atlas-quick-btn" id="atlasHomeBtn" title="الرئيسية" aria-label="الرئيسية">⌂</button>
  <button type="button" class="atlas-quick-btn" id="atlasRefreshBtn" title="تحديث" aria-label="تحديث">↻</button>
  <button type="button" class="atlas-quick-btn" id="atlasBackBtn" title="رجوع" aria-label="رجوع">←</button>
  <span class="atlas-branch-chip" id="atlasQuickBranch">ATLAS A <i></i></span>
+</div>
+<div id="atlasPaletteDialog" class="atlas-palette-pop hidden" role="dialog" aria-modal="true" aria-labelledby="atlasPaletteTitle">
+ <div class="atlas-palette-card">
+  <div class="atlas-palette-head"><h3 id="atlasPaletteTitle">اختيار ألوان النظام المزدوجة</h3><button class="atlas-palette-close" type="button" id="atlasPaletteClose">✕</button></div>
+  <p>اختر تنسيق لونين ليُطبق على صفحات النظام بالكامل.</p>
+  <div class="atlas-palette-grid">
+   <button class="atlas-palette-choice" type="button" data-palette="blue" aria-pressed="false"><span class="atlas-palette-dots"><i style="background:#168bff"></i><i style="background:#42d8e8"></i></span> أزرق + سماوي</button>
+   <button class="atlas-palette-choice" type="button" data-palette="green" aria-pressed="false"><span class="atlas-palette-dots"><i style="background:#18a66a"></i><i style="background:#e4b84f"></i></span> أخضر + ذهبي</button>
+   <button class="atlas-palette-choice" type="button" data-palette="purple" aria-pressed="false"><span class="atlas-palette-dots"><i style="background:#8b5cf6"></i><i style="background:#ec4899"></i></span> بنفسجي + وردي</button>
+   <button class="atlas-palette-choice" type="button" data-palette="teal" aria-pressed="false"><span class="atlas-palette-dots"><i style="background:#0f766e"></i><i style="background:#60a5fa"></i></span> تركوازي + أزرق</button>
+  </div>
+  <button type="button" class="atlas-palette-apply" id="atlasPaletteDefault">استعادة ألوان النظام الأصلية</button>
+ </div>
 </div>
 <header class="top">
 <div>
@@ -8539,7 +8552,21 @@ body{background:#ffffff!important}
 </style>
 
 <style id="atlas-quickbar-style">
-.atlas-quickbar{direction:rtl;display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;width:100%;min-height:58px;margin:0 0 12px;padding:8px 12px;background:#fff;border:1px solid #d8e0e6;border-radius:15px;box-shadow:0 3px 12px #102b3a12}
+.atlas-quickbar{direction:rtl;display:flex;align-items:center;justify-content:flex-start;gap:9px;flex-wrap:wrap;width:calc(100% - 24px);min-height:58px;margin:0;padding:8px 12px;background:#fff;border:1px solid #d8e0e6;border-radius:15px;box-shadow:0 3px 12px #102b3a12;position:fixed;top:8px;left:12px;right:12px;z-index:8000}
+body:has(.atlas-quickbar){padding-top:76px}
+.atlas-palette-pop{position:fixed;inset:0;z-index:12000;background:#061019b8;display:grid;place-items:center;padding:16px}
+.atlas-palette-pop.hidden{display:none!important}
+.atlas-palette-card{width:min(430px,96vw);background:#111a22;color:#f3f7fa;border:1px solid #42d8e8;border-radius:17px;padding:18px;box-shadow:0 18px 55px #000b}
+.atlas-palette-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.atlas-palette-head h3{margin:0;color:#42d8e8}
+.atlas-palette-close{border:1px solid #526575;border-radius:9px;background:#202b36;color:#fff;width:36px;height:36px}
+.atlas-palette-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.atlas-palette-choice{display:flex;align-items:center;gap:9px;text-align:right;padding:12px 9px;min-height:62px;border:1px solid #526575;border-radius:11px;background:#202b36;color:#fff}
+.atlas-palette-choice[aria-pressed="true"]{outline:2px solid #42d8e8;border-color:#42d8e8}
+.atlas-palette-dots{display:flex;gap:4px;flex-shrink:0}
+.atlas-palette-dots i{width:17px;height:30px;border-radius:5px;display:block}
+.atlas-palette-apply{width:100%;padding:11px;border:0;border-radius:9px;background:#168bff;color:white;font-weight:800}
+@media(max-width:650px){.atlas-quickbar{gap:6px;padding:7px;top:5px;left:6px;right:6px;width:calc(100% - 12px)}body:has(.atlas-quickbar){padding-top:92px}.atlas-quickbar-hint{width:100%;font-size:11px}.atlas-quick-btn{width:38px;height:37px}.atlas-branch-chip{margin-inline-start:auto}}
 .atlas-quickbar-hint{color:#89939b;font-size:13px;margin-inline-end:8px}
 .atlas-quick-btn{width:42px;height:40px;border:1px solid #d3dbe2;border-radius:11px;background:#f5f7f9;color:#253746;font-size:21px;cursor:pointer}
 .atlas-quick-btn:active{transform:scale(.96)}
@@ -8574,7 +8601,13 @@ html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b641
   update();
  }
  const palette=document.getElementById('atlasPaletteBtn');
- if(palette){const themes=['default','blue','green','purple','gold'];palette.addEventListener('click',()=>{const cur=document.documentElement.getAttribute('data-atlas-theme')||'default';const next=themes[(themes.indexOf(cur)+1)%themes.length];document.documentElement.setAttribute('data-atlas-theme',next==='default'?'':next);try{if(next==='default')localStorage.removeItem('atlas-system-theme-v1');else localStorage.setItem('atlas-system-theme-v1',next);}catch(e){};});}
+ const dialog=document.getElementById('atlasPaletteDialog');
+ const themeKey='atlas-system-theme-v1';
+ const applyTheme=(theme)=>{const valid=['blue','green','purple','teal'];if(theme!=='default'&&!valid.includes(theme))return;document.documentElement.setAttribute('data-atlas-theme',theme==='default'?'':theme);try{if(theme==='default')localStorage.removeItem(themeKey);else localStorage.setItem(themeKey,theme);}catch(e){};document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===theme)));};
+ const closePalette=()=>dialog&&dialog.classList.add('hidden');
+ if(palette&&dialog){palette.addEventListener('click',()=>{dialog.classList.remove('hidden');const current=document.documentElement.getAttribute('data-atlas-theme')||'default';document.querySelectorAll('[data-palette]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.palette===current)));});document.getElementById('atlasPaletteClose').addEventListener('click',closePalette);dialog.addEventListener('click',e=>{if(e.target===dialog)closePalette();});document.querySelectorAll('[data-palette]').forEach(b=>b.addEventListener('click',()=>{applyTheme(b.dataset.palette);closePalette();}));document.getElementById('atlasPaletteDefault').addEventListener('click',()=>{applyTheme('default');closePalette();});}
+ try{const theme=localStorage.getItem(themeKey);if(['blue','green','purple','teal'].includes(theme))applyTheme(theme);}catch(e){}
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closePalette();});
  const home=document.getElementById('atlasHomeBtn');
  if(home)home.addEventListener('click',()=>{const first=(typeof roleMenus!=='undefined'&&typeof currentRole!=='undefined'&&roleMenus[currentRole]||[])[0];if(first&&typeof window.navigate==='function')window.navigate(first[0]);else location.href=location.pathname+'?branch='+branch+'&role='+(new URLSearchParams(location.search).get('role')||'manager');});
  const refresh=document.getElementById('atlasRefreshBtn');if(refresh)refresh.addEventListener('click',()=>location.reload());
@@ -8586,4 +8619,20 @@ html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b641
 <style id="atlas-legend-theme-button">
 .atlas-order-color-legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .atlas-legend-theme-btn{background:#173b45!important;color:#fff!important;border:1px solid #42d8e8!important;border-radius:9px!important;min-height:34px!important;font-weight:800!important}
+</style>
+
+<style id="atlas-full-system-dual-themes">
+html[data-atlas-theme="blue"]{--cyan:#168bff;--gold:#42d8e8}
+html[data-atlas-theme="green"]{--cyan:#18a66a;--gold:#e4b84f}
+html[data-atlas-theme="purple"]{--cyan:#8b5cf6;--gold:#ec4899}
+html[data-atlas-theme="teal"]{--cyan:#0f9d91;--gold:#60a5fa}
+html[data-atlas-theme]:not([data-atlas-theme=""]){--line:color-mix(in srgb,var(--cyan) 35%,#29404d)}
+html[data-atlas-theme="blue"] .btn.primary,html[data-atlas-theme="blue"] .atlas-palette-apply{background:#168bff!important}
+html[data-atlas-theme="green"] .btn.primary,html[data-atlas-theme="green"] .atlas-palette-apply{background:#18a66a!important}
+html[data-atlas-theme="purple"] .btn.primary,html[data-atlas-theme="purple"] .atlas-palette-apply{background:#8b5cf6!important}
+html[data-atlas-theme="teal"] .btn.primary,html[data-atlas-theme="teal"] .atlas-palette-apply{background:#0f766e!important}
+html[data-atlas-theme] .panel,html[data-atlas-theme] .stat,html[data-atlas-theme] .card{border-color:var(--line)}
+html[data-atlas-theme] input:focus,html[data-atlas-theme] select:focus,html[data-atlas-theme] textarea:focus{border-color:var(--cyan)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--cyan) 22%,transparent)}
+html[data-atlas-theme] th,html[data-atlas-theme] h3,html[data-atlas-theme] .stat strong{color:var(--gold)}
+html[data-atlas-theme] .atlas-quick-btn{border-color:var(--cyan)}
 </style>
