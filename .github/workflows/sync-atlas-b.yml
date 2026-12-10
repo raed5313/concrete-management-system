@@ -12,7 +12,7 @@ permissions:
 
 # Keep branch synchronization runs serialized to avoid competing pushes.
 concurrency:
-  group: atlas-branch-sync-${{ github.ref }}
+  group: atlas-main-writes
   cancel-in-progress: false
 
 jobs:
