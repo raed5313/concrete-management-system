@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: atlas-pwa-icons
+  group: atlas-main-writes
   cancel-in-progress: false
 
 jobs:
@@ -27,6 +27,8 @@ jobs:
           fetch-depth: 0
       - name: Render PNG icons and update PWA manifests
         run: |
+          git fetch origin main
+          git reset --hard origin/main
           python3 -m pip install --user cairosvg
           python3 - <<'PY'
           from pathlib import Path
