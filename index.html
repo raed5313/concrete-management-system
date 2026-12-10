@@ -1570,6 +1570,7 @@ const ATLAS_BRANCH_ID = (ATLAS_URL_PARAMS.get('branch') || '').toUpperCase() ===
 const roleEntry = new URLSearchParams(location.search).get('role');
 const isBBranchLoad = l => l.sourceLoadId ? !String(l.sourceLoadId).startsWith('A:') : ATLAS_BRANCH_ID === 'B';
 const KEY = (ATLAS_BRANCH_ID === 'B') ? 'sada-concrete-v8-B' : 'sada-concrete-v8';
+const ATLAS_UI_CACHE_KEY = 'atlas-ui-cache-v1-' + ATLAS_BRANCH_ID;
 if (ATLAS_BRANCH_ID === 'B') {
   document.title = 'أطلس للكونكريت | ATLAS B - الفرع الثاني';
   const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
@@ -1653,9 +1654,29 @@ nextOrder:ATLAS_BRANCH_ID === 'B' ? 1 : 744,nextLoad:1,nextInvNo:101,nextRecNo:5
 
 let data;
 function loadData(){
-  // قاعدة البيانات المركزية هي المصدر الوحيد؛ لا نسترجع أي نسخة محلية قديمة.
+  // اعرض آخر لقطة سحابية ناجحة فوراً عند تحديث الصفحة، ثم حدّثها من المصدر المركزي.
   data = blank();
-  try { localStorage.removeItem(KEY); } catch(e) {}
+  try {
+    const cached = JSON.parse(localStorage.getItem(ATLAS_UI_CACHE_KEY) || 'null');
+    if (cached && cached.version === 1 && cached.branch === ATLAS_BRANCH_ID && cached.data && typeof cached.data === 'object') {
+      data = { ...blank(), ...cached.data };
+    }
+  } catch(e) {
+    console.warn('ATLAS local display cache:', e);
+    data = blank();
+  }
+}
+function saveAtlasUiCache(){
+  try {
+    localStorage.setItem(ATLAS_UI_CACHE_KEY, JSON.stringify({
+      version: 1,
+      branch: ATLAS_BRANCH_ID,
+      savedAt: new Date().toISOString(),
+      data
+    }));
+  } catch(e) {
+    console.warn('ATLAS local display cache save:', e);
+  }
 }
 loadData();
 
@@ -2099,9 +2120,9 @@ if(mixesResult.error) throw new Error('الخلطات: ' + (mixesResult.error.me
       data.vehicles = (vehiclesResult.data || []).map(x => ({id:x.id,name:x.name,capacity:x.capacity||0,kind:x.kind||''}));
 data.mixes = mixesResult.data || [];
 
-      // اعرض بيانات التشغيل الأساسية فور وصولها، ثم حمّل الحسابات والسجلات الإدارية في الخلفية.
-      // بذلك لا تنتظر شاشة أوامر التجهيز اكتمال الجداول الثانوية.
+      // اعرض بيانات التشغيل الأساسية فور وصولها، واحفظ لقطة عرض محلية لتظهر فور التحديث القادم.
       render();
+      saveAtlasUiCache();
 
       const loadSecondaryCloudData = () => Promise.all([
         supabaseClient.from('wallet_accounts').select('*').order('created_at'),
@@ -2159,6 +2180,7 @@ data.mixes = mixesResult.data || [];
       const legacyInventory = (data.inventory||[]).filter(x=>!x.id || !operationalInventoryIds.has(String(x.id)));
       data.inventory = [...legacyInventory, ...(data.inventory_items||[])];
       render();
+      saveAtlasUiCache();
 
     } catch(err) {
       console.error('Supabase sync:', err);
