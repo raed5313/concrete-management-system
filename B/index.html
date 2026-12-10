@@ -1614,13 +1614,27 @@ const branchAccounts = ATLAS_BRANCH_ID === 'B'
 
 const loginAccounts = {
   'مدير': branchAccounts.manager,
+  'المدير': branchAccounts.manager,
+  'manager': branchAccounts.manager,
+  'manager a': 'raed@sada-alaamar.com',
+  'manager b': 'braed@sada-alaamar.com',
   'مدير A': 'raed@sada-alaamar.com',
   'مدير B': 'braed@sada-alaamar.com',
   'معمل': branchAccounts.plant,
+  'المعمل': branchAccounts.plant,
+  'مشغل المعمل': branchAccounts.plant,
+  'مشغّل المعمل': branchAccounts.plant,
+  'operator': branchAccounts.plant,
+  'plant': branchAccounts.plant,
+  'plant a': 'raed1@sada-alaamar.com',
+  'plant b': 'braed1@sada-alaamar.com',
   'معمل A': 'raed1@sada-alaamar.com',
   'معمل B': 'braed1@sada-alaamar.com',
-  'مشغل المعمل': branchAccounts.plant,
   'محاسب': branchAccounts.accountant,
+  'المحاسب': branchAccounts.accountant,
+  'accountant': branchAccounts.accountant,
+  'accountant a': 'raed2@sada-alaamar.com',
+  'accountant b': 'braed2@sada-alaamar.com',
   'محاسب A': 'raed2@sada-alaamar.com',
   'محاسب B': 'braed2@sada-alaamar.com'
 };
@@ -1828,7 +1842,8 @@ async function handleLogin(e) {
 
     const u = $('loginUser').value.trim();
     const p = $('loginPass').value;
-    const email = loginAccounts[u] || u;
+    const normalizedUser = u.toLocaleLowerCase('ar').replace(/[أإآ]/g,'ا').replace(/\s+/g,' ').trim();
+    const email = loginAccounts[u] || loginAccounts[normalizedUser] || u.toLowerCase();
 
     const loginRequest = supabaseClient.auth.signInWithPassword({
   email,
