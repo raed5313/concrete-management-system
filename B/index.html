@@ -4976,6 +4976,111 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 }
 </style>
 
+
+<style id="atlas-reference-orders-redesign-20261210">
+/* تصميم مرجعي ATLAS: مساحة عمل فاتحة، قائمة جانبية داكنة، تمييز برتقالي */
+:root{
+ --bg:#eef2f6;--p:#ffffff;--line:#dce4ec;--cyan:#167d87;
+ --gold:#e87924;--muted:#64748b;--white:#17212b;
+}
+body{background:#eef2f6!important;color:#17212b!important}
+#mainApp{background:#eef2f6!important;min-height:100vh}
+#mainApp aside.side{
+ background:linear-gradient(180deg,#102c3d 0%,#123b49 100%)!important;
+ border-left:1px solid #254b5b!important;
+ box-shadow:4px 0 18px rgba(15,35,50,.12)!important;
+}
+#mainApp aside.side .brand{
+ background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.13)!important;
+ border-radius:14px!important;
+}
+#mainApp aside.side .user-info{
+ background:rgba(3,18,29,.48)!important;border:1px solid rgba(255,255,255,.12)!important;
+ color:#fff!important;
+}
+#mainApp aside.side .user-info span{color:#e9f2f5!important}
+#mainApp aside.side nav#nav>button{
+ color:#e8f0f3!important;background:transparent!important;border:1px solid transparent!important;
+ border-radius:9px!important;transition:background .16s ease,border-color .16s ease!important;
+}
+#mainApp aside.side nav#nav>button:hover{
+ background:rgba(255,255,255,.09)!important;border-color:rgba(255,255,255,.12)!important;
+}
+#mainApp aside.side nav#nav>button.active{
+ color:#fff!important;background:linear-gradient(90deg,#e87924,#f49a42)!important;
+ border-color:#ffb36f!important;box-shadow:0 5px 14px rgba(232,121,36,.24)!important;
+ font-weight:800!important;
+}
+#mainApp aside.side .side-logout-footer{background:#102c3d!important}
+#mainApp aside.side .side-logout-footer button{
+ background:rgba(255,255,255,.08)!important;color:#f3f7f9!important;
+ border:1px solid rgba(255,255,255,.18)!important;border-radius:9px!important;
+}
+#mainApp .main{background:#f3f6fa!important;color:#1f2937!important}
+#mainApp .top{
+ background:#fff!important;border:1px solid #e1e7ee!important;border-radius:14px!important;
+ padding:14px 18px!important;box-shadow:0 3px 12px rgba(20,40,60,.045)!important;
+}
+#mainApp .top h2{color:#172b3a!important;font-size:22px!important;font-weight:800!important}
+#mainApp .top .sub,#mainApp .top .muted{color:#64748b!important}
+#mainApp .panel,#mainApp .stat{
+ background:#fff!important;color:#1f2937!important;border:1px solid #e0e7ef!important;
+ border-radius:13px!important;box-shadow:0 3px 12px rgba(20,40,60,.045)!important;
+}
+#mainApp .panel h3,#mainApp .panel h2{color:#1e3444!important}
+#mainApp .stat{font-weight:700!important}
+#mainApp .stat strong{color:#167d87!important}
+#mainApp .main .muted,#mainApp .main .sub{color:#64748b!important}
+#mainApp .main table{background:#fff!important;color:#263746!important}
+#mainApp .main table th{color:#526779!important;background:#f4f7fa!important}
+#mainApp .main table td{color:#263746!important;border-color:#e7edf2!important}
+#orders>.panel{padding:16px!important}
+#orders>.panel>.head h3{font-size:18px!important;font-weight:800!important}
+#orders .orders-filterbar{
+ background:#f8fafc!important;border:1px solid #e1e8ef!important;border-radius:12px!important;
+ padding:12px!important;box-shadow:none!important;
+}
+#orders .orders-filter-field label{color:#526779!important;font-weight:700!important}
+#orders .orders-filter-field input,#orders .orders-filter-field select{
+ background:#fff!important;color:#1f2937!important;border:1px solid #cbd5df!important;
+ border-radius:8px!important;min-height:42px!important;
+}
+#orders .orders-filter-field input::placeholder{color:#8997a5!important}
+#orders .orders-filterbar .btn{
+ min-height:40px!important;border-radius:8px!important;background:#e9eef3!important;
+ color:#34495a!important;border:1px solid #d4dde6!important;
+}
+#orders .orders-filterbar .btn.primary,#orders .head .btn.primary,
+#mainApp .top .btn.primary{
+ background:linear-gradient(135deg,#e87924,#f29543)!important;
+ color:#fff!important;border:1px solid #df7623!important;
+}
+#orders .atlas-order-color-legend{
+ background:#f8fafc!important;border:1px solid #e1e8ef!important;
+ border-radius:10px!important;color:#465b6c!important;padding:10px 12px!important;
+}
+#orders .tablewrap{background:transparent!important;padding:0!important}
+#orders #ordersBody tr.order-card{
+ background:#fff!important;border:1px solid #dfe6ed!important;border-radius:12px!important;
+ box-shadow:0 3px 12px rgba(20,40,60,.055)!important;
+}
+#orders #ordersBody tr.order-card td{
+ color:#263746!important;border-color:#edf1f5!important;background:transparent!important;
+}
+#orders #ordersBody tr.order-card td:before{color:#6b7f90!important}
+#orders #ordersBody tr.order-card td .actions .btn{border-radius:7px!important}
+@media(max-width:800px){
+ #mainApp .main{padding:10px!important}
+ #mainApp .top{padding:11px!important}
+ #mainApp .top h2{font-size:18px!important}
+ #orders>.panel{padding:10px!important}
+}
+@media print{
+ #mainApp .main{background:#fff!important}
+ #mainApp .panel,#orders #ordersBody tr.order-card{box-shadow:none!important}
+}
+</style>
+
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
