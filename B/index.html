@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ATLAS B">
-<link rel="manifest" href="./manifest.webmanifest">
+<link id="atlasRoleManifest" rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/atlas.svg">
 <link rel="apple-touch-icon" href="./icons/atlas.svg">
 <title>أطلس للكونكريت | ATLAS B - الفرع الثاني</title>
@@ -1600,7 +1600,7 @@ const supabaseClient = window.supabase.createClient(
       autoRefreshToken: true,
       detectSessionInUrl: true,
       storage: window.localStorage,
-      storageKey: 'atlas-concrete-auth-session-' + ATLAS_BRANCH_ID
+      storageKey: 'atlas-concrete-auth-session-' + ATLAS_BRANCH_ID + '-' + (roleEntry || 'default')
     }
   }
 );
@@ -1733,9 +1733,15 @@ if(document.body){
   atlasNumberObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 
-// روابط دخول مستقلة حسب الدور: ?role=plant أو ?role=accountant أو ?role=manager
+// هوية مستقلة لكل نسخة مثبتة حسب الفرع والدور.
 const roleEntry = new URLSearchParams(location.search).get('role');
 const roleEntryNames = { plant:'المعمل', accountant:'المحاسب', manager:'المدير' };
+const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
+  ? { plant:'./manifest.plant-b.webmanifest' }
+  : { manager:'./manifest.manager.webmanifest', plant:'./manifest.plant-a.webmanifest', accountant:'./manifest.accountant.webmanifest' };
+const roleManifest = roleManifestFiles[roleEntry];
+const manifestLink = document.querySelector('link[rel="manifest"]');
+if (manifestLink && roleManifest) manifestLink.href = roleManifest;
 const roleEntryHint = document.getElementById('roleEntryHint');
 if (roleEntryHint) {
   roleEntryHint.textContent = roleEntryNames[roleEntry]
