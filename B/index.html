@@ -3362,9 +3362,11 @@ const isLoadEntry=title.startsWith('تسجيل حمولة لأمر التجهي�
 if(loadEntryPanel){
  loadEntryPanel.classList.toggle('atlas-load-entry-panel',isLoadEntry);
  if(isLoadEntry){
-  /* تثبيت لون البطاقة مباشرة على العنصر نفسه حتى لا تتغلب عليه أي قواعد CSS */
-  loadEntryPanel.style.setProperty('background','#202329','important');
+  /* بطاقة تسجيل الحمولة بخلفية بيضاء وإطار عادي دون توهج */
+  loadEntryPanel.style.setProperty('background','#ffffff','important');
   loadEntryPanel.style.setProperty('background-image','none','important');
+  loadEntryPanel.style.setProperty('box-shadow','none','important');
+  loadEntryPanel.style.setProperty('border','1px solid #cbd5e1','important');
  }else{
   loadEntryPanel.style.removeProperty('background');
   loadEntryPanel.style.removeProperty('background-image');
@@ -8466,4 +8468,21 @@ body{background:#ffffff!important}
   -webkit-text-fill-color:#A8432B!important;
   font-weight:900!important;
 }
+</style>
+
+
+<style id="atlas-load-entry-white-card-normal-border-final">
+/* بطاقة تسجيل الحمولة: بيضاء وإطار طبيعي بلا إشعاع */
+#modal.atlas-load-entry-modal>.panel,
+#modal .panel.atlas-load-entry-panel{
+ background:#fff!important;background-color:#fff!important;background-image:none!important;
+ color:#202329!important;border:1px solid #cbd5e1!important;border-radius:12px!important;
+ outline:0!important;box-shadow:none!important;filter:none!important;
+}
+#modal .panel.atlas-load-entry-panel:before,
+#modal .panel.atlas-load-entry-panel:after{content:none!important;display:none!important;box-shadow:none!important;filter:none!important}
+#modal .panel.atlas-load-entry-panel .head{background:transparent!important;border-bottom:1px solid #e2e8f0!important}
+#modal .panel.atlas-load-entry-panel #modalTitle,
+#modal .panel.atlas-load-entry-panel label{color:#202329!important;text-shadow:none!important;-webkit-text-fill-color:#202329!important}
+#modal .panel.atlas-load-entry-panel .formgrid input[name="customer"][readonly]{color:#202329!important;-webkit-text-fill-color:#202329!important}
 </style>
