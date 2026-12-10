@@ -213,7 +213,7 @@ jobs:
                   {"src": f"{prefix}{stem}-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
                   {"src": f"{prefix}{stem}-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
               ]
-              manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+              manifest.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
           worker = Path("service-worker.js")
           if worker.exists():
