@@ -1,8 +1,8 @@
 {
-  "id": "/concrete-management-system/B/?role=plant",
+  "id": "/concrete-management-system/app/b/plant",
   "name": "ATLAS معمل B",
   "short_name": "معمل B",
-  "description": "نظام إدارة الخرسانة الجاهزة ATLAS - معمل B",
+  "description": "نظام أطلس للكونكريت - الفرع B",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/concrete-management-system/B/?role=plant",
@@ -13,10 +13,10 @@
   "theme_color": "#090d12",
   "icons": [
     {
-      "src": "/concrete-management-system/icons/atlas-plant-b.svg",
+      "src": "../icons/atlas-plant-b.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
   ]
-}
+}\n
