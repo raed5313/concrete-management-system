@@ -1608,6 +1608,11 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <section id="inventory" class="hidden">
 <div class="panel">
 <div class="head"><h3>إدارة المخزون والمواد</h3><button class="btn primary" onclick="openInventoryModal()">＋ إضافة مادة</button></div>
+<div class="details" id="atlasInventorySummary" style="margin:12px 0">
+<div class="detail">إجمالي المواد<strong id="inventoryItemCount">0</strong></div>
+<div class="detail">مواد وصلت للحد الأدنى<strong id="inventoryLowCount">0</strong></div>
+<div class="detail">مواد نفدت<strong id="inventoryEmptyCount">0</strong></div>
+</div>
 <table>
 <thead><tr><th>المادة</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>إجراءات</th></tr></thead>
 <tbody id="inventoryBody"></tbody>
@@ -3213,7 +3218,12 @@ if($('orderSecAddBtn')) $('orderSecAddBtn').style.display = isManager ? 'inline-
 if($('addCustBtn')) $('addCustBtn').style.display = (isManager || isAccountant) ? 'inline-block' : 'none';
 ['drivers','vehicles','inventory'].forEach(id=>{const sec=$(id);const btn=sec&&sec.querySelector('.head .btn');if(btn)btn.style.display=(isManager || (isAccountant && ['inventory','drivers','vehicles'].includes(id)))?'':'none';});
 
-let lowInv = data.inventory.filter(i => Number(i.current) <= Number(i.min));
+const inventoryRows = Array.isArray(data.inventory) ? data.inventory : [];
+const lowInv = inventoryRows.filter(i => Number.isFinite(Number(i.current)) && Number.isFinite(Number(i.min)) && Number(i.current) <= Number(i.min));
+const emptyInv = inventoryRows.filter(i => Number.isFinite(Number(i.current)) && Number(i.current) <= 0);
+if($('inventoryItemCount')) $('inventoryItemCount').textContent=fmt(inventoryRows.length);
+if($('inventoryLowCount')) $('inventoryLowCount').textContent=fmt(lowInv.length);
+if($('inventoryEmptyCount')) $('inventoryEmptyCount').textContent=fmt(emptyInv.length);
 if(lowInv.length > 0 && $('inventoryAlerts')){
 $('inventoryAlerts').innerHTML = lowInv.map(i=>
 `<div class="alert-box">⚠️ تنبيه مخزون: المادة (${esc(i.name)}) وصلت إلى الحد الأدنى! الرصيد الحالي: ${fmt(i.current)} ${esc(i.unit)}</div>`
