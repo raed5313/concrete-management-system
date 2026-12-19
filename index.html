@@ -3501,19 +3501,7 @@ function printComprehensiveAudit(){
  const body=rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+fmt(r.records.length)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.latest)+'</td></tr>').join('');
  const details=window.atlasFullAuditDetailRowsLast||[],detailBody=details.map(r=>'<tr><td>'+esc(r.section)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.ref||'—')+'</td><td>'+esc(r.party||'—')+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.user)+'</td></tr>').join('');
  const w=window.open('','_blank','width=1100,height=850');if(!w){toast('تعذر فتح نافذة الطباعة');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الجرد الشامل ATLAS</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial;color:#111}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #777;padding:8px;text-align:center}th{background:#e9eef5}.sign{display:flex;justify-content:space-between;margin-top:35px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3 style="text-align:center">كشف الجرد الشامل — '+(ATLAS_BRANCH_ID==='B'?'الفرع B':'الفرع A')+'</h3><p>'+( $('atlasFullAuditPeriod')?.value==='monthly'?'شهري: '+($('atlasFullAuditMonth')?.value||''):'يومي: '+($('atlasFullAuditDay')?.value||''))+'</p><table><thead><tr><th>القسم</th><th>عدد السجلات</th><th>الكمية</th><th>المبالغ</th><th>آخر تسجيل</th></tr></thead><tbody>'+body+'</tbody></table><h3>تفاصيل السجلات</h3><table><thead><tr><th>القسم</th><th>التاريخ</th><th>المرجع</th><th>الطرف</th><th>الكمية</th><th>المبلغ</th><th>المستخدم</th></tr></thead><tbody>'+detailBody+'</tbody></table><div class="sign"><span>مسؤول القسم: __________</span><span>المحاسب: __________</span><span>الإدارة: __________</span></div><script>window.onload=()=>window.print()<\\/script><style id="atlas-exclusive-accordion-navigation-20261219">
-#mainApp .nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important}
-#mainApp .atlas-nav-group{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
-#mainApp .atlas-nav-group-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-height:42px!important;padding:10px 12px!important;border:1px solid #287d89!important;border-radius:9px!important;background:linear-gradient(110deg,#102b34,#173b45)!important;color:#e9f7fa!important;text-align:right!important;font-weight:800!important;white-space:normal!important}
-#mainApp .atlas-nav-group-toggle[aria-expanded="true"]{border-color:var(--gold)!important;background:linear-gradient(110deg,#173b45,#204b52)!important;box-shadow:inset -3px 0 0 var(--gold)!important}
-#mainApp .atlas-nav-chevron{flex:0 0 auto;color:var(--gold);font-size:15px}
-#mainApp .atlas-nav-submenu{display:flex;flex-direction:column;gap:4px;padding:5px 9px 7px 0;border-right:2px solid #287d89;margin-right:7px}
-#mainApp .atlas-nav-submenu[hidden]{display:none!important}
-#mainApp .atlas-nav-submenu button{width:100%!important;min-height:36px!important;padding:8px 11px!important;background:#f4f8fa!important;color:#18313b!important;border:1px solid #d2e0e5!important;border-radius:7px!important;text-align:right!important;white-space:normal!important;font-size:12px!important}
-#mainApp .atlas-nav-submenu button.active{background:#d8eef0!important;color:#10545e!important;border-color:#42aeb9!important;font-weight:900!important;box-shadow:inset -3px 0 0 #168b91!important}
-@media(max-width:800px){#mainApp .side .nav{display:flex!important;flex-direction:column!important;max-height:40vh!important;overflow-x:hidden!important;overflow-y:auto!important}#mainApp .atlas-nav-group-toggle{min-height:40px!important;font-size:12px!important}#mainApp .atlas-nav-submenu button{min-height:38px!important;font-size:12px!important}}
-</style>
-
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الجرد الشامل ATLAS</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial;color:#111}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #777;padding:8px;text-align:center}th{background:#e9eef5}.sign{display:flex;justify-content:space-between;margin-top:35px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3 style="text-align:center">كشف الجرد الشامل — '+(ATLAS_BRANCH_ID==='B'?'الفرع B':'الفرع A')+'</h3><p>'+( $('atlasFullAuditPeriod')?.value==='monthly'?'شهري: '+($('atlasFullAuditMonth')?.value||''):'يومي: '+($('atlasFullAuditDay')?.value||''))+'</p><table><thead><tr><th>القسم</th><th>عدد السجلات</th><th>الكمية</th><th>المبالغ</th><th>آخر تسجيل</th></tr></thead><tbody>'+body+'</tbody></table><h3>تفاصيل السجلات</h3><table><thead><tr><th>القسم</th><th>التاريخ</th><th>المرجع</th><th>الطرف</th><th>الكمية</th><th>المبلغ</th><th>المستخدم</th></tr></thead><tbody>'+detailBody+'</tbody></table><div class="sign"><span>مسؤول القسم: __________</span><span>المحاسب: __________</span><span>الإدارة: __________</span></div><script>window.onload=()=>window.print()<\\/script>
 </body></html>');w.document.close();
 }
 function renderAtlasAuditLog(){
@@ -8197,6 +8185,19 @@ body{background:#ffffff!important}
  #loginScreen.atlas-login>.atlas-login-panel{display:flex!important;min-height:100vh!important;background:rgba(5,12,25,.28)!important}
 }
 </style>
+<style id="atlas-exclusive-accordion-navigation-20261219">
+#mainApp .nav{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important}
+#mainApp .atlas-nav-group{display:flex;flex-direction:column;gap:5px;width:100%;min-width:0}
+#mainApp .atlas-nav-group-toggle{display:flex!important;align-items:center;justify-content:space-between;gap:10px;width:100%!important;min-height:42px!important;padding:10px 12px!important;border:1px solid #287d89!important;border-radius:9px!important;background:linear-gradient(110deg,#102b34,#173b45)!important;color:#e9f7fa!important;text-align:right!important;font-weight:800!important;white-space:normal!important}
+#mainApp .atlas-nav-group-toggle[aria-expanded="true"]{border-color:var(--gold)!important;background:linear-gradient(110deg,#173b45,#204b52)!important;box-shadow:inset -3px 0 0 var(--gold)!important}
+#mainApp .atlas-nav-chevron{flex:0 0 auto;color:var(--gold);font-size:15px}
+#mainApp .atlas-nav-submenu{display:flex;flex-direction:column;gap:4px;padding:5px 9px 7px 0;border-right:2px solid #287d89;margin-right:7px}
+#mainApp .atlas-nav-submenu[hidden]{display:none!important}
+#mainApp .atlas-nav-submenu button{width:100%!important;min-height:36px!important;padding:8px 11px!important;background:#f4f8fa!important;color:#18313b!important;border:1px solid #d2e0e5!important;border-radius:7px!important;text-align:right!important;white-space:normal!important;font-size:12px!important}
+#mainApp .atlas-nav-submenu button.active{background:#d8eef0!important;color:#10545e!important;border-color:#42aeb9!important;font-weight:900!important;box-shadow:inset -3px 0 0 #168b91!important}
+@media(max-width:800px){#mainApp .side .nav{display:flex!important;flex-direction:column!important;max-height:40vh!important;overflow-x:hidden!important;overflow-y:auto!important}#mainApp .atlas-nav-group-toggle{min-height:40px!important;font-size:12px!important}#mainApp .atlas-nav-submenu button{min-height:38px!important;font-size:12px!important}}
+</style>
+
 </body>
 
 <style id="atlas-order-card-loads-layout-20261128">
