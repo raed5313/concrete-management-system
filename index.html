@@ -3826,7 +3826,7 @@ if(unlinkedReceiptBox){
 const operationalConfig = {
  concrete_returns:{title:'تسجيل راجع كونكريت',fields:[['date','التاريخ','date'],['resistance','المقاومة'],['supplied_to','مجهّز إلى الزبون'],['returned_from','مسترجع من الزبون'],['quantity','المقدار المسترجع (م³)','number'],['driver_vehicle','السائق / رقم الخلاطة'],['notes','ملاحظات','textarea']]},
  fuel:{title:'تسجيل وقود / گاز',fields:[['date','التاريخ','date'],['vehicle','المركبة / الجهة'],['driver','اسم السائق'],['fuel_type','نوع الوقود',['گاز','كاز','بنزين','ديزل','أخرى']],['quantity','الكمية باللتر','number'],['unit_price','سعر اللتر','number'],['total','الإجمالي','number'],['notes','ملاحظات','textarea']]},
- purchases:{title:'تسجيل مشتريات',fields:[['date','التاريخ','date'],['item','المادة / القطعة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['shop','المحل / المجهّز'],['receipt_no','رقم الوصل'],['notes','ملاحظات','textarea']]},
+ purchases:{title:'تسجيل مشتريات',fields:[['date','التاريخ','date'],['item','المادة / القطعة'],['unit','الوحدة',['قطعة','عدة','طقم','كغم','طن','لتر','متر']],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['shop','المحل / المجهّز'],['receipt_no','رقم الوصل'],['notes','ملاحظات','textarea']]},
  maintenance:{title:'تسجيل صيانة وإصلاح',fields:[['date','التاريخ','date'],['asset','المركبة / معدّة المعمل'],['fault','نوع العطل'],['repair','تفاصيل الإصلاح','textarea'],['parts','القطع المستخدمة','textarea'],['cost','الكلفة','number'],['notes','ملاحظات','textarea']]},
  spare_parts:{title:'تسجيل قطعة غيار',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['name','اسم القطعة'],['part_no','رقم القطعة'],['unit','الوحدة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['supplier','المجهّز'],['notes','ملاحظات','textarea']]},
  suppliers:{title:'إضافة مورد جديد',fields:[['name','اسم المورد'],['phone','رقم الهاتف'],['address','العنوان'],['account','الرصيد / الحساب','number'],['notes','ملاحظات','textarea']]},
@@ -4061,7 +4061,7 @@ function openOperationalForm(type,id){
     if(!itemName||!Number.isFinite(quantity)||quantity<=0)throw new Error('حدد اسم المادة وكمية شراء صحيحة لإضافتها إلى المخزن');
     if(!Array.isArray(data.inventory))data.inventory=[];if(!Array.isArray(data.inventoryMovements))data.inventoryMovements=[];
     let stockItem=data.inventory.find(x=>String(x.name||'').trim().toLocaleLowerCase('ar')===itemName.toLocaleLowerCase('ar'));
-    if(!stockItem){stockItem={id:'inv_purchase_'+purchaseId,name:itemName,unit:'قطعة',current:0,min:0};data.inventory.push(stockItem);}
+    if(!stockItem){stockItem={id:'inv_purchase_'+purchaseId,name:itemName,unit:payload.unit||'قطعة',current:0,min:0};data.inventory.push(stockItem);}
     let stockMove=data.inventoryMovements.find(x=>String(x.purchaseId||'')===purchaseId);
     if(!stockMove){stockMove={id:'im_purchase_'+purchaseId,purchaseId,createdAt:Date.now()};data.inventoryMovements.unshift(stockMove);}
     Object.assign(stockMove,{itemId:stockItem.id||stockItem.name,itemName:stockItem.name,type:'in',quantity,date:payload.date||new Date().toISOString().slice(0,10),party:payload.shop||'شراء مباشر',reference:payload.receipt_no||('شراء رقم '+purchaseId),notes:'وارد تلقائي من سجل المشتريات',user:currentUserName||'مستخدم النظام'});
