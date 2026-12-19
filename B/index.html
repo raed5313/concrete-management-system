@@ -1227,6 +1227,26 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 }
 </style>
 
+
+<style id="atlas-branch-badge-moved-under-logo-20261219">
+/* إزالة شارة ATLAS A القديمة ووضع شريط الفرع مكانها أسفل الشعار مباشرة */
+#mainApp aside.side .atlas-branch-caption{display:none!important}
+#mainApp aside.side .brand{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+#mainApp aside.side .brand .atlas-brand-mark{width:100%!important}
+#mainApp aside.side #atlasMainBranchLabel{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ direction:rtl!important;min-height:48px!important;width:100%!important;
+ margin:8px 0 2px!important;padding:0 14px!important;
+ border:1px solid #2459a5!important;border-radius:7px!important;
+ background:#071b3b!important;color:#f4f8ff!important;
+ font:800 16px Tahoma,Arial,sans-serif!important;
+}
+#mainApp aside.side #atlasMainBranchLabel::before{content:"▥";font-size:21px;color:#1689ff}
+@media(max-width:800px){
+ #mainApp aside.side #atlasMainBranchLabel{font-size:14px!important;min-height:43px!important}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -2527,10 +2547,15 @@ function renderNav(){
 let menuList = roleMenus[currentRole] || roleMenus.manager;
 const nav=$('nav');
 const isPlant=currentRole==='plant';
+const brand=document.querySelector('#mainApp aside.side .brand');
+if(brand){
+ let branchLabel=$('atlasMainBranchLabel');
+ if(!branchLabel){branchLabel=document.createElement('div');branchLabel.id='atlasMainBranchLabel';branchLabel.className='atlas-plant-branch-label';brand.appendChild(branchLabel);}
+ branchLabel.textContent='خرسانة '+(ATLAS_BRANCH_ID==='B'?'B':'A');
+}
 $('mainApp').classList.toggle('atlas-plant-role',isPlant);
 if(isPlant){
  nav.innerHTML=`
- <div class="atlas-plant-branch-label">خرسانة ${ATLAS_BRANCH_ID==='B'?'B':'A'}</div>
  <button type="button" class="atlas-plant-group-toggle" data-nav-group="plant-operations" aria-expanded="true">
   <span>📋 أوامر التجهيز والعمليات</span><span class="atlas-plant-chevron">⌃</span>
  </button>
@@ -2542,9 +2567,7 @@ if(isPlant){
  return;
 }
 $('mainApp').classList.remove('atlas-plant-role');
-nav.innerHTML = `
- <div class="atlas-plant-branch-label">خرسانة ${ATLAS_BRANCH_ID==='B'?'B':'A'}</div>
- ` + menuList.map(([k,v],i)=>
+nav.innerHTML = menuList.map(([k,v],i)=>
 `<button data-page="${k}" class="${i===0?'active':''}">${v}</button>`
 ).join('');
 }
