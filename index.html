@@ -1749,8 +1749,20 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <section id="fines" class="hidden"><div class="panel"><div class="head"><h3>غرامات الموظفين</h3><button class="btn primary" onclick="openOperationalForm('fines')">＋ تسجيل غرامة</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الموظف</th><th>سبب الغرامة</th><th>المبلغ</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="finesBody"></tbody></table></div></div></section>
 <!-- 13. المتابعة والأرشفة -->
 <section id="audit" class="hidden">
-<div class="panel">
-<h3>سجل النشاطات والأرشفة (Audit Log)</h3>
+<div class="panel atlas-audit-panel">
+<div class="head"><div><h3>سجل النشاطات والأرشفة</h3><div class="muted">متابعة موثقة لعمليات النظام مع إمكانية البحث والتصدير</div></div><button class="btn gold" type="button" onclick="exportAtlasAuditCsv()">تصدير السجل CSV</button></div>
+<div class="atlas-audit-kpis">
+<div class="atlas-audit-kpi"><span>إجمالي العمليات</span><strong id="atlasAuditTotal">0</strong></div>
+<div class="atlas-audit-kpi"><span>عمليات اليوم</span><strong id="atlasAuditToday">0</strong></div>
+<div class="atlas-audit-kpi"><span>المستخدمون المسجلون</span><strong id="atlasAuditUsers">0</strong></div>
+</div>
+<div class="atlas-audit-filters">
+<div class="field"><label for="atlasAuditSearch">بحث في السجل</label><input id="atlasAuditSearch" type="search" placeholder="ابحث بالمستخدم أو العملية أو التفاصيل..." oninput="renderAtlasAuditLog()"></div>
+<div class="field"><label for="atlasAuditFrom">من تاريخ</label><input id="atlasAuditFrom" type="date" onchange="renderAtlasAuditLog()"></div>
+<div class="field"><label for="atlasAuditTo">إلى تاريخ</label><input id="atlasAuditTo" type="date" onchange="renderAtlasAuditLog()"></div>
+<button class="btn" type="button" onclick="resetAtlasAuditFilters()">مسح الفلاتر</button>
+</div>
+<div class="muted" id="atlasAuditResultCount" style="margin:8px 0 10px">عرض جميع العمليات</div>
 <div class="tablewrap">
 <table>
 <thead><tr><th>التاريخ والوقت</th><th>المستخدم</th><th>العملية</th><th>التفاصيل</th></tr></thead>
@@ -3112,6 +3124,48 @@ function atlasOrderDeliveredQty(order){
  if(String(order?.status||'')==='مكتمل ومجهز'&&actual!==null&&actual!==undefined&&String(actual).trim()!==''&&Number.isFinite(Number(actual)))return Math.max(0,Number(actual));
  return atlasLoadsForOrder(order).reduce((sum,load)=>sum+(Number(load.qty)||0),0);
 }
+function renderAtlasAuditLog(){
+ const rows=Array.isArray(data.audit)?data.audit:[];
+ const body=$('auditBody');if(!body)return;
+ const today=new Date().toISOString().slice(0,10);
+ const stamp=x=>String(x.timestamp||x.created_at||x.date||'');
+ const day=x=>{const raw=stamp(x);if(!raw)return '';const d=new Date(raw);return Number.isNaN(d.getTime())?raw.slice(0,10):d.toISOString().slice(0,10);};
+ const users=new Set(rows.map(x=>String(x.user||'').trim()).filter(Boolean));
+ const total=$('atlasAuditTotal'),todayEl=$('atlasAuditToday'),usersEl=$('atlasAuditUsers');
+ if(total)total.textContent=fmt(rows.length);
+ if(todayEl)todayEl.textContent=fmt(rows.filter(x=>day(x)===today).length);
+ if(usersEl)usersEl.textContent=fmt(users.size);
+ const q=String($('atlasAuditSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const from=$('atlasAuditFrom')?.value||'',to=$('atlasAuditTo')?.value||'';
+ const filtered=rows.map((x,i)=>({x,i})).filter(({x})=>{
+  const hay=[x.user,x.action,x.details,x.timestamp,x.created_at].map(v=>String(v??'')).join(' ').toLocaleLowerCase('ar');
+  const d=day(x);
+  return (!q||hay.includes(q))&&(!from||(d&&d>=from))&&(!to||(d&&d<=to));
+ }).sort((a,b)=>stamp(b.x).localeCompare(stamp(a.x))||b.i-a.i);
+ body.innerHTML=filtered.length?filtered.map(({x})=>'<tr><td>'+esc(x.timestamp||x.created_at||'—')+'</td><td>'+esc(x.user||'—')+'</td><td>'+esc(x.action||'—')+'</td><td style="white-space:normal;min-width:220px">'+esc(x.details||'—')+'</td></tr>').join(''):'<tr><td colspan="4" style="text-align:center;padding:22px;color:#64748b">لا توجد عمليات مطابقة للفلاتر الحالية</td></tr>';
+ const count=$('atlasAuditResultCount');if(count)count.textContent='عرض '+fmt(filtered.length)+' من '+fmt(rows.length)+' عملية';
+}
+function resetAtlasAuditFilters(){
+ ['atlasAuditSearch','atlasAuditFrom','atlasAuditTo'].forEach(id=>{const el=$(id);if(el)el.value='';});
+ renderAtlasAuditLog();
+}
+function exportAtlasAuditCsv(){
+ const rows=Array.isArray(data.audit)?data.audit:[];
+ const q=String($('atlasAuditSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const from=$('atlasAuditFrom')?.value||'',to=$('atlasAuditTo')?.value||'';
+ const day=x=>{const raw=String(x.timestamp||x.created_at||x.date||'');const d=new Date(raw);return Number.isNaN(d.getTime())?raw.slice(0,10):d.toISOString().slice(0,10);};
+ const filtered=rows.filter(x=>{
+  const hay=[x.user,x.action,x.details,x.timestamp,x.created_at].map(v=>String(v??'')).join(' ').toLocaleLowerCase('ar');
+  const d=day(x);return (!q||hay.includes(q))&&(!from||(d&&d>=from))&&(!to||(d&&d<=to));
+ });
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\uFEFF'+[['التاريخ والوقت','المستخدم','العملية','التفاصيل'],...filtered.map(x=>[x.timestamp||x.created_at||'',x.user||'',x.action||'',x.details||''])].map(r=>r.map(cell).join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ATLAS-Audit-'+new Date().toISOString().slice(0,10)+'.csv';
+ document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('تم تجهيز ملف سجل النشاطات');
+}
 function render(){
 setAtlasDefaultDateRanges();
 // حدّث القسم الظاهر فقط؛ الأقسام الثقيلة تُحدّث عند فتحها بدلاً من إعادة بنائها مع كل تنقّل.
@@ -3468,6 +3522,8 @@ k==='inventory' && x.created_at?`<button class="btn" onclick="editOperationalRec
 }
 });
 }
+renderAtlasAuditLog();
+
 const unlinkedReceiptBox=$('atlasUnlinkedReceiptsSummary');
 if(unlinkedReceiptBox){
  const unlinked=atlasUnlinkedReceipts();
@@ -9392,3 +9448,21 @@ html[data-atlas-theme] body #mainApp #reports>.panel{
 }
 </style>
 <!-- ATLAS receipt-ledger validation: linked and unlinked receipts are separated -->
+
+<style id="atlas-audit-professional-20261219">
+.atlas-audit-panel{border:1px solid #d8e0e8!important;border-radius:14px!important;background:#fff!important;color:#202a35!important}
+.atlas-audit-panel>.head{align-items:flex-start;margin-bottom:14px}
+.atlas-audit-panel h3{margin:0 0 5px;color:#172b3b!important}
+.atlas-audit-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 16px}
+.atlas-audit-kpi{background:linear-gradient(145deg,#f7fafc,#edf3f7);border:1px solid #d9e2ea;border-radius:11px;padding:13px;text-align:center}
+.atlas-audit-kpi span{display:block;color:#536575;font-size:12px;font-weight:700}
+.atlas-audit-kpi strong{display:block;color:#146c83;font-size:23px;font-weight:900;margin-top:5px}
+.atlas-audit-filters{display:grid;grid-template-columns:minmax(180px,2fr) repeat(2,minmax(130px,1fr)) auto;gap:9px;align-items:end;padding:12px;background:#f5f8fa;border:1px solid #e0e7ed;border-radius:11px}
+.atlas-audit-filters .field label{color:#334155;font-weight:700}
+.atlas-audit-filters input{width:100%;min-width:0;background:#fff!important;color:#17202a!important;border:1px solid #cbd5e1!important;border-radius:8px;padding:10px}
+.atlas-audit-panel .tablewrap{border:1px solid #e0e6ec;border-radius:10px}
+.atlas-audit-panel table{min-width:620px}
+.atlas-audit-panel th{background:#edf3f7!important;color:#263746!important}
+.atlas-audit-panel td{color:#273746;background:#fff}
+@media(max-width:650px){.atlas-audit-kpis{gap:6px}.atlas-audit-kpi{padding:9px 5px}.atlas-audit-kpi span{font-size:10px}.atlas-audit-kpi strong{font-size:19px}.atlas-audit-filters{grid-template-columns:1fr 1fr}.atlas-audit-filters .field:first-child{grid-column:1/-1}.atlas-audit-filters>.btn{grid-column:1/-1}}
+</style>
