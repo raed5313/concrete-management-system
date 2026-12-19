@@ -3743,7 +3743,7 @@ function operationalFormFields(type,record={}){
   name,label,type:kind==='date'?'date':kind==='month'?'month':kind==='number'?'number':kind==='textarea'?'textarea':'text',
   options:Array.isArray(kind)?kind:
     
-    name==='inventory_item_id'?['',...(data.inventory||[]).map(e=>String(e.id||e.name))]:
+    name==='inventory_item_id'?['',...(data.inventory||[]).map(e=>String(e.name||''))]:
     name==='employee'?['',...(data.employees||[]).map(e=>e.name)]:
     name==='supplier'?['',...(data.suppliers||[]).map(e=>e.name)]:
     ['driver','driver_name','السائق'].includes(name)?['',...(data.drivers||[]).map(e=>e.name)]:
@@ -3802,7 +3802,7 @@ function openOperationalForm(type,id){
   if(type==='purchases'){
     payload.add_to_inventory=String(payload.add_to_inventory||'لا')==='نعم'?'نعم':'لا';
     if(payload.add_to_inventory==='نعم'){
-      const item=(data.inventory||[]).find(i=>String(i.id||i.name)===String(payload.inventory_item_id||''));
+      const item=(data.inventory||[]).find(i=>String(i.name||'')===String(payload.inventory_item_id||'')||String(i.id||i.name)===String(payload.inventory_item_id||''));
       if(!item)throw new Error('اختر صنفاً مسجلاً ومطابقاً من قائمة المخزن');
       const qty=Number(payload.quantity);if(!Number.isFinite(qty)||qty<=0)throw new Error('كمية الشراء يجب أن تكون أكبر من صفر');
       payload.inventory_item_id=String(item.id||item.name);payload.inventory_item_name=String(item.name||'');payload.inventory_item_unit=String(item.unit||'');
@@ -3859,7 +3859,7 @@ function openOperationalForm(type,id){
    if(old){const idx=data[type].findIndex(x=>x.id===old.id);data[type][idx]=saved;}else data[type].push(saved);
    let purchaseStockMovement=null;
    if(type==='purchases'&&!old&&payload.add_to_inventory==='نعم'&&!atlasInventoryMovements().some(m=>m.source==='purchase'&&String(m.purchaseId)===String(saved.id))){
-    const item=(data.inventory||[]).find(i=>String(i.id||i.name)===String(payload.inventory_item_id));
+    const item=(data.inventory||[]).find(i=>String(i.name||'')===String(payload.inventory_item_id)||String(i.id||i.name)===String(payload.inventory_item_id));
     if(!item)throw new Error('تعذر العثور على صنف المخزن المحدد بعد حفظ المشتريات');
     purchaseStockMovement={id:'purchase:'+String(saved.id),type:'in',itemId:String(item.id||item.name),itemName:String(item.name||''),quantity:Number(payload.quantity),date:String(payload.date||new Date().toISOString().slice(0,10)),party:String(payload.supplier||''),reference:'شراء '+String(saved.id).slice(0,8),notes:'وارد تلقائي من سجل المشتريات'+(payload.notes?' — '+String(payload.notes):''),user:String(currentUserName||''),source:'purchase',purchaseId:String(saved.id),createdAt:Date.now()};
     atlasInventoryMovements().push(purchaseStockMovement);logAction(currentUserName,'إضافة وارد مخزني من المشتريات',String(item.name)+' — '+fmt(payload.quantity)+' '+String(item.unit||''));
