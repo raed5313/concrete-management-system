@@ -8717,7 +8717,8 @@ html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b641
 <script id="atlas-quickbar-script">
 (function(){
  const branch=(new URLSearchParams(location.search).get('branch')||'A').toUpperCase()==='B'?'B':'A';
- const role=(new URLSearchParams(location.search).get('role')||'').toLowerCase();\n const label=role==='plant'?'خرسانة '+branch:'ATLAS '+branch;
+ const role=(new URLSearchParams(location.search).get('role')||'').toLowerCase();
+ const label=role==='plant'?'خرسانة '+branch:'ATLAS '+branch;
  const caption=document.getElementById('atlasBranchCaptionText');
  const captionWrap=document.getElementById('atlasBranchCaption');
  const chip=document.getElementById('atlasQuickBranch');
