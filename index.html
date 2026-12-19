@@ -2948,12 +2948,15 @@ if(!menuList.some(x=>x[0]===p)){
 toast('عذراً، هذا القسم غير متاح لصلاحيتك الحالية');
 return;
 }
-let allPages = new Set();
-Object.values(roleMenus).forEach(m => m.forEach(item => allPages.add(item[0])));
-
-allPages.forEach(k=>{
-let el = $(k);
-if(el) el.classList.toggle('hidden', k!==p);
+// اعرض صفحة واحدة فقط: أخفِ جميع أقسام الصفحات مباشرة من عناصر main،
+ // ولا تعتمد على قوائم الأدوار حتى لا تبقى أي صفحة أخرى ظاهرة أسفل الصفحة المختارة.
+const pageSections = document.querySelectorAll('main.main > section[id]');
+pageSections.forEach(el=>{
+ const isCurrentPage = el.id === p;
+ el.classList.toggle('hidden', !isCurrentPage);
+ el.hidden = !isCurrentPage;
+ if(isCurrentPage) el.style.removeProperty('display');
+ else el.style.setProperty('display','none','important');
 });
 
 let foundItem = menuList.find(x=>x[0]===p);
