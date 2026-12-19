@@ -4875,7 +4875,7 @@ function renderFuelLedger(){
  if($('fuelBalancesBody'))$('fuelBalancesBody').innerHTML=kinds.map(k=>{const ins=moves.filter(x=>x.fuelType===k&&x.type==='in').reduce((n,x)=>n+Number(x.quantity||0),0),outs=moves.filter(x=>x.fuelType===k&&x.type==='out').reduce((n,x)=>n+Number(x.quantity||0),0);return '<tr><td>'+esc(k)+'</td><td>'+fmt(ins)+' لتر</td><td>'+fmt(outs)+' لتر</td><td style="font-weight:900;color:'+(ins-outs<0?'#c62828':'#16834a')+'">'+fmt(ins-outs)+' لتر</td></tr>';}).join('');
  if($('fuelMovementsBody'))$('fuelMovementsBody').innerHTML=moves.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="color:'+(m.type==='in'?'#16834a':'#c62828')+';font-weight:800">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.fuelType||'—')+'</td><td>'+fmt(m.quantity)+' لتر</td><td>'+esc(m.vehicle||'—')+'</td><td>'+esc(m.driver||'—')+'</td><td>'+esc(m.party||'—')+' / '+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد حركات وقود مسجلة</td></tr>';
 }
-async function saveFuelMovement(){
+async async function saveFuelMovement(){
  if(!['manager','accountant'].includes(currentRole)){toast('صلاحية إدارة الوقود للمدير والمحاسب فقط');return;}
  const type=$('fuelMoveType')?.value,quantity=Number($('fuelMoveQty')?.value),fuelType=$('fuelMoveKind')?.value,date=$('fuelMoveDate')?.value,vehicle=$('fuelMoveVehicle')?.value||'',driver=$('fuelMoveDriver')?.value||'';
  if(!date||!fuelType||!Number.isFinite(quantity)||quantity<=0){toast('أدخل التاريخ ونوع الوقود وكمية صحيحة');return;}
