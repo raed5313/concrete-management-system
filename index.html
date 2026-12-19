@@ -4639,7 +4639,7 @@ async function saveInventoryMovement(){
  const rows=atlasInventoryMovements();rows.unshift(movement);
  logAction(currentUserName||'مستخدم النظام',type==='in'?'وارد مخزني':'صرف مخزني',item.name+' — '+quantity+' '+(item.unit||''));
  renderInventoryLedger();render();
- const ok=await save();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
+ await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
  if(window.atlasCentralSaveError){data.inventoryMovements=rows.filter(x=>x.id!==movement.id);renderInventoryLedger();render();toast('تعذر تأكيد حفظ حركة المخزن سحابياً');return;}
  ['invMoveQty','invMoveParty','invMoveRef','invMoveNotes'].forEach(id=>{if($(id))$(id).value='';});
  toast(type==='in'?'تم تسجيل الوارد وتحديث الرصيد':'تم تسجيل الصرف وتحديث الرصيد');
