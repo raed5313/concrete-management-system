@@ -1606,7 +1606,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <!-- 7. المخزون -->
 <section id="inventory" class="hidden">
 <div class="panel">
-<div class="head"><h3>المخزن — الأدوات والمواد والقطع الاحتياطية</h3><button class="btn primary" onclick="openInventoryModal()">＋ إضافة صنف للمخزن</button></div>
+<div class="head"><h3>المخزن — الأدوات والمواد والقطع الاحتياطية</h3><div class="actions"><button class="btn" type="button" onclick="renderInventoryLedger()">تحديث العرض</button><button class="btn primary" onclick="openInventoryModal()">＋ إضافة صنف للمخزن</button></div></div>
 <div class="details" id="atlasInventorySummary" style="margin:12px 0">
 <div class="detail">إجمالي الأصناف<strong id="inventoryItemCount">0</strong></div><div class="detail">أصناف عند الحد الأدنى<strong id="inventoryLowCount">0</strong></div><div class="detail">أصناف نفدت<strong id="inventoryEmptyCount">0</strong></div><div class="detail">حركات الوارد<strong id="inventoryInCount">0</strong></div><div class="detail">حركات الصرف<strong id="inventoryOutCount">0</strong></div>
 </div>
@@ -1623,6 +1623,21 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </div>
 <button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement()">حفظ حركة المخزن</button>
 </div>
+<div class="panel" id="atlasInventoryAuditPanel" style="margin:14px 0;padding:14px;background:#f7f9fb;color:#17212b">
+<h3 style="margin-top:0">جرد المخزن ومطابقة الأرصدة</h3>
+<p class="muted">يسجل الجرد الكمية الفعلية والفرق فقط، ولا يغيّر الرصيد الدفتري أو حركات الوارد والصرف.</p>
+<div class="formgrid">
+<div class="field"><label>الصنف المراد جرده</label><select id="invAuditItem" onchange="updateInventoryAuditBalance()"><option value="">اختر الصنف</option></select></div>
+<div class="field"><label>الرصيد المسجل بالنظام</label><input id="invAuditSystemQty" type="number" readonly placeholder="يظهر بعد اختيار الصنف"></div>
+<div class="field"><label>الكمية الفعلية بعد العد</label><input id="invAuditActualQty" type="number" min="0" step="0.001" oninput="updateInventoryAuditDifference()" placeholder="أدخل الكمية الفعلية"></div>
+<div class="field"><label>فرق الجرد (فعلي − مسجل)</label><input id="invAuditDifference" type="text" readonly placeholder="يحسب تلقائياً"></div>
+<div class="field"><label>تاريخ الجرد</label><input id="invAuditDate" type="date"></div>
+<div class="field full"><label>ملاحظات الجرد</label><textarea id="invAuditNotes" rows="2" placeholder="سبب الفرق أو تفاصيل العد"></textarea></div>
+</div>
+<button class="btn primary" type="button" style="margin-top:10px" onclick="saveInventoryAudit()">حفظ نتيجة الجرد</button>
+</div>
+<h3>سجل نتائج الجرد</h3>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الرصيد المسجل</th><th>الكمية الفعلية</th><th>الفرق</th><th>الحالة</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryAuditsBody"></tbody></table></div>
 <h3>أرصدة المخزن الحالية</h3>
 <div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>رمز الصنف</th><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>موقع التخزين</th><th>الإجراءات</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
 </div>
@@ -2454,7 +2469,7 @@ data.mixes = mixesResult.data || [];
       });
       if (companyRow && companyRow.payload) {
         const shared = companyRow.payload;
-        ['inventory','inventoryMovements','invoices','receipts','expenses','employees','audit']
+        ['inventory','inventoryMovements','inventoryAudits','invoices','receipts','expenses','employees','audit']
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
@@ -2953,7 +2968,7 @@ async function save(){
           const userId = authData?.session?.user?.id;
           if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
           const payload = {
-            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], invoices:data.invoices, receipts:data.receipts,
+            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], inventoryAudits:data.inventoryAudits||[], invoices:data.invoices, receipts:data.receipts,
             expenses:data.expenses, employees:data.employees, audit:data.audit,
             nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
           };
@@ -3208,6 +3223,7 @@ setAtlasDefaultDateRanges();
 // حدّث القسم الظاهر فقط؛ الأقسام الثقيلة تُحدّث عند فتحها بدلاً من إعادة بنائها مع كل تنقّل.
 const atlasPageActive=id=>{const el=$(id);return !!el&&!el.classList.contains('hidden');};
 if(atlasPageActive('workshop')) renderWorkshop();
+if(atlasPageActive('inventory')) renderInventoryLedger();
 let isManager = currentRole === 'manager';
 let isPlant = currentRole === 'plant';
 let isAccountant = currentRole === 'accountant';
@@ -4621,6 +4637,8 @@ function renderInventoryLedger(){
  const items=Array.isArray(data.inventory)?data.inventory:[];
  const moves=atlasInventoryMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
  const select=$('invMoveItem');if(select){const previous=select.value;select.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))select.value=previous;}
+ const auditSelect=$('invAuditItem');if(auditSelect){const previous=auditSelect.value;auditSelect.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))auditSelect.value=previous;else auditSelect.value='';}
+ if($('invAuditDate')&&!$('invAuditDate').value)$('invAuditDate').value=today;
  const today=new Date().toISOString().slice(0,10);if($('invMoveDate')&&!$('invMoveDate').value)$('invMoveDate').value=today;
  const low=items.filter(i=>atlasInventoryBalance(i)<=Number(i.min||0)),empty=items.filter(i=>atlasInventoryBalance(i)<=0);
  if($('inventoryItemCount'))$('inventoryItemCount').textContent=fmt(items.length);
@@ -4629,6 +4647,7 @@ function renderInventoryLedger(){
  if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);
  if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
  if($('inventoryBody'))$('inventoryBody').innerHTML=items.map(i=>`<tr><td>${esc(i.category||'—')}</td><td>${esc(i.code||'—')}</td><td>${esc(i.name)}</td><td>${esc(i.unit||'—')}</td><td style="font-weight:900;color:${atlasInventoryBalance(i)<=0?'#c62828':atlasInventoryBalance(i)<=Number(i.min||0)?'#b7791f':'#16834a'}">${fmt(atlasInventoryBalance(i))}</td><td>${fmt(i.min||0)}</td><td>${esc(i.location||'—')}</td><td><button class="btn" onclick="editOperationalRecord('inventory_items','${esc(i.id)}')">تعديل الصنف</button></td></tr>`).join('')||'<tr><td colspan="8">لا توجد أصناف مسجلة</td></tr>';
+ renderInventoryAudits();
  if($('inventoryMovementsBody'))$('inventoryMovementsBody').innerHTML=moves.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد حركات مخزنية مسجلة</td></tr>';
 }
 async function saveInventoryMovement(){
@@ -4652,6 +4671,58 @@ async function saveInventoryMovement(){
 function openInventoryModal(){
  if(!['manager','accountant'].includes(currentRole)){toast('المخزون غير متاح لصلاحيتك');return;}
  openOperationalForm('inventory_items');
+}
+
+function updateInventoryAuditBalance(){
+ const id=$('invAuditItem')?.value;
+ const item=(data.inventory||[]).find(x=>String(x.id||x.name)===String(id));
+ const system=$('invAuditSystemQty'),actual=$('invAuditActualQty');
+ if(system)system.value=item?String(atlasInventoryBalance(item)):'';
+ if(actual)actual.value='';
+ updateInventoryAuditDifference();
+}
+function updateInventoryAuditDifference(){
+ const actual=$('invAuditActualQty')?.value,system=$('invAuditSystemQty')?.value,diff=$('invAuditDifference');
+ if(!diff)return;
+ if(actual===''||system===''){diff.value='';return;}
+ const delta=Number(actual)-Number(system);
+ diff.value=(delta>0?'+':'')+String(Number(delta.toFixed(3)));
+ diff.style.color=delta<0?'#c62828':delta>0?'#16834a':'#475569';
+}
+function renderInventoryAudits(){
+ const body=$('inventoryAuditsBody');
+ if(!body)return;
+ const rows=(Array.isArray(data.inventoryAudits)?data.inventoryAudits:[]).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+ body.innerHTML=rows.map(a=>{
+  const d=Number(a.difference||0),status=d<0?'عجز':d>0?'زيادة':'مطابق';
+  const color=d<0?'#c62828':d>0?'#16834a':'#475569';
+  return '<tr><td>'+esc(a.date||'—')+'</td><td>'+esc(a.itemName||'—')+'</td><td>'+fmt(a.systemQty)+'</td><td>'+fmt(a.actualQty)+'</td><td style="font-weight:900;color:'+color+'">'+(d>0?'+':'')+fmt(d)+'</td><td style="font-weight:800;color:'+color+'">'+status+'</td><td>'+esc(a.notes||'—')+'</td><td>'+esc(a.user||'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="8" style="text-align:center;padding:18px;color:#64748b">لا توجد نتائج جرد مسجلة</td></tr>';
+}
+async function saveInventoryAudit(){
+ if(!['manager','accountant'].includes(currentRole)){toast('صلاحية الجرد للمدير والمحاسب فقط');return;}
+ const item=(data.inventory||[]).find(x=>String(x.id||x.name)===String($('invAuditItem')?.value||''));
+ const rawActual=$('invAuditActualQty')?.value,date=$('invAuditDate')?.value;
+ if(!item){toast('اختر الصنف المراد جرده');return;}
+ if(rawActual===''||!Number.isFinite(Number(rawActual))||Number(rawActual)<0){toast('أدخل كمية فعلية صحيحة، ويمكن أن تكون صفراً');return;}
+ if(!date){toast('حدد تاريخ الجرد');return;}
+ const systemQty=atlasInventoryBalance(item),actualQty=Number(rawActual);
+ const audit={id:'ia_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),itemId:item.id||item.name,itemName:item.name,systemQty,actualQty,difference:Number((actualQty-systemQty).toFixed(3)),date,notes:String($('invAuditNotes')?.value||'').trim(),user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
+ if(!Array.isArray(data.inventoryAudits))data.inventoryAudits=[];
+ data.inventoryAudits.unshift(audit);
+ logAction(currentUserName||'مستخدم النظام','جرد مخزني',item.name+' — المسجل '+systemQty+' / الفعلي '+actualQty+' / الفرق '+audit.difference);
+ renderInventoryAudits();
+ await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
+ if(window.atlasCentralSaveError){
+  data.inventoryAudits=data.inventoryAudits.filter(x=>x.id!==audit.id);
+  renderInventoryAudits();
+  toast('تعذر تأكيد حفظ نتيجة الجرد سحابياً؛ لم يتم اعتمادها');
+  return;
+ }
+ if($('invAuditActualQty'))$('invAuditActualQty').value='';
+ if($('invAuditNotes'))$('invAuditNotes').value='';
+ updateInventoryAuditDifference();
+ toast(audit.difference<0?'تم حفظ الجرد — يوجد عجز':audit.difference>0?'تم حفظ الجرد — توجد زيادة':'تم حفظ الجرد — الرصيد مطابق');
 }
 
 function bindCustomerOrderOptions(customer,orderNo){
