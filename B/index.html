@@ -1658,6 +1658,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </div>
 <div class="details" style="margin:12px 0"><div class="detail">عدد الحركات<strong id="invReportCount">0</strong></div><div class="detail">إجمالي الوارد<strong id="invReportInTotal">0</strong></div><div class="detail">إجمالي الصرف<strong id="invReportOutTotal">0</strong></div><div class="detail">صافي الحركة<strong id="invReportNet">0</strong></div></div>
 <div class="panel" style="margin:12px 0;padding:12px;background:#f7f9fb;color:#17212b"><div class="head"><h3 style="margin:0">الأصناف الأكثر صرفاً ضمن الفترة المحددة</h3><span class="muted">ترتيب حسب مجموع الكميات المصروفة</span></div><div class="tablewrap"><table><thead><tr><th>الترتيب</th><th>الصنف</th><th>عدد حركات الصرف</th><th>إجمالي الكمية المصروفة</th><th>الوحدة</th></tr></thead><tbody id="inventoryTopConsumptionBody"></tbody></table></div></div>
+<div class="panel" style="margin:12px 0;padding:12px;background:#f7f9fb;color:#17212b"><div class="head"><h3 style="margin:0">متابعة القطع المصروفة حسب الآلية</h3><button class="btn gold" type="button" onclick="printInventoryVehicleIssuesReport()">طباعة كشف صرف الآليات</button></div><p class="muted">يجمع القطع المصروفة لكل آلية وسائق وفق الفلاتر والفترة المحددة أعلاه.</p><div class="tablewrap"><table><thead><tr><th>الآلية</th><th>السائق</th><th>الصنف</th><th>عدد مرات الصرف</th><th>إجمالي الكمية</th><th>الوحدة</th><th>آخر تاريخ صرف</th></tr></thead><tbody id="inventoryVehicleIssuesBody"></tbody></table></div></div>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>الآلية / الجهة</th><th>السائق</th><th>رقم المستند</th><th>المصدر</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
 </div>
 </div>
@@ -4803,6 +4804,30 @@ function renderInventoryTopConsumption(){
  const rows=getInventoryTopConsumptionRows();
  body.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.itemName)+'</td><td>'+fmt(r.count)+'</td><td style="font-weight:900;color:#c62828">'+fmt(r.quantity)+'</td><td>'+esc(r.unit)+'</td></tr>').join('')||'<tr><td colspan="5" style="text-align:center;padding:14px">لا توجد حركات صرف ضمن عوامل التصفية الحالية</td></tr>';
 }
+function getInventoryVehicleIssueRows(){
+ const groups=new Map();
+ getInventoryMovementReportRows().filter(m=>m.type==='out'&&(m.vehicle||m.party)).forEach(m=>{
+  const vehicle=String(m.vehicle||m.party||'غير محدد'),driver=String(m.driver||'غير محدد'),itemKey=String(m.itemId||m.itemName||'');
+  const key=[vehicle,driver,itemKey].join('|');
+  const row=groups.get(key)||{vehicle,driver,itemName:m.itemName||'—',quantity:0,count:0,lastDate:m.date||'',unit:(data.inventory||[]).find(i=>String(i.id||i.name)===itemKey)?.unit||'—'};
+  row.quantity+=Number(m.quantity||0);row.count++;if(String(m.date||'')>String(row.lastDate||''))row.lastDate=m.date||'';
+  groups.set(key,row);
+ });
+ return Array.from(groups.values()).sort((a,b)=>a.vehicle.localeCompare(b.vehicle,'ar')||a.itemName.localeCompare(b.itemName,'ar'));
+}
+function renderInventoryVehicleIssues(){
+ const body=$('inventoryVehicleIssuesBody');if(!body)return;
+ const rows=getInventoryVehicleIssueRows();
+ body.innerHTML=rows.map(r=>'<tr><td>'+esc(r.vehicle)+'</td><td>'+esc(r.driver)+'</td><td>'+esc(r.itemName)+'</td><td>'+fmt(r.count)+'</td><td style="font-weight:800;color:#c62828">'+fmt(r.quantity)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.lastDate||'—')+'</td></tr>').join('')||'<tr><td colspan="7" style="text-align:center;padding:14px">لا توجد قطع مصروفة للآليات ضمن عوامل التصفية الحالية</td></tr>';
+}
+function printInventoryVehicleIssuesReport(){
+ const rows=getInventoryVehicleIssueRows();
+ const body=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.vehicle)+'</td><td>'+esc(r.driver)+'</td><td>'+esc(r.itemName)+'</td><td>'+fmt(r.count)+'</td><td>'+fmt(r.quantity)+'</td><td>'+esc(r.unit)+'</td><td>'+esc(r.lastDate||'—')+'</td></tr>').join('');
+ const w=window.open('','_blank','width=1100,height=850');if(!w){toast('تعذر فتح الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
+ const from=$('invReportFrom')?.value||'كل التواريخ',to=$('invReportTo')?.value||'حتى الآن';
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف صرف قطع الغيار حسب الآليات — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center;margin:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e8edf4}.sign{display:flex;justify-content:space-between;margin-top:28px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>كشف القطع المصروفة حسب الآليات والسائقين</h3><p>الفترة: '+esc(from)+' — '+esc(to)+'</p><table><thead><tr><th>ت</th><th>الآلية</th><th>السائق</th><th>الصنف</th><th>عدد مرات الصرف</th><th>إجمالي الكمية</th><th>الوحدة</th><th>آخر تاريخ صرف</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">لا توجد بيانات</td></tr>')+'</tbody></table><div class="sign"><span>أمين المخزن: __________________</span><span>الإدارة: __________________</span></div><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.close();
+}
 function renderInventoryMovementsReport(){
  const rows=getInventoryMovementReportRows(),body=$('inventoryMovementsBody');
  const incoming=rows.filter(m=>m.type==='in').reduce((n,m)=>n+Number(m.quantity||0),0),outgoing=rows.filter(m=>m.type==='out').reduce((n,m)=>n+Number(m.quantity||0),0);
@@ -4812,6 +4837,7 @@ function renderInventoryMovementsReport(){
  if($('invReportNet'))$('invReportNet').textContent=fmt(incoming-outgoing);
  if(body)body.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.vehicle||m.party||'—')+'</td><td>'+esc(m.driver||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+((m.source==='purchase')?'مشتريات':'إدخال يدوي')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد حركات مطابقة للبحث</td></tr>';
  renderInventoryTopConsumption();
+ renderInventoryVehicleIssues();
 }
 function printInventoryMovementsReport(){
  const rows=getInventoryMovementReportRows();
