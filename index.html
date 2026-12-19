@@ -1453,6 +1453,119 @@ body{display:block!important}
 }
 </style>
 
+
+<style id="atlas-fixed-sidebar-all-devices-20261219">
+/* تثبيت القائمة الجانبية على جميع الأجهزة مع بقاء محتوى الصفحة قابلاً للتمرير */
+@media screen{
+ #mainApp.app{
+  display:block!important;
+  position:relative!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  overflow:visible!important;
+ }
+ #mainApp aside.side{
+  position:fixed!important;
+  top:0!important;
+  right:0!important;
+  bottom:0!important;
+  left:auto!important;
+  width:250px!important;
+  min-width:250px!important;
+  max-width:250px!important;
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100vh!important;
+  max-height:100dvh!important;
+  margin:0!important;
+  z-index:1000!important;
+  display:flex!important;
+  flex-direction:column!important;
+  overflow:hidden!important;
+  align-self:auto!important;
+ }
+ #mainApp aside.side nav#nav{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  overscroll-behavior:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+ }
+ #mainApp aside.side .side-logout-footer{
+  position:relative!important;
+  bottom:auto!important;
+  flex:0 0 auto!important;
+ }
+ #mainApp .main{
+  display:block!important;
+  width:calc(100% - 250px)!important;
+  max-width:calc(100% - 250px)!important;
+  min-width:0!important;
+  margin-right:250px!important;
+  margin-left:0!important;
+  height:auto!important;
+  min-height:100vh!important;
+  min-height:100dvh!important;
+  overflow:visible!important;
+ }
+}
+@media screen and (max-width:800px){
+ #mainApp aside.side{
+  width:clamp(145px,38vw,180px)!important;
+  min-width:clamp(145px,38vw,180px)!important;
+  max-width:clamp(145px,38vw,180px)!important;
+  padding:8px 7px!important;
+ }
+ #mainApp aside.side .brand{
+  display:block!important;
+  text-align:center!important;
+  padding:7px 5px!important;
+  margin-bottom:8px!important;
+ }
+ #mainApp aside.side .brand .atlas-full-logo{
+  width:100%!important;
+  max-width:130px!important;
+  max-height:75px!important;
+ }
+ #mainApp aside.side nav#nav{
+  display:flex!important;
+  flex-direction:column!important;
+  width:100%!important;
+  max-height:none!important;
+  overflow-y:auto!important;
+  overflow-x:hidden!important;
+  gap:5px!important;
+ }
+ #mainApp aside.side nav#nav>button,
+ #mainApp aside.side nav#nav>a{
+  width:100%!important;
+  min-height:38px!important;
+  padding:7px 6px!important;
+  font-size:11px!important;
+  line-height:1.4!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  text-align:right!important;
+ }
+ #mainApp aside.side .user-info{padding:7px 5px!important;margin:7px 0!important}
+ #mainApp aside.side .side-logout-footer{padding-top:5px!important;margin-top:5px!important}
+ #mainApp aside.side .side-logout-footer button{min-height:38px!important;padding:7px 5px!important;font-size:11px!important}
+ #mainApp .main{
+  width:calc(100% - clamp(145px,38vw,180px))!important;
+  max-width:calc(100% - clamp(145px,38vw,180px))!important;
+  margin-right:clamp(145px,38vw,180px)!important;
+  padding:9px 7px calc(24px + env(safe-area-inset-bottom))!important;
+ }
+ #mainApp .main>*{min-width:0!important;max-width:100%!important}
+}
+@media print{
+ #mainApp aside.side{display:none!important}
+ #mainApp .main{width:100%!important;max-width:100%!important;margin:0!important}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
