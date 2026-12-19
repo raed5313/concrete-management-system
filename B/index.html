@@ -6025,7 +6025,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
       }
     };
     window.addEventListener("load", checkAtlasUpdate, { once: true });
-    window.setInterval(checkAtlasUpdate, 60000);
+    window.setInterval(checkAtlasUpdate, 30000);
 
     // راقب نسخة صفحة النظام نفسها حتى تصل تعديلات HTML أثناء بقاء التطبيق مفتوحاً.
     let atlasPageRevision = "";
@@ -6049,7 +6049,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     };
     window.addEventListener("load", () => {
       checkAtlasPageRevision();
-      window.setInterval(checkAtlasPageRevision, 60000);
+      window.setInterval(checkAtlasPageRevision, 30000);
     }, { once: true });
   }
 })();
