@@ -3716,7 +3716,6 @@ async function openLoad(no, orderId) {
 
     // بطاقة تسجيل الحمولة بتنسيق الصورة المرجعية، مع إبقاء الحفظ المركزي كما هو.
     openForm('🚚 تسجيل حمولة شاحنة — أمر ' + o.no, [
-        {name:'time', label:'الوقت', type:'time', value:new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}), full:true},
         {name:'customer', label:'الزبون', type:'readonly', value:o.customer||'—', full:true},
         {name:'driver', label:'اسم السائق', type:'suggestCombo', required:false, placeholder:'اختر من القائمة أو أدخل الاسم يدوياً', options:(data.drivers||[]).map(x=>x.name)},
         {name:'vehicle', label:'الآلية (الخلاطة)', type:'suggestCombo', required:false, placeholder:'— اختر الآلية —', options:(data.vehicles||[]).map(x=>x.name)},
@@ -3780,7 +3779,7 @@ async function openLoad(no, orderId) {
                         driver: v.driver || null,
                         vehicle: v.vehicle || null,
                         qty: Number(v.qty),
-                        time: v.time || null,
+                        time: v.time || new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false}),
                         pump: o.pump || null,
                         admixture_type: o.admixture_type || null,
                         
