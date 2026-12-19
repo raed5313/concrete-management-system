@@ -1330,7 +1330,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 @media(max-width:650px){#dashboard .atlas-customer-ledger{grid-template-columns:1fr}#dashboard .atlas-ledger-controls{width:100%}#dashboard .atlas-ledger-controls select{min-width:0;flex:1;max-width:none}#dashboard .atlas-ledger-summary{grid-column:auto}}
 </style>
 
-</head>
+\n<style id="atlas-debt-alert-upgrade-20261219">#dashboard .atlas-debt-alert{margin:8px 0 10px;padding:9px 12px;border:1px solid #f0d7a6;border-radius:9px;background:#fff9ed;color:#865b14;font-size:12px;font-weight:800}#dashboard .atlas-debt-monitor table td{white-space:nowrap}</style>\n</head>
 <body class="atlas-session-checking">
 
 <!-- شاشة تسجيل الدخول — هوية أطلس -->
@@ -1499,7 +1499,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
  </div>
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
- <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div class="atlas-debt-monitor"><div class="atlas-weekly-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة الموجبة حسب أوامر التجهيز والقبوضات المسجلة</small></div><strong id="atlasDebtTotal">0 د.ع</strong></div><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض</th><th>الرصيد</th><th>آخر قبض</th><th>مدة الرصيد</th></tr></thead><tbody id="atlasDebtRows"><tr><td colspan="6">لا توجد مستحقات مسجلة</td></tr></tbody></table></div></div><div class="atlas-monthly-finance"><div class="atlas-weekly-head"><div><b>الملخص المالي الشهري</b><small>آخر 6 أشهر — المبيعات حسب تاريخ الحمولات والقبوضات والمصروفات حسب تاريخ التسجيل</small></div></div><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>قيمة المجهز</th><th>المقبوض</th><th>المصروفات</th><th>صافي المقبوض بعد المصروفات</th></tr></thead><tbody id="atlasMonthlyRows"><tr><td colspan="5">لا توجد بيانات شهرية</td></tr></tbody></table></div></div></div>
+ <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div class="atlas-debt-monitor"><div class="atlas-weekly-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة الموجبة حسب أوامر التجهيز والقبوضات المسجلة</small></div><strong id="atlasDebtTotal">0 د.ع</strong></div><p id="atlasDebtAlert" class="atlas-debt-alert" role="status">متابعة أعمار الأرصدة المفتوحة</p><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض</th><th>الرصيد</th><th>آخر قبض</th><th>أوامر مفتوحة</th><th>عمر الرصيد</th></tr></thead><tbody id="atlasDebtRows"><tr><td colspan="7">لا توجد مستحقات مسجلة</td></tr></tbody></table></div></div><div class="atlas-monthly-finance"><div class="atlas-weekly-head"><div><b>الملخص المالي الشهري</b><small>آخر 6 أشهر — المبيعات حسب تاريخ الحمولات والقبوضات والمصروفات حسب تاريخ التسجيل</small></div></div><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>قيمة المجهز</th><th>المقبوض</th><th>المصروفات</th><th>صافي المقبوض بعد المصروفات</th></tr></thead><tbody id="atlasMonthlyRows"><tr><td colspan="5">لا توجد بيانات شهرية</td></tr></tbody></table></div></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3182,30 +3182,37 @@ if(ledgerSelect){
  };
  ledgerSelect.onchange=updateLedger;updateLedger();
 }
-// متابعة المستحقات: لا يُفترض وجود تاريخ استحقاق؛ تعرض مدة الرصيد منذ أقدم أمر ما زال له مبلغ متبقٍ.
+// متابعة المستحقات: عمر الرصيد مؤشر متابعة من تاريخ أقدم أمر مفتوح، وليس تاريخ استحقاق تعاقدياً.
 const debtRows=$('atlasDebtRows');
 if(debtRows){
  const customerNames=[...new Set([...(data.orders||[]).map(o=>o.customer),...(data.receipts||[]).map(r=>r.customer)].filter(Boolean))];
  const debts=customerNames.map(name=>{
   const orders=(data.orders||[]).filter(o=>o.customer===name);
-  let value=0,paid=0,oldestOpenDate='';
+  let value=0,paid=0,oldestOpenDate='',openOrders=0;
   orders.forEach(o=>{
-   const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
-   const delivered=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((n,l)=>n+(Number(l.qty)||0),0);
+   const delivered=atlasOrderDeliveredQty(o);
    const orderValue=delivered*(Number(o.price)||0);
    const orderPaid=(data.receipts||[]).filter(r=>r.customer===name&&String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
    value+=orderValue;paid+=orderPaid;
-   if(orderValue-orderPaid>0.009&&o.date){const d=String(o.date).slice(0,10);if(!oldestOpenDate||d<oldestOpenDate)oldestOpenDate=d;}
+   if(orderValue-orderPaid>0.009){
+    openOrders++;
+    if(o.date){const d=String(o.date).slice(0,10);if(!oldestOpenDate||d<oldestOpenDate)oldestOpenDate=d;}
+   }
   });
   const lastReceipt=(data.receipts||[]).filter(r=>r.customer===name&&r.date).map(r=>String(r.date).slice(0,10)).sort().pop()||'—';
-  return {name,value,paid,balance:value-paid,oldestOpenDate,lastReceipt};
+  return {name,value,paid,balance:value-paid,oldestOpenDate,lastReceipt,openOrders};
  }).filter(x=>x.balance>0.009).sort((a,b)=>b.balance-a.balance);
  const debtTotal=debts.reduce((n,x)=>n+x.balance,0);
+ const today=new Date();today.setHours(0,0,0,0);
+ const agedDebts=debts.filter(x=>x.oldestOpenDate&&Math.floor((today-new Date(x.oldestOpenDate+'T00:00:00'))/86400000)>=30);
  execSet('atlasDebtTotal',fmt(debtTotal)+' د.ع');
+ const alertBox=$('atlasDebtAlert');
+ if(alertBox)alertBox.textContent=agedDebts.length?'تنبيه متابعة: '+agedDebts.length+' عميل لديهم أرصدة مفتوحة منذ 30 يوماً أو أكثر':'لا توجد أرصدة مفتوحة تجاوز عمرها 30 يوماً';
  debtRows.innerHTML=debts.length?debts.map(x=>{
-  const days=x.oldestOpenDate?Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(x.oldestOpenDate+'T00:00:00').getTime())/86400000)):'—';
-  return '<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.value)+'</td><td>'+fmt(x.paid)+'</td><td style="color:#b42318;font-weight:900">'+fmt(x.balance)+'</td><td>'+esc(x.lastReceipt)+'</td><td>'+(days==='—'?'—':fmt(days)+' يوم')+'</td></tr>';
- }).join(''):'<tr><td colspan="6">لا توجد مستحقات موجبة حالياً</td></tr>';
+  const days=x.oldestOpenDate?Math.max(0,Math.floor((today-new Date(x.oldestOpenDate+'T00:00:00').getTime())/86400000)):'—';
+  const ageLabel=days==='—'?'—':fmt(days)+' يوم'+(days>=30?' — يحتاج متابعة':'');
+  return '<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.value)+'</td><td>'+fmt(x.paid)+'</td><td style="color:#b42318;font-weight:900">'+fmt(x.balance)+'</td><td>'+esc(x.lastReceipt)+'</td><td>'+fmt(x.openOrders)+'</td><td>'+(days==='—'?'—':ageLabel)+'</td></tr>';
+ }).join(''):'<tr><td colspan="7">لا توجد مستحقات موجبة حالياً</td></tr>';
 }
 const monthlyRows=$('atlasMonthlyRows');
 if(monthlyRows){
