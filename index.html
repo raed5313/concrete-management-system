@@ -1647,6 +1647,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="field"><label>إلى تاريخ</label><input type="date" id="invReportTo"></div>
 <div class="field"><label>الصنف</label><select id="invReportItem"><option value="">كل الأصناف</option></select></div>
 <div class="field"><label>نوع الحركة</label><select id="invReportType"><option value="">كل الحركات</option><option value="in">وارد</option><option value="out">صرف</option></select></div>
+<div class="field"><label>مصدر الحركة</label><select id="invReportSource"><option value="">كل المصادر</option><option value="purchase">مشتريات</option><option value="manual">إدخال يدوي</option></select></div>
 <div class="field full"><label>بحث في الجهة أو رقم المستند أو الملاحظات أو المستخدم</label><input type="search" id="invReportSearch" placeholder="اكتب كلمة للبحث"></div>
 </div>
 <div class="details" style="margin:12px 0"><div class="detail">عدد الحركات<strong id="invReportCount">0</strong></div><div class="detail">إجمالي الوارد<strong id="invReportInTotal">0</strong></div><div class="detail">إجمالي الصرف<strong id="invReportOutTotal">0</strong></div><div class="detail">صافي الحركة<strong id="invReportNet">0</strong></div></div>
@@ -4695,12 +4696,13 @@ function renderInventoryLedger(){
 }
 
 function getInventoryMovementReportRows(){
- const from=$('invReportFrom')?.value||'',to=$('invReportTo')?.value||'',itemId=$('invReportItem')?.value||'',type=$('invReportType')?.value||'',q=String($('invReportSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const from=$('invReportFrom')?.value||'',to=$('invReportTo')?.value||'',itemId=$('invReportItem')?.value||'',type=$('invReportType')?.value||'',source=$('invReportSource')?.value||'',q=String($('invReportSearch')?.value||'').trim().toLocaleLowerCase('ar');
  return atlasInventoryMovements().filter(m=>{
   const d=String(m.date||'').slice(0,10);
   if(from&&d<from)return false;if(to&&d>to)return false;
   if(itemId&&String(m.itemId||m.itemName)!==itemId)return false;
   if(type&&m.type!==type)return false;
+  if(source&&((source==='purchase'&&m.source!=='purchase')||(source==='manual'&&m.source==='purchase')))return false;
   if(q&&!['itemName','party','reference','notes','user'].some(k=>String(m[k]||'').toLocaleLowerCase('ar').includes(q)))return false;
   return true;
  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.createdAt||0)-Number(b.createdAt||0));
@@ -4721,7 +4723,7 @@ function printInventoryMovementsReport(){
  const body=rows.map((m,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(m.date||'—')+'</td><td style="color:'+(m.type==='in'?'#16834a':'#c62828')+';font-weight:800">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+((m.source==='purchase')?'مشتريات':'إدخال يدوي')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('');
  const w=window.open('','_blank','width=1100,height=850');
  if(!w){toast('تعذر فتح الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حركة المخزن — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center;margin:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e8edf4;font-weight:800}.summary{display:flex;justify-content:space-around;margin:14px 0;font-weight:bold}.foot{margin-top:24px;display:flex;justify-content:space-between}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>ATLAS CONCRETE</h3><h3>كشف حركة المخزن (الوارد والصرف)</h3><p>الفترة: '+esc(from)+' — '+esc(to)+'</p><div class="summary"><span>عدد الحركات: '+fmt(rows.length)+'</span><span>إجمالي الوارد: '+fmt(incoming)+'</span><span>إجمالي الصرف: '+fmt(outgoing)+'</span><span>الصافي: '+fmt(incoming-outgoing)+'</span></div><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>المستند</th><th>المصدر</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">لا توجد حركات</td></tr>')+'</tbody></table><div class="foot"><span>توقيع أمين المخزن: ....................</span><span>توقيع الإدارة: ....................</span></div><script>window.onload=()=>window.print();<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حركة المخزن — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center;margin:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e8edf4;font-weight:800}.summary{display:flex;justify-content:space-around;margin:14px 0;font-weight:bold}.foot{margin-top:24px;display:flex;justify-content:space-between}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>ATLAS CONCRETE</h3><h3>كشف حركة المخزن (الوارد والصرف)</h3><p>الفترة: '+esc(from)+' — '+esc(to)+'</p><div class="summary"><span>عدد الحركات: '+fmt(rows.length)+'</span><span>إجمالي الوارد: '+fmt(incoming)+'</span><span>إجمالي الصرف: '+fmt(outgoing)+'</span><span>الصافي: '+fmt(incoming-outgoing)+'</span></div><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>المستند</th><th>المصدر</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody>'+(body||'<tr><td colspan="10">لا توجد حركات</td></tr>')+'</tbody></table><div class="foot"><span>توقيع أمين المخزن: ....................</span><span>توقيع الإدارة: ....................</span></div><script>window.onload=()=>window.print();<\/script></body></html>');
  w.document.close();
 }
 async function saveInventoryMovement(){
