@@ -4400,7 +4400,7 @@ toast('تم تحديث حالة الأمر فوراً — جارٍ تأكيد ا
 try{
 const {error}=await supabaseClient.from('concrete_orders').update({status:'قيد العمل'}).eq('order_no',String(no));
 if(error) throw error;
-if(ATLAS_BRANCH_ID==='A' && o.sentToB){
+if(ATLAS_BRANCH_ID==='A' && o.sourceBranch!=='B'){
  try{
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
@@ -4449,7 +4449,7 @@ try{
  const token=sessionData?.session?.access_token;
  if(!token)throw new Error('انتهت جلسة الدخول');
  let action=null,payload={};
- if(ATLAS_BRANCH_ID==='A' && o.sentToB){
+ if(ATLAS_BRANCH_ID==='A' && o.sourceBranch!=='B'){
    action='send_shared_status';
    payload={order_id:String(o.id),order_no:String(no),status:'مكتمل ومجهز',actual_qty:delivered,lock_note:o.lockNote};
  }else if(ATLAS_BRANCH_ID==='A' && o.sourceBranch==='B' && o.sourceOrderId){
@@ -4774,7 +4774,7 @@ Object.assign(o,v);
 logAction(currentUserName,'تعديل أمر تجهيز',`رقم الأمر: ${no}`);
 await save();
 let peerUpdated=true;
-if(ATLAS_BRANCH_ID==='A' && o.sentToB){
+if(ATLAS_BRANCH_ID==='A' && o.sourceBranch!=='B'){
  try{
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
   if(sessionError)throw sessionError;
