@@ -2874,7 +2874,7 @@ async function downloadAtlasBackup(){
 }
 
 function atlasNavGroupsForRole(role, menuList){
- const groups = role==='plant' ? [
+ const definitions = role==='plant' ? [
   ['plant-operations','أوامر التجهيز والعمليات',['orders','concrete_returns']],
   ['plant-reports','التقارير والجرد',['reports','comprehensiveAudit']]
  ] : [
@@ -2887,17 +2887,26 @@ function atlasNavGroupsForRole(role, menuList){
   ['control','التقارير والرقابة والجرد',['audit','comprehensiveAudit','reports']],
   ['settings','إعدادات النظام',['settings']]
  ];
- const allowed=new Map(menuList.map(item=>[item[0],item[1]]));
- return groups.map(([id,label,keys])=>({id,label,items:keys.filter(k=>allowed.has(k)).map(k=>[k,allowed.get(k)])})).filter(g=>g.items.length);
+ const assigned=new Set();
+ const groups=definitions.map(([id,label,keys])=>{
+  const items=menuList.filter(item=>keys.includes(item[0])&&!assigned.has(item[0]));
+  items.forEach(item=>assigned.add(item[0]));
+  return {id,label,items};
+ }).filter(group=>group.items.length);
+ const remaining=menuList.filter(item=>!assigned.has(item[0]));
+ if(remaining.length)groups.push({id:'other-sections',label:'أقسام أخرى',items:remaining});
+ return groups.length?groups:[{id:'all-sections',label:'القوائم الرئيسية',items:menuList}];
 }
 function atlasNavGroupForPage(page){
- const item=$('nav')&&$('nav').querySelector('[data-page="'+page+'"]');
+ const nav=$('nav');
+ const item=nav&&nav.querySelector('[data-page="'+page+'"]');
  const parent=item&&item.closest('[data-nav-submenu]');
  return parent?parent.dataset.navSubmenu:null;
 }
 function renderNav(){
  const menuList=roleMenus[currentRole]||roleMenus.manager;
  const nav=$('nav');
+ if(!nav)return;
  const isPlant=currentRole==='plant';
  const brand=document.querySelector('#mainApp aside.side .brand');
  if(brand){
@@ -2908,35 +2917,35 @@ function renderNav(){
  $('mainApp').classList.toggle('atlas-plant-role',isPlant);
  const groups=atlasNavGroupsForRole(currentRole,menuList);
  const currentPage=location.hash.replace(/^#\/?/,'').split(/[?&]/)[0]||'dashboard';
- const activeGroup=groups.find(g=>g.items.some(item=>item[0]===currentPage))?.id||groups[0]?.id;
+ const activeGroup=groups.find(g=>g.items.some(item=>item[0]===currentPage))?.id||groups[0].id;
  nav.innerHTML=groups.map(g=>{
   const expanded=g.id===activeGroup;
-  return '<div class="atlas-nav-group" data-nav-group-wrap="'+g.id+'">'+
+  return '<section class="atlas-nav-group" data-nav-group-wrap="'+g.id+'">'+
    '<button type="button" class="atlas-nav-group-toggle" data-nav-group="'+g.id+'" aria-expanded="'+expanded+'">'+
    '<span>'+g.label+'</span><span class="atlas-nav-chevron" aria-hidden="true">'+(expanded?'⌃':'⌄')+'</span></button>'+
    '<div class="atlas-nav-submenu" data-nav-submenu="'+g.id+'"'+(expanded?'':' hidden')+'>'+
    g.items.map(([k,v])=>'<button type="button" data-page="'+k+'" class="'+(k===currentPage?'active':'')+'">'+v+'</button>').join('')+
-   '</div></div>';
+   '</div></section>';
  }).join('');
 }
 $('nav').onclick=e=>{
- const group=e.target.closest('[data-nav-group]');
+ const target=e.target&&e.target.closest?e.target:null;
+ if(!target)return;
+ const group=target.closest('[data-nav-group]');
  if(group){
   const name=group.dataset.navGroup;
-  const submenu=document.querySelector('[data-nav-submenu="'+name+'"]');
   const expanded=group.getAttribute('aria-expanded')==='true';
   document.querySelectorAll('#nav [data-nav-group]').forEach(toggle=>{
-   const id=toggle.dataset.navGroup;
-   const panel=document.querySelector('[data-nav-submenu="'+id+'"]');
-   const open=id===name?!expanded:false;
+   const id=toggle.dataset.navGroup,open=id===name?!expanded:false;
    toggle.setAttribute('aria-expanded',String(open));
    const chevron=toggle.querySelector('.atlas-nav-chevron');
    if(chevron)chevron.textContent=open?'⌃':'⌄';
+   const panel=document.querySelector('[data-nav-submenu="'+id+'"]');
    if(panel)panel.hidden=!open;
   });
   return;
  }
- const b=e.target.closest('[data-page]');
+ const b=target.closest('[data-page]');
  if(b)navigate(b.dataset.page);
 };
 
