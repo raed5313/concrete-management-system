@@ -1332,6 +1332,78 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 
 \n<style id="atlas-debt-alert-upgrade-20261219">#dashboard .atlas-debt-alert{margin:8px 0 10px;padding:9px 12px;border:1px solid #f0d7a6;border-radius:9px;background:#fff9ed;color:#865b14;font-size:12px;font-weight:800}#dashboard .atlas-debt-monitor table td{white-space:nowrap}</style>\n\n<style id="atlas-monthly-finance-upgrade-20261219">#dashboard .atlas-monthly-finance tfoot th{padding:10px 8px;background:#f1f5f9;color:#172b3a;font-weight:900;white-space:nowrap}#dashboard .atlas-monthly-finance td{white-space:nowrap}</style>\n
 <style id="atlas-ledger-details-upgrade-20261219">#dashboard .atlas-ledger-details{margin:12px 0;padding:12px;border:1px solid #d8e0e8;border-radius:10px;background:#fff}#dashboard .atlas-ledger-details .tablewrap{max-height:430px;overflow:auto}#dashboard .atlas-ledger-details td{font-size:11px;line-height:1.7;vertical-align:top;min-width:90px}#dashboard .atlas-ledger-details td:nth-child(4),#dashboard .atlas-ledger-details td:nth-child(7){min-width:190px;text-align:right;white-space:normal}#dashboard .atlas-ledger-details th{white-space:nowrap}</style>
+ 
+<style id="atlas-responsive-manager-accountant-home-20261219">
+/* Responsive executive home: phone, tablet and desktop */
+#dashboard{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#dashboard,#dashboard *{box-sizing:border-box}
+#dashboard .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(8px,1.2vw,14px)!important;width:100%;min-width:0}
+#dashboard .stat{min-width:0;overflow-wrap:anywhere;padding:clamp(10px,1.4vw,16px)!important}
+#dashboard .stat strong{display:block;max-width:100%;overflow-wrap:anywhere;font-size:clamp(19px,2.1vw,28px)!important;line-height:1.35}
+#dashboard .atlas-executive-panel{width:100%;max-width:100%;min-width:0;padding:clamp(11px,1.5vw,18px)!important}
+#dashboard .atlas-executive-heading{min-width:0;flex-wrap:wrap}
+#dashboard .atlas-executive-heading>div{min-width:0;flex:1 1 220px}
+#dashboard .atlas-live-indicator{max-width:100%;white-space:normal}
+#dashboard .atlas-executive-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:clamp(7px,1vw,12px)!important}
+#dashboard .atlas-executive-card{min-width:0;overflow:hidden;padding:clamp(9px,1.2vw,14px)!important}
+#dashboard .atlas-executive-card strong{max-width:100%;font-size:clamp(15px,1.8vw,24px)!important;overflow-wrap:anywhere;word-break:break-word}
+#dashboard .atlas-executive-bottom{grid-template-columns:minmax(0,1.4fr) minmax(220px,1fr)!important}
+#dashboard .atlas-progress-card,#dashboard .atlas-shortcuts,#dashboard .atlas-weekly-production,
+#dashboard .atlas-customer-ledger,#dashboard .atlas-debt-monitor,#dashboard .atlas-monthly-finance{min-width:0;max-width:100%}
+#dashboard .atlas-weekly-bars{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+#dashboard .atlas-customer-ledger{grid-template-columns:minmax(0,1fr) auto}
+#dashboard .atlas-ledger-controls{min-width:0;max-width:100%;flex-wrap:wrap}
+#dashboard .atlas-ledger-controls select{min-width:0;max-width:100%}
+#dashboard .layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,1.5vw,16px);min-width:0}
+#dashboard .layout>.panel{min-width:0;max-width:100%}
+#dashboard .tablewrap{max-width:100%;min-width:0;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#dashboard table{max-width:100%}
+@media(max-width:1100px){
+ #dashboard .atlas-executive-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #dashboard .stats{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:820px){
+ #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #dashboard .atlas-executive-bottom{grid-template-columns:minmax(0,1fr)!important}
+ #dashboard .atlas-customer-ledger{grid-template-columns:minmax(0,1fr)!important}
+ #dashboard .atlas-ledger-controls{width:100%}
+ #dashboard .atlas-ledger-controls select{flex:1 1 160px}
+ #dashboard .layout{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:520px){
+ #dashboard .stats{gap:7px!important}
+ #dashboard .stat{padding:10px 9px!important;font-size:12px!important;border-radius:10px!important}
+ #dashboard .stat strong{font-size:20px!important}
+ #dashboard .atlas-executive-panel{padding:10px!important;border-radius:12px!important}
+ #dashboard .atlas-executive-heading{align-items:flex-start;gap:8px}
+ #dashboard .atlas-executive-heading h3{font-size:15px!important}
+ #dashboard .atlas-executive-heading p{font-size:10px!important;line-height:1.6}
+ #dashboard .atlas-live-indicator{font-size:9px;padding:5px 7px}
+ #dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #dashboard .atlas-executive-card{padding:9px!important;gap:4px}
+ #dashboard .atlas-executive-card span{font-size:10px!important;line-height:1.55}
+ #dashboard .atlas-executive-card strong{font-size:clamp(14px,4vw,19px)!important}
+ #dashboard .atlas-executive-card small{font-size:9px!important;line-height:1.5}
+ #dashboard .atlas-progress-card,#dashboard .atlas-shortcuts,#dashboard .atlas-weekly-production{padding:10px!important}
+ #dashboard .atlas-shortcuts button{flex:1 1 auto;min-width:0;padding:8px 7px;font-size:10px}
+ #dashboard .atlas-weekly-bars{gap:4px!important}
+ #dashboard .atlas-week-day .atlas-week-value,#dashboard .atlas-week-day small{font-size:8px!important}
+ #dashboard .atlas-customer-ledger{padding:10px!important}
+ #dashboard .atlas-ledger-controls select,#dashboard .atlas-ledger-controls button{width:100%;max-width:100%}
+ #dashboard .atlas-ledger-summary{gap:6px}
+ #dashboard .atlas-ledger-summary span{font-size:10px;padding:7px 8px}
+ #dashboard .layout>.panel{padding:11px!important}
+}
+@media(max-width:360px){
+ #dashboard .stats{grid-template-columns:minmax(0,1fr)!important}
+ #dashboard .atlas-executive-grid{grid-template-columns:minmax(0,1fr)!important}
+ #dashboard .atlas-executive-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+ #dashboard .atlas-executive-card strong{text-align:left}
+ #dashboard .atlas-weekly-bars{gap:2px!important}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
