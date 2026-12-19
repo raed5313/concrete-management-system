@@ -1317,6 +1317,20 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 @media(max-width:420px){#dashboard .atlas-weekly-bars{gap:4px}#dashboard .atlas-week-day .atlas-week-value{font-size:8px}#dashboard .atlas-week-day small{font-size:8px}}
 </style>
 
+
+<style id="atlas-customer-ledger-dashboard-20261219">
+#dashboard .atlas-customer-ledger{display:grid;grid-template-columns:1fr auto;gap:10px 14px;align-items:center;margin-top:12px;padding:14px;background:#f8fafc;border:1px solid #dfe7ef;border-radius:12px}
+#dashboard .atlas-customer-ledger>div:first-child b{display:block;color:#233d55;font-size:13px}
+#dashboard .atlas-customer-ledger>div:first-child small{display:block;color:#8290a0;font-size:10px;margin-top:4px}
+#dashboard .atlas-ledger-controls{display:flex;gap:7px;align-items:center}
+#dashboard .atlas-ledger-controls select{min-width:180px;max-width:260px;background:#fff;border:1px solid #cbd5e1;border-radius:8px;padding:9px;color:#172b3d;font-size:12px}
+#dashboard .atlas-ledger-controls button{border:0;border-radius:8px;background:#147d70;color:#fff;padding:10px 13px;font-size:11px;font-weight:800;white-space:nowrap}
+#dashboard .atlas-ledger-summary{grid-column:1/-1;display:flex;gap:9px;flex-wrap:wrap}
+#dashboard .atlas-ledger-summary span{background:#fff;border:1px solid #e1e8ef;border-radius:8px;padding:8px 11px;color:#506174;font-size:11px}
+#dashboard .atlas-ledger-summary b{color:#173c5c}
+@media(max-width:650px){#dashboard .atlas-customer-ledger{grid-template-columns:1fr}#dashboard .atlas-ledger-controls{width:100%}#dashboard .atlas-ledger-controls select{min-width:0;flex:1;max-width:none}#dashboard .atlas-ledger-summary{grid-column:auto}}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -1486,6 +1500,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
  </div>
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
+ <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3149,6 +3164,29 @@ execSet('execCompleted',completedOrders);
 execSet('execTotalOrders',data.orders.length);
 const completionBar=$('execCompletionBar');
 if(completionBar)completionBar.style.width=completionRate+'%';
+const ledgerSelect=$('atlasLedgerCustomer');
+if(ledgerSelect){
+ const previous=ledgerSelect.value;
+ const names=[...new Set([...(data.customers||[]).map(c=>c.name),...(data.orders||[]).map(o=>o.customer)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+ ledgerSelect.innerHTML='<option value="">اختر العميل</option>'+names.map(name=>'<option value="'+esc(name)+'">'+esc(name)+'</option>').join('');
+ ledgerSelect.value=names.includes(previous)?previous:'';
+ const updateLedger=()=>{
+  const name=ledgerSelect.value,box=$('atlasLedgerSummary');
+  if(!box)return;
+  if(!name){box.innerHTML='<span>اختر عميلاً لعرض ملخص حسابه</span>';return;}
+  const orders=(data.orders||[]).filter(o=>o.customer===name);
+  let value=0,paid=0,qty=0;
+  orders.forEach(o=>{
+   const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
+   const delivered=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((n,l)=>n+(Number(l.qty)||0),0);
+   const orderValue=delivered*(Number(o.price)||0);
+   const orderPaid=(data.receipts||[]).filter(r=>r.customer===name&&String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
+   qty+=delivered;value+=orderValue;paid+=orderPaid;
+  });
+  box.innerHTML='<span>أوامر التجهيز: <b>'+orders.length+'</b></span><span>الكمية المجهزة: <b>'+fmt(qty)+' م³</b></span><span>قيمة المجهز: <b>'+fmt(value)+' د.ع</b></span><span>المقبوض: <b>'+fmt(paid)+' د.ع</b></span><span>الرصيد: <b>'+fmt(value-paid)+' د.ع</b></span>';
+ };
+ ledgerSelect.onchange=updateLedger;updateLedger();
+}
 const weeklyBars=$('execWeeklyBars');
 if(weeklyBars){
  const today=new Date();today.setHours(0,0,0,0);
@@ -5820,6 +5858,12 @@ function printSupplierStatement(supplierName){
   w.document.close();
 }
 
+function atlasPrintSelectedCustomerStatement(){
+ const select=$('atlasLedgerCustomer');
+ const name=select&&select.value;
+ if(!name){toast('يرجى اختيار العميل أولاً');return;}
+ printCustomerStatement(name);
+}
 function printCustomerStatement(custName){
  const orders=(data.orders||[]).filter(o=>o.customer===custName);
  const receipts=(data.receipts||[]).filter(r=>r.customer===custName);
