@@ -1638,8 +1638,9 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </div>
 <h3>سجل نتائج الجرد</h3>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الرصيد المسجل</th><th>الكمية الفعلية</th><th>الفرق</th><th>الحالة</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryAuditsBody"></tbody></table></div>
-<h3>أرصدة المخزن الحالية</h3>
-<div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>رمز الصنف</th><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>موقع التخزين</th><th>الإجراءات</th></tr></thead><tbody id="inventoryItemsBody"></tbody></table></div>
+<div class="head" style="margin-top:18px"><h3 style="margin:0">أرصدة المخزن الحالية</h3><div class="actions"><button class="btn gold" type="button" onclick="printInventoryReorderReport()">طباعة قائمة إعادة الطلب</button></div></div>
+<div class="formgrid" style="margin:10px 0"><div class="field"><label>بحث عن صنف</label><input id="invStockSearch" type="search" placeholder="اسم الصنف أو الرمز أو الموقع" oninput="renderInventoryItemsTable()"></div><div class="field"><label>حالة الرصيد</label><select id="invStockStatus" onchange="renderInventoryItemsTable()"><option value="">كل الأصناف</option><option value="low">يحتاج إعادة طلب</option><option value="empty">نافد</option><option value="ok">متوفر</option></select></div></div>
+<div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>رمز الصنف</th><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>الحالة</th><th>موقع التخزين</th><th>الإجراءات</th></tr></thead><tbody id="inventoryItemsBody"></tbody></table></div>
 <div class="panel" style="margin-top:16px;padding:14px;background:#f7f9fb;color:#17212b">
 <div class="head"><h3 style="margin:0">تقارير حركة المخزن</h3><div class="actions"><button class="btn" type="button" onclick="renderInventoryMovementsReport()">عرض النتائج</button><button class="btn gold" type="button" onclick="printInventoryMovementsReport()">طباعة الكشف</button></div></div>
 <div class="formgrid">
@@ -4689,10 +4690,37 @@ function renderInventoryLedger(){
  if($('inventoryEmptyCount'))$('inventoryEmptyCount').textContent=fmt(empty.length);
  if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);
  if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
- if($('inventoryItemsBody'))$('inventoryItemsBody').innerHTML=items.map(i=>`<tr><td>${esc(i.category||'—')}</td><td>${esc(i.code||'—')}</td><td>${esc(i.name)}</td><td>${esc(i.unit||'—')}</td><td style="font-weight:900;color:${atlasInventoryBalance(i)<=0?'#c62828':atlasInventoryBalance(i)<=Number(i.min||0)?'#b7791f':'#16834a'}">${fmt(atlasInventoryBalance(i))}</td><td>${fmt(i.min||0)}</td><td>${esc(i.location||'—')}</td><td><button class="btn" onclick="editOperationalRecord('inventory_items','${esc(i.id)}')">تعديل الصنف</button></td></tr>`).join('')||'<tr><td colspan="8">لا توجد أصناف مسجلة</td></tr>';
+ renderInventoryItemsTable();
  const reportSelect=$('invReportItem');if(reportSelect){const previous=reportSelect.value;reportSelect.innerHTML='<option value="">كل الأصناف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))reportSelect.value=previous;}
  renderInventoryAudits();
  renderInventoryMovementsReport();
+}
+
+
+function getInventoryStockRows(){
+ const items=Array.isArray(data.inventory)?data.inventory:[];
+ const q=String($('invStockSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ const status=$('invStockStatus')?.value||'';
+ return items.map(i=>{const balance=atlasInventoryBalance(i),minimum=Number(i.min||0);return {item:i,balance,minimum,state:balance<=0?'empty':balance<=minimum?'low':'ok'};})
+ .filter(x=>!q||[x.item.name,x.item.code,x.item.category,x.item.location].some(v=>String(v||'').toLocaleLowerCase('ar').includes(q)))
+ .filter(x=>!status||x.state===status)
+ .sort((a,b)=>({empty:0,low:1,ok:2}[a.state]-{empty:0,low:1,ok:2}[b.state])||String(a.item.name||'').localeCompare(String(b.item.name||''),'ar'));
+}
+function renderInventoryItemsTable(){
+ const body=$('inventoryItemsBody');if(!body)return;
+ const rows=getInventoryStockRows();
+ body.innerHTML=rows.map(x=>{
+  const i=x.item,color=x.state==='empty'?'#c62828':x.state==='low'?'#b7791f':'#16834a';
+  const label=x.state==='empty'?'نافد':x.state==='low'?'يحتاج إعادة طلب':'متوفر';
+  return '<tr><td>'+esc(i.category||'—')+'</td><td>'+esc(i.code||'—')+'</td><td style="font-weight:800">'+esc(i.name||'—')+'</td><td>'+esc(i.unit||'—')+'</td><td style="font-weight:900;color:'+color+'">'+fmt(x.balance)+'</td><td>'+fmt(x.minimum)+'</td><td><span style="display:inline-block;padding:4px 9px;border-radius:20px;background:'+(x.state==='empty'?'#fff0f0':x.state==='low'?'#fff7e6':'#eaf8f0')+';color:'+color+';font-weight:800">'+label+'</span></td><td>'+esc(i.location||'—')+'</td><td><button class="btn" onclick="editOperationalRecord(\'inventory_items\',\''+esc(i.id)+'\')">تعديل الصنف</button></td></tr>';
+ }).join('')||'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد أصناف مطابقة للبحث</td></tr>';
+}
+function printInventoryReorderReport(){
+ const rows=getInventoryStockRows().filter(x=>x.state!=='ok');
+ const body=rows.map((x,n)=>'<tr><td>'+(n+1)+'</td><td>'+esc(x.item.code||'—')+'</td><td>'+esc(x.item.name||'—')+'</td><td>'+esc(x.item.category||'—')+'</td><td>'+fmt(x.balance)+'</td><td>'+fmt(x.minimum)+'</td><td>'+esc(x.item.unit||'—')+'</td><td>'+(x.state==='empty'?'نافد':'يحتاج إعادة طلب')+'</td><td>'+esc(x.item.location||'—')+'</td></tr>').join('');
+ const w=window.open('','_blank','width=1000,height=800');if(!w){toast('تعذر فتح الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>قائمة إعادة طلب المخزن — ATLAS</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px}h2,h3,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#e9eef5}.sign{display:flex;justify-content:space-between;margin-top:35px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>قائمة الأصناف التي تحتاج إعادة طلب</h3><p>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-GB'))+' — عدد الأصناف: '+fmt(rows.length)+'</p><table><thead><tr><th>#</th><th>الرمز</th><th>الصنف</th><th>التصنيف</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>الوحدة</th><th>الحالة</th><th>موقع التخزين</th></tr></thead><tbody>'+ (body||'<tr><td colspan="9">لا توجد أصناف تحتاج إعادة طلب</td></tr>')+'</tbody></table><div class="sign"><span>أمين المخزن: __________________</span><span>الإدارة: __________________</span></div><script>window.onload=()=>window.print()<\/script></body></html>');
+ w.document.close();
 }
 
 function getInventoryMovementReportRows(){
