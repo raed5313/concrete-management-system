@@ -1655,6 +1655,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="field full"><label>بحث في الجهة أو رقم المستند أو الملاحظات أو المستخدم</label><input type="search" id="invReportSearch" placeholder="اكتب كلمة للبحث"></div>
 </div>
 <div class="details" style="margin:12px 0"><div class="detail">عدد الحركات<strong id="invReportCount">0</strong></div><div class="detail">إجمالي الوارد<strong id="invReportInTotal">0</strong></div><div class="detail">إجمالي الصرف<strong id="invReportOutTotal">0</strong></div><div class="detail">صافي الحركة<strong id="invReportNet">0</strong></div></div>
+<div class="panel" style="margin:12px 0;padding:12px;background:#f7f9fb;color:#17212b"><div class="head"><h3 style="margin:0">الأصناف الأكثر صرفاً ضمن الفترة المحددة</h3><span class="muted">ترتيب حسب مجموع الكميات المصروفة</span></div><div class="tablewrap"><table><thead><tr><th>الترتيب</th><th>الصنف</th><th>عدد حركات الصرف</th><th>إجمالي الكمية المصروفة</th><th>الوحدة</th></tr></thead><tbody id="inventoryTopConsumptionBody"></tbody></table></div></div>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>رقم المستند</th><th>المصدر</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
 </div>
 </div>
@@ -4769,6 +4770,24 @@ function getInventoryMovementReportRows(){
   return true;
  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.createdAt||0)-Number(b.createdAt||0));
 }
+function getInventoryTopConsumptionRows(){
+ const totals=new Map();
+ getInventoryMovementReportRows().filter(m=>m.type==='out').forEach(m=>{
+  const key=String(m.itemId||m.itemName||'');
+  if(!key)return;
+  const row=totals.get(key)||{itemId:key,itemName:m.itemName||'—',quantity:0,count:0};
+  row.quantity+=Number(m.quantity||0);row.count++;totals.set(key,row);
+ });
+ return Array.from(totals.values()).sort((a,b)=>b.quantity-a.quantity).slice(0,8).map(row=>{
+  const item=(data.inventory||[]).find(i=>String(i.id||i.name)===row.itemId);
+  return {...row,unit:item?.unit||'—'};
+ });
+}
+function renderInventoryTopConsumption(){
+ const body=$('inventoryTopConsumptionBody');if(!body)return;
+ const rows=getInventoryTopConsumptionRows();
+ body.innerHTML=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.itemName)+'</td><td>'+fmt(r.count)+'</td><td style="font-weight:900;color:#c62828">'+fmt(r.quantity)+'</td><td>'+esc(r.unit)+'</td></tr>').join('')||'<tr><td colspan="5" style="text-align:center;padding:14px">لا توجد حركات صرف ضمن عوامل التصفية الحالية</td></tr>';
+}
 function renderInventoryMovementsReport(){
  const rows=getInventoryMovementReportRows(),body=$('inventoryMovementsBody');
  const incoming=rows.filter(m=>m.type==='in').reduce((n,m)=>n+Number(m.quantity||0),0),outgoing=rows.filter(m=>m.type==='out').reduce((n,m)=>n+Number(m.quantity||0),0);
@@ -4777,6 +4796,7 @@ function renderInventoryMovementsReport(){
  if($('invReportOutTotal'))$('invReportOutTotal').textContent=fmt(outgoing);
  if($('invReportNet'))$('invReportNet').textContent=fmt(incoming-outgoing);
  if(body)body.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+((m.source==='purchase')?'مشتريات':'إدخال يدوي')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد حركات مطابقة للبحث</td></tr>';
+ renderInventoryTopConsumption();
 }
 function printInventoryMovementsReport(){
  const rows=getInventoryMovementReportRows();
