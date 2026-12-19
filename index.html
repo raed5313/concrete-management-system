@@ -1404,6 +1404,65 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 }
 </style>
 
+
+<style id="atlas-dashboard-full-visibility-20261219">
+/* إبقاء الصفحة الرئيسية كاملة الارتفاع وقابلة للتمرير دون قص النوافذ */
+html,body{min-height:100%!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important}
+body{overscroll-behavior-y:auto}
+#mainApp.app{
+ height:auto!important;min-height:100vh!important;min-height:100dvh!important;
+ align-items:start!important;overflow:visible!important
+}
+#mainApp .main{
+ height:auto!important;min-height:100vh!important;min-height:100dvh!important;
+ max-height:none!important;min-width:0!important;width:100%!important;
+ overflow:visible!important;overflow-x:hidden!important;overflow-y:visible!important;
+ align-self:stretch!important;padding-bottom:max(22px,env(safe-area-inset-bottom))!important
+}
+#mainApp #dashboard{
+ display:block!important;height:auto!important;min-height:0!important;
+ max-height:none!important;overflow:visible!important;contain:none!important;
+ width:100%!important;min-width:0!important
+}
+#mainApp #dashboard .atlas-executive-panel,
+#mainApp #dashboard .atlas-customer-ledger,
+#mainApp #dashboard .atlas-debt-monitor,
+#mainApp #dashboard .atlas-monthly-finance,
+#mainApp #dashboard .atlas-weekly-production,
+#mainApp #dashboard .layout,
+#mainApp #dashboard .layout>.panel{
+ height:auto!important;min-height:0!important;max-height:none!important;
+ overflow:visible!important;min-width:0!important
+}
+#mainApp #dashboard .tablewrap{
+ height:auto!important;max-height:none!important;min-width:0!important;
+ max-width:100%!important;overflow-x:auto!important;overflow-y:visible!important;
+ -webkit-overflow-scrolling:touch!important
+}
+#mainApp #dashboard .atlas-ledger-details .tablewrap{
+ max-height: min(55vh,430px)!important;overflow:auto!important
+}
+#mainApp #dashboard .atlas-weekly-bars,
+#mainApp #dashboard .atlas-executive-grid,
+#mainApp #dashboard .atlas-executive-bottom,
+#mainApp #dashboard .stats,
+#mainApp #dashboard .layout{min-width:0!important}
+#mainApp #dashboard .atlas-executive-card,
+#mainApp #dashboard .stat,
+#mainApp #dashboard .panel{overflow-wrap:anywhere}
+@media(max-width:800px){
+ #mainApp.app{display:flex!important;flex-direction:column!important}
+ #mainApp .main{flex:1 0 auto!important;width:100%!important;padding:12px 10px 24px!important}
+ #mainApp #dashboard{padding-bottom:12px!important}
+ #mainApp #dashboard .atlas-executive-panel{overflow:visible!important}
+ #mainApp #dashboard .atlas-weekly-bars{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+}
+@media(min-width:801px){
+ #mainApp.app{display:grid!important;grid-template-columns:250px minmax(0,1fr)!important}
+ #mainApp .main{grid-column:2;grid-row:1}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
