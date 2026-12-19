@@ -1489,7 +1489,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="stat">قيد التجهيز<strong id="statPending">0</strong></div>
 </div>
 <div id="managerExecutivePanel" class="atlas-executive-panel">
- <div class="atlas-executive-heading"><div><span class="atlas-eyebrow">ATLAS MANAGEMENT</span><h3>المؤشرات التنفيذية</h3><p>ملخص الإنتاج والحركة المالية للفرع الحالي</p></div><span class="atlas-live-indicator"><i></i> بيانات النظام</span></div>
+ <div class="atlas-executive-heading"><div><span class="atlas-eyebrow">ATLAS MANAGEMENT</span><h3>المؤشرات التنفيذية</h3><p>ملخص الإنتاج والحركة المالية للفرع الحالي</p></div><span class="atlas-live-indicator" id="atlasCloudSaveIndicator"><i id="atlasCloudSaveDot"></i><span id="atlasCloudSaveStatus">مزامنة النظام</span></span></div>
  <div class="atlas-executive-grid">
   <div class="atlas-executive-card"><span>إجمالي قيمة أوامر التجهيز</span><strong id="execSales">0</strong><small>دينار عراقي</small></div>
   <div class="atlas-executive-card"><span>المبالغ المقبوضة</span><strong id="execReceived">0</strong><small>دينار عراقي</small></div>
@@ -2906,16 +2906,34 @@ function toast(s){
  },2500);
 }
 
+function setAtlasCloudSaveStatus(state,label){
+ const indicator=$('atlasCloudSaveIndicator'),dot=$('atlasCloudSaveDot'),status=$('atlasCloudSaveStatus');
+ if(!indicator||!dot||!status)return;
+ const styles={
+  pending:{color:'#805b12',background:'#fff7df',border:'#f0dfad',dot:'#d59a21'},
+  saved:{color:'#18764e',background:'#eaf8f0',border:'#c8ead5',dot:'#20a464'},
+  error:{color:'#a83232',background:'#fff0f0',border:'#f2caca',dot:'#d64545'}
+ };
+ const s=styles[state]||styles.saved;
+ indicator.style.color=s.color;indicator.style.background=s.background;indicator.style.borderColor=s.border;
+ dot.style.background=s.dot;dot.style.boxShadow='0 0 0 3px '+s.dot+'22';
+ status.textContent=label;
+}
+
 async function save(){
     if (!['manager','accountant'].includes(currentRole)) return true;
 
-    // استجابة فورية للواجهة: لا ننتظر الشبكة أو قاعدة البيانات قبل متابعة العمل.
+    // استجابة فورية للواجهة مع إظهار حالة الحفظ السحابي بوضوح.
     // تُدمج النقرات المتقاربة، وتُنفّذ الكتابات السحابية بالتسلسل للحفاظ على آخر تعديل.
+    const revision=window.atlasSaveRevision=(window.atlasSaveRevision||0)+1;
+    setAtlasCloudSaveStatus('pending','جارٍ الحفظ السحابي');
     if (!window.sadaCentralSaveScheduled) {
       window.sadaCentralSaveScheduled = true;
       Promise.resolve().then(() => {
         window.sadaCentralSaveScheduled = false;
         const persistCentral = async () => {
+          const taskRevision=window.atlasSaveRevision||revision;
+          setAtlasCloudSaveStatus('pending','جارٍ الحفظ السحابي');
           const {data: authData, error: authError} = await supabaseClient.auth.getSession();
           if (authError) throw authError;
           const userId = authData?.session?.user?.id;
@@ -2929,6 +2947,8 @@ async function save(){
             .upsert({branch_id:ATLAS_BRANCH_ID, id:true, payload, updated_by:userId, updated_at:new Date().toISOString()}, {onConflict:'branch_id,id'});
           if (error) throw error;
           window.atlasLastCentralSaveAt = Date.now();
+          window.atlasCentralSaveError = null;
+          if(taskRevision===(window.atlasSaveRevision||0))setAtlasCloudSaveStatus('saved','تم الحفظ السحابي');
           return true;
         };
         window.sadaCentralSaveQueue = (window.sadaCentralSaveQueue || Promise.resolve())
@@ -2936,6 +2956,7 @@ async function save(){
           .catch(err => {
             console.error('Central save failed:', err);
             window.atlasCentralSaveError = err?.message || 'خطأ اتصال';
+            if(revision===(window.atlasSaveRevision||0))setAtlasCloudSaveStatus('error','تعذر الحفظ السحابي');
             toast('تعذر الحفظ السحابي: ' + window.atlasCentralSaveError);
             return false;
           });
