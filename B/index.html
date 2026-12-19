@@ -1817,6 +1817,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <div class="stat"><span>إجمالي المبالغ المسجلة</span><b id="atlasFullAuditMoney">0</b></div>
  </div>
  <div class="tablewrap"><table><thead><tr><th>القسم / النشاط</th><th>عدد السجلات</th><th>إجمالي الكمية</th><th>إجمالي المبالغ</th><th>آخر تسجيل</th><th>الحالة</th></tr></thead><tbody id="atlasFullAuditBody"></tbody></table></div>
+ <h3 style="margin-top:18px">تفاصيل الأعمال المسجلة خلال فترة الجرد</h3><div class="tablewrap"><table><thead><tr><th>القسم</th><th>التاريخ</th><th>رقم / مرجع</th><th>العميل / الطرف / الموظف</th><th>الكمية</th><th>المبلغ</th><th>المستخدم المسجل</th></tr></thead><tbody id="atlasFullAuditDetails"></tbody></table></div>
  <h3 style="margin-top:18px">جرد البيانات الأساسية الحالية</h3><div class="tablewrap"><table><thead><tr><th>نوع البيانات</th><th>العدد الحالي</th></tr></thead><tbody id="atlasFullAuditMasterData"></tbody></table></div>
  <h3 style="margin-top:18px">ملخص حسابات المستخدمين</h3>
  <div class="tablewrap"><table><thead><tr><th>المستخدم</th><th>عدد العمليات المسجلة</th><th>آخر نشاط</th></tr></thead><tbody id="atlasFullAuditUsers"></tbody></table></div>
@@ -3287,6 +3288,23 @@ function atlasFullAuditRows(module,period,value){
   return period==='monthly'?d.slice(0,7)===value:d===value;
  });
 }
+function atlasFullAuditValue(row,keys){
+ for(const k of keys){const v=row?.[k];if(v!==undefined&&v!==null&&String(v).trim()!=='')return v;}
+ return '';
+}
+function atlasFullAuditDetailRows(modules,period,value){
+ const out=[];
+ modules.forEach(m=>atlasFullAuditRows(m,period,value).forEach(r=>{
+  const date=atlasFullAuditRecordDate(r);
+  const ref=atlasFullAuditValue(r,['orderNo','order_no','receiptNo','receipt_no','invoiceNo','invoice_no','id','reference','documentNo','number','code']);
+  const party=atlasFullAuditValue(r,['customer','customerName','customer_name','supplier','supplierName','supplier_name','employee','employeeName','employee_name','itemName','item_name','name','party','recipient']);
+  const qty=atlasFullAuditQty(r,m.qty);
+  const amount=atlasFullAuditAmount(r,m.amount);
+  const user=atlasFullAuditValue(r,['user','user_name','created_by','createdBy','operator','driver']);
+  out.push({section:m.label,date,ref,party,qty,amount,user:user||'غير محدد'});
+ }));
+ return out.sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,500);
+}
 function renderComprehensiveAudit(){
  const period=$('atlasFullAuditPeriod')?.value||'daily',day=$('atlasFullAuditDay'),month=$('atlasFullAuditMonth');
  if(day&&!day.value)day.value=atlasFullAuditLocalDate();
@@ -3308,7 +3326,13 @@ function renderComprehensiveAudit(){
  if($('atlasFullAuditQty'))$('atlasFullAuditQty').textContent=fmt(qty);
  if($('atlasFullAuditMoney'))$('atlasFullAuditMoney').textContent=fmt(money);
  if($('atlasFullAuditScope'))$('atlasFullAuditScope').textContent='نطاق الجرد: '+(ATLAS_BRANCH_ID==='B'?'الفرع B':'الفرع A')+' — '+(period==='daily'?'اليوم '+value:'الشهر '+value)+' — '+(currentRole==='plant'?'حساب المعمل: العمليات المسموح بها':'حساب '+(currentRole==='manager'?'المدير':'المحاسب')+': الأقسام المتاحة للصلاحية');
- const masterBody=$('atlasFullAuditMasterData');if(masterBody){const masters=[['العملاء','customers'],['السائقون','drivers'],['الآليات والخلاطات','vehicles'],['الموظفون','employees'],['الموردون','suppliers'],['أصناف المخزن','inventory'],['وصفات الخلطات','mixes']];masterBody.innerHTML=masters.map(([label,key])=>'<tr><td>'+label+'</td><td>'+fmt(Array.isArray(data[key])?data[key].length:0)+'</td></tr>').join('');}
+ const masterBody=$('atlasFullAuditMasterData');if(masterBody){const masters=[['العملاء','customers'],['السائقون','drivers'],['الآليات والخلاطات','vehicles'],['الموظفون','employees'],['الموردون','suppliers'],['الحسابات المالية','walletAccounts'],['أصناف المخزن','inventory'],['وصفات الخلطات','mixes']];masterBody.innerHTML=masters.map(([label,key])=>'<tr><td>'+label+'</td><td>'+fmt(Array.isArray(data[key])?data[key].length:0)+'</td></tr>').join('');}
+ const detailBody=$('atlasFullAuditDetails');
+ if(detailBody){
+  const details=atlasFullAuditDetailRows(modules,period,value);
+  detailBody.innerHTML=details.map(r=>'<tr><td>'+esc(r.section)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.ref||'—')+'</td><td>'+esc(r.party||'—')+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.user)+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد تفاصيل مسجلة خلال الفترة المحددة</td></tr>';
+  window.atlasFullAuditDetailRowsLast=details;
+ }
  const userBody=$('atlasFullAuditUsers');
  if(userBody){
   const logs=atlasFullAuditRows({key:'audit'},period,value),byUser=new Map();
@@ -3320,15 +3344,16 @@ function renderComprehensiveAudit(){
 function exportComprehensiveAuditCsv(){
  renderComprehensiveAudit();const rows=window.atlasFullAuditLastRows||[];
  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv='\uFEFF'+[['القسم','عدد السجلات','إجمالي الكمية','إجمالي المبالغ','آخر تسجيل'],...rows.map(r=>[r.label,r.records.length,r.qty,r.amount,r.latest])].map(r=>r.map(cell).join(',')).join('\r\n');
+ const details=window.atlasFullAuditDetailRowsLast||[],csv='\uFEFF'+[['القسم','التاريخ','المرجع','الطرف','الكمية','المبلغ','المستخدم'],...details.map(r=>[r.section,r.date,r.ref,r.party,r.qty,r.amount,r.user])].map(r=>r.map(cell).join(',')).join('\r\n');
  const period=$('atlasFullAuditPeriod')?.value==='monthly'?'monthly':'daily',value=period==='monthly'?($('atlasFullAuditMonth')?.value||'') : ($('atlasFullAuditDay')?.value||'');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ATLAS-Global-Audit-'+period+'-'+value+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function printComprehensiveAudit(){
  renderComprehensiveAudit();const rows=window.atlasFullAuditLastRows||[];
  const body=rows.map(r=>'<tr><td>'+esc(r.label)+'</td><td>'+fmt(r.records.length)+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.latest)+'</td></tr>').join('');
+ const details=window.atlasFullAuditDetailRowsLast||[],detailBody=details.map(r=>'<tr><td>'+esc(r.section)+'</td><td>'+esc(r.date)+'</td><td>'+esc(r.ref||'—')+'</td><td>'+esc(r.party||'—')+'</td><td>'+fmt(r.qty)+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.user)+'</td></tr>').join('');
  const w=window.open('','_blank','width=1100,height=850');if(!w){toast('تعذر فتح نافذة الطباعة');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الجرد الشامل ATLAS</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial;color:#111}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #777;padding:8px;text-align:center}th{background:#e9eef5}.sign{display:flex;justify-content:space-between;margin-top:35px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3 style="text-align:center">كشف الجرد الشامل — '+(ATLAS_BRANCH_ID==='B'?'الفرع B':'الفرع A')+'</h3><p>'+( $('atlasFullAuditPeriod')?.value==='monthly'?'شهري: '+($('atlasFullAuditMonth')?.value||''):'يومي: '+($('atlasFullAuditDay')?.value||''))+'</p><table><thead><tr><th>القسم</th><th>عدد السجلات</th><th>الكمية</th><th>المبالغ</th><th>آخر تسجيل</th></tr></thead><tbody>'+body+'</tbody></table><div class="sign"><span>مسؤول القسم: __________</span><span>المحاسب: __________</span><span>الإدارة: __________</span></div><script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الجرد الشامل ATLAS</title><style>@page{size:A4 landscape;margin:12mm}body{font-family:Tahoma,Arial;color:#111}h2,p{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #777;padding:8px;text-align:center}th{background:#e9eef5}.sign{display:flex;justify-content:space-between;margin-top:35px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3 style="text-align:center">كشف الجرد الشامل — '+(ATLAS_BRANCH_ID==='B'?'الفرع B':'الفرع A')+'</h3><p>'+( $('atlasFullAuditPeriod')?.value==='monthly'?'شهري: '+($('atlasFullAuditMonth')?.value||''):'يومي: '+($('atlasFullAuditDay')?.value||''))+'</p><table><thead><tr><th>القسم</th><th>عدد السجلات</th><th>الكمية</th><th>المبالغ</th><th>آخر تسجيل</th></tr></thead><tbody>'+body+'</tbody></table><h3>تفاصيل السجلات</h3><table><thead><tr><th>القسم</th><th>التاريخ</th><th>المرجع</th><th>الطرف</th><th>الكمية</th><th>المبلغ</th><th>المستخدم</th></tr></thead><tbody>'+detailBody+'</tbody></table><div class="sign"><span>مسؤول القسم: __________</span><span>المحاسب: __________</span><span>الإدارة: __________</span></div><script>window.onload=()=>window.print()<\\/script></body></html>');w.document.close();
 }
 function renderAtlasAuditLog(){
  const rows=Array.isArray(data.audit)?data.audit:[];
