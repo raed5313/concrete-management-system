@@ -3105,6 +3105,11 @@ function openWalletTransaction(){
  });
 }
 
+function atlasOrderDeliveredQty(order){
+ const actual=order?.actualQty;
+ if(String(order?.status||'')==='مكتمل ومجهز'&&actual!==null&&actual!==undefined&&String(actual).trim()!==''&&Number.isFinite(Number(actual)))return Math.max(0,Number(actual));
+ return atlasLoadsForOrder(order).reduce((sum,load)=>sum+(Number(load.qty)||0),0);
+}
 function render(){
 setAtlasDefaultDateRanges();
 // حدّث القسم الظاهر فقط؛ الأقسام الثقيلة تُحدّث عند فتحها بدلاً من إعادة بنائها مع كل تنقّل.
@@ -3149,7 +3154,7 @@ if($('reportQty')) $('reportQty').textContent=fmt(qty)+' m³';
 if($('reportRemaining')) $('reportRemaining').textContent=fmt(Math.max(0,est-qty))+' m³';
 if(atlasPageActive('reports')) renderDetailedReports();
 
-let totalSales = data.orders.reduce((s,o)=>s + ((+o.qty||0) * (+o.price||0)), 0);
+let totalSales = data.orders.reduce((sum,o)=>sum + (atlasOrderDeliveredQty(o) * (Number(o.price)||0)), 0);
 let totalRec = data.receipts.reduce((s,r)=>s + (+r.amount||0), 0);
 let totalExp = data.expenses.reduce((s,e)=>s + (+e.amount||0), 0);
 const execSet=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
@@ -3177,8 +3182,7 @@ if(ledgerSelect){
   const orders=(data.orders||[]).filter(o=>o.customer===name);
   let value=0,paid=0,qty=0;
   orders.forEach(o=>{
-   const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
-   const delivered=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((n,l)=>n+(Number(l.qty)||0),0);
+   const delivered=atlasOrderDeliveredQty(o);
    const orderValue=delivered*(Number(o.price)||0);
    const orderPaid=(data.receipts||[]).filter(r=>r.customer===name&&String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
    qty+=delivered;value+=orderValue;paid+=orderPaid;
@@ -3217,7 +3221,7 @@ if(monthlyRows){
  const now=new Date();const months=[];
  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('ar-IQ',{month:'long',year:'numeric'}),sales:0,received:0,expenses:0});}
  const monthOf=v=>{const m=String(v||'').slice(0,7);return /^\\d{4}-\\d{2}$/.test(m)?m:'';};
- (data.loads||[]).forEach(l=>{const m=months.find(x=>x.key===monthOf(l.date));if(!m)return;const order=(data.orders||[]).find(o=>String(o.no)===String(l.orderNo));if(order)m.sales+=(Number(l.qty)||0)*(Number(order.price)||0);});
+ (data.orders||[]).forEach(order=>{const unitPrice=Number(order.price)||0;atlasLoadsForOrder(order).forEach(load=>{const m=months.find(x=>x.key===monthOf(load.date));if(m)m.sales+=(Number(load.qty)||0)*unitPrice;});});
  (data.receipts||[]).forEach(r=>{const m=months.find(x=>x.key===monthOf(r.date));if(m)m.received+=Number(r.amount)||0;});
  (data.expenses||[]).forEach(e=>{const m=months.find(x=>x.key===monthOf(e.date));if(m)m.expenses+=Number(e.amount)||0;});
  monthlyRows.innerHTML=months.map(m=>'<tr><td>'+esc(m.label)+'</td><td>'+fmt(m.sales)+'</td><td>'+fmt(m.received)+'</td><td>'+fmt(m.expenses)+'</td><td style="font-weight:900">'+fmt(m.received-m.expenses)+'</td></tr>').join('');
