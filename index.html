@@ -3175,7 +3175,7 @@ let isManager = currentRole === 'manager';
 let isPlant = currentRole === 'plant';
 let isAccountant = currentRole === 'accountant';
 const executivePanel=$('managerExecutivePanel');
-if(executivePanel) executivePanel.style.display=isManager?'':'none';
+if(executivePanel) executivePanel.style.display=(isManager || isAccountant)?'':'none';
 
 if($('globalAddOrderBtn')) $('globalAddOrderBtn').style.display = isManager ? 'inline-block' : 'none';
 if($('orderSecAddBtn')) $('orderSecAddBtn').style.display = isManager ? 'inline-block' : 'none';
