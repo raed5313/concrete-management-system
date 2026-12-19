@@ -3462,7 +3462,7 @@ if($(id)){
 $(id).innerHTML=tableRows(data[k],x=>
 `<tr>${fs.map(f=>`<td>${esc(k==='employees'&&f==='advances'?fmt((data.advances||[]).filter(a=>a.employee===x.name).reduce((n,a)=>n+Number(a.remaining??a.amount??0),0)):k==='employees'&&['daily_wage','monthly_salary'].includes(f)?fmt(x[f]):x[f]||'—')}</td>`).join('')}
 <td>${k==='employees'?`<button class="btn primary" onclick="openEmployeeEdit('${esc(x.id)}')">تعديل</button> <button class="btn primary" onclick="openOperationalForm('payroll')">صرف راتب</button> <button class="btn" onclick="openOperationalForm('advances')">سلفة</button>`:k==='invoices'?`<button class="btn gold" onclick="printInvoice('${esc(x.no)}')">طباعة A4</button>`:
-k==='receipts'?((!atlasReceiptOrderMatch(x))?`<button class="btn primary" onclick="openReceiptLinkModal('${esc(x.no)}')">ربط بأمر</button> `:'')+`<button class="btn gold" onclick="printReceipt('${esc(x.no)}')">طباعة السند</button>`:
+k==='receipts'?`<button class="btn primary" onclick="openReceiptLinkModal('${esc(x.no)}')">${atlasReceiptOrderMatch(x)?'تعديل الربط':(x.orderNo?'تسوية الربط':'ربط بأمر')}</button> <button class="btn gold" onclick="printReceipt('${esc(x.no)}')">طباعة السند</button>`:
 k==='inventory' && x.created_at?`<button class="btn" onclick="editOperationalRecord('inventory_items','${esc(x.id)}')">تعديل</button> <button class="btn danger" onclick="deleteOperationalRecord('inventory_items','${esc(x.id)}')">حذف</button>`:((!isAccountant && !isPlant) || (isAccountant && ['drivers','vehicles'].includes(k)))?`<button class="btn danger" onclick="delSimple('${k}','${esc(x.id||x.no)}')">حذف</button>`:'مراقبة'}</td></tr>`
 );
 }
@@ -4553,42 +4553,60 @@ function openInvoiceModal(){
 }
 
 function openReceiptLinkModal(receiptNo){
- if(!['manager','accountant'].includes(currentRole)){toast('صلاحية ربط القبوضات للمدير والمحاسب فقط');return;}
+ if(!['manager','accountant'].includes(currentRole)){toast('صلاحية تسوية القبوضات للمدير والمحاسب فقط');return;}
  const receipt=(data.receipts||[]).find(r=>String(r.no)===String(receiptNo));
  if(!receipt){toast('لم يتم العثور على سند القبض');return;}
- if(atlasReceiptOrderMatch(receipt)){toast('هذا السند مرتبط بأمر تجهيز بالفعل');return;}
  const customer=String(receipt.customer||'').trim();
- if(!customer){toast('لا يمكن ربط سند بلا اسم عميل');return;}
+ if(!customer){toast('لا يمكن تسوية سند بلا اسم عميل');return;}
+ const currentMatch=atlasReceiptOrderMatch(receipt);
  const candidates=(data.orders||[]).filter(o=>String(o.customer||'').trim()===customer);
  const uniqueCandidates=candidates.filter(o=>candidates.filter(x=>String(x.no||'').trim()===String(o.no||'').trim()).length===1);
- if(!uniqueCandidates.length){toast('لا توجد أوامر فريدة لهذا العميل يمكن ربط السند بها');return;}
- openForm('تسوية سند قبض غير مرتبط — رقم '+receipt.no,[
+ const unlinkLabel='— إلغاء ربط السند —';
+ const hasAnyLink=!!String(receipt.orderNo||'').trim();
+ if(!uniqueCandidates.length&&!hasAnyLink){toast('لا توجد أوامر فريدة لهذا العميل يمكن ربط السند بها');return;}
+ const options=[...(hasAnyLink?[unlinkLabel]:[]),...uniqueCandidates.map(o=>String(o.no))];
+ if(!options.length){toast('لا توجد أوامر تجهيز متاحة لهذا العميل');return;}
+ openForm('تسوية سند قبض — رقم '+receipt.no,[
   {name:'customer',label:'العميل',type:'readonly',value:customer},
   {name:'receiptAmount',label:'مبلغ السند (د.ع)',type:'readonly',value:fmt(receipt.amount)},
-  {name:'orderNo',label:'اختر أمر التجهيز المطابق لهذا القبض',required:true,options:['',...uniqueCandidates.map(o=>String(o.no))],placeholder:'— اختر أمر التجهيز —'}
+  {name:'orderNo',label:'أمر التجهيز المرتبط',required:true,options,value:currentMatch?String(currentMatch.no):'',placeholder:'— اختر الأمر —'}
  ],async v=>{
-  const matches=(data.orders||[]).filter(o=>String(o.customer||'').trim()===customer&&String(o.no||'').trim()===String(v.orderNo||'').trim());
-  if(!v.orderNo||matches.length!==1){toast(matches.length>1?'رقم الأمر مكرر لهذا العميل؛ تعذر الربط الآمن':'اختر أمراً صحيحاً لهذا العميل');return;}
-  const order=matches[0];
-  if(atlasReceiptOrderMatch(receipt)){toast('تم ربط هذا السند مسبقاً؛ حدّث الصفحة');return;}
+  const selected=String(v.orderNo||'').trim();
   const previous={orderNo:receipt.orderNo,orderTotal:receipt.orderTotal,orderSite:receipt.orderSite,orderQty:receipt.orderQty};
-  const deliveredQty=atlasOrderDeliveredQty(order);
-  receipt.orderNo=order.no;
-  receipt.orderTotal=deliveredQty*(Number(order.price)||0);
-  receipt.orderSite=order.site||'';
-  receipt.orderQty=deliveredQty;
-  logAction(currentUserName,'ربط سند قبض بأمر تجهيز','سند رقم '+receipt.no+' — العميل '+customer+' — الأمر '+order.no+' — المبلغ '+fmt(receipt.amount));
-  const saved=await save();
-  if(saved===false){
+  let action='',order=null;
+  if(selected===unlinkLabel){
+   if(!hasAnyLink){toast('السند غير مرتبط أصلاً');return;}
+   if(!confirm('تأكيد إلغاء ربط سند القبض رقم '+receipt.no+'؟ سيبقى مبلغ القبض محفوظاً ولن يُحذف من المحفظة.'))return;
+   receipt.orderNo='';
+   delete receipt.orderTotal;delete receipt.orderSite;delete receipt.orderQty;
+   action='إلغاء ربط سند قبض من أمر تجهيز';
+  }else{
+   const matches=(data.orders||[]).filter(o=>String(o.customer||'').trim()===customer&&String(o.no||'').trim()===selected);
+   if(!selected||matches.length!==1){toast(matches.length>1?'رقم الأمر مكرر لهذا العميل؛ تعذر الربط الآمن':'اختر أمراً صحيحاً لهذا العميل');return;}
+   order=matches[0];
+   const deliveredQty=atlasOrderDeliveredQty(order);
+   receipt.orderNo=order.no;
+   receipt.orderTotal=deliveredQty*(Number(order.price)||0);
+   receipt.orderSite=order.site||'';
+   receipt.orderQty=deliveredQty;
+   action=currentMatch?'تغيير أمر سند قبض':'ربط سند قبض بأمر تجهيز';
+  }
+  const auditEntry={timestamp:reportLoadDateTime(new Date().toISOString()),user:currentUserName,action,details:'سند رقم '+receipt.no+' — العميل '+customer+' — '+(order?'الأمر '+order.no:'إلغاء الربط')+' — المبلغ '+fmt(receipt.amount)};
+  data.audit.unshift(auditEntry);
+  if(data.audit.length>100)data.audit.pop();
+  await save();
+  await Promise.resolve();
+  const persisted=await (window.sadaCentralSaveQueue||Promise.resolve(true));
+  if(persisted===false){
    Object.assign(receipt,previous);
-   data.audit.shift();
+   data.audit=data.audit.filter(x=>x!==auditEntry);
    render();
-   toast('تعذر حفظ الربط؛ أُعيدت بيانات السند السابقة');
+   toast('تعذر حفظ التسوية سحابياً؛ أُعيد الربط السابق');
    return;
   }
   render();
   closeModal();
-  toast('تم ربط سند القبض بالأمر '+order.no+' وتحديث كشف الحساب');
+  toast(order?'تم تحديث ربط سند القبض بالأمر '+order.no:'تم إلغاء الربط مع إبقاء مبلغ القبض محفوظاً');
  });
 }
 function openReceiptModal(){
