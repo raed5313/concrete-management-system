@@ -1,9 +1,7 @@
-# Deploy every ATLAS web entry point only after branch B has been synchronized.
+# Deploy once, only after branch B synchronization has completed successfully.
 name: Deploy static content to Pages
 
 on:
-  push:
-    branches: [main]
   workflow_run:
     workflows: ["Sync ATLAS A updates to branch B"]
     types: [completed]
@@ -21,7 +19,7 @@ concurrency:
 jobs:
   deploy:
     # A failed sync must never publish a partially updated set of web links.
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
