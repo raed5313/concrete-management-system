@@ -1638,7 +1638,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </div>
 <button class="btn primary" type="button" style="margin-top:10px" onclick="saveInventoryAudit()">حفظ نتيجة الجرد</button>
 </div>
-<h3>سجل نتائج الجرد</h3>
+<div class="head" style="margin-top:14px"><h3 style="margin:0">سجل نتائج الجرد</h3><button class="btn gold" type="button" onclick="printInventoryAuditReport()">طباعة تقرير الجرد</button></div>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الرصيد المسجل</th><th>الكمية الفعلية</th><th>الفرق</th><th>الحالة</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryAuditsBody"></tbody></table></div>
 <div class="head" style="margin-top:18px"><h3 style="margin:0">أرصدة المخزن الحالية</h3><div class="actions"><button class="btn" type="button" onclick="printInventoryBalanceReport()">طباعة كشف الأرصدة الشامل</button><button class="btn gold" type="button" onclick="printInventoryReorderReport()">طباعة قائمة إعادة الطلب</button></div></div>
 <div class="formgrid" style="margin:10px 0"><div class="field"><label>بحث عن صنف</label><input id="invStockSearch" type="search" placeholder="اسم الصنف أو الرمز أو الموقع" oninput="renderInventoryItemsTable()"></div><div class="field"><label>حالة الرصيد</label><select id="invStockStatus" onchange="renderInventoryItemsTable()"><option value="">كل الأصناف</option><option value="low">يحتاج إعادة طلب</option><option value="empty">نافد</option><option value="ok">متوفر</option></select></div></div>
@@ -4825,6 +4825,15 @@ function updateInventoryAuditDifference(){
  const delta=Number(actual)-Number(system);
  diff.value=(delta>0?'+':'')+String(Number(delta.toFixed(3)));
  diff.style.color=delta<0?'#c62828':delta>0?'#16834a':'#475569';
+}
+
+function printInventoryAuditReport(){
+ const rows=(Array.isArray(data.inventoryAudits)?data.inventoryAudits:[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.createdAt||0)-Number(b.createdAt||0));
+ const shortage=rows.filter(a=>Number(a.difference||0)<0),surplus=rows.filter(a=>Number(a.difference||0)>0),matched=rows.filter(a=>Number(a.difference||0)===0);
+ const body=rows.map((a,n)=>{const d=Number(a.difference||0),status=d<0?'عجز':d>0?'زيادة':'مطابق',color=d<0?'#c62828':d>0?'#16834a':'#475569';return '<tr><td>'+(n+1)+'</td><td>'+esc(a.date||'—')+'</td><td>'+esc(a.itemName||'—')+'</td><td>'+fmt(a.systemQty)+'</td><td>'+fmt(a.actualQty)+'</td><td style="font-weight:800;color:'+color+'">'+(d>0?'+':'')+fmt(d)+'</td><td style="font-weight:800;color:'+color+'">'+status+'</td><td>'+esc(a.notes||'—')+'</td><td>'+esc(a.user||'—')+'</td></tr>';}).join('');
+ const w=window.open('','_blank','width=1100,height=850');if(!w){toast('تعذر فتح الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير الجرد المخزني — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center}.summary{display:flex;justify-content:space-around;gap:8px;margin:16px 0}.summary span{padding:8px;border:1px solid #aaa;border-radius:5px;font-weight:bold}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e9eef5}.sign{display:flex;justify-content:space-between;margin-top:32px}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>تقرير نتائج الجرد المخزني</h3><p>تاريخ الطباعة: '+esc(new Date().toLocaleDateString('en-GB'))+' — التقرير يعرض عمليات الجرد المسجلة ولا يغيّر الأرصدة</p><div class="summary"><span>إجمالي عمليات الجرد: '+fmt(rows.length)+'</span><span>عجز: '+fmt(shortage.length)+'</span><span>زيادة: '+fmt(surplus.length)+'</span><span>مطابق: '+fmt(matched.length)+'</span></div><table><thead><tr><th>#</th><th>التاريخ</th><th>الصنف</th><th>الرصيد المسجل</th><th>الفعلي</th><th>الفرق</th><th>الحالة</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">لا توجد نتائج جرد مسجلة</td></tr>')+'</tbody></table><div class="sign"><span>مسؤول المخزن: __________________</span><span>المحاسب: __________________</span><span>الإدارة: __________________</span></div><script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.close();
 }
 function renderInventoryAudits(){
  const body=$('inventoryAuditsBody');
