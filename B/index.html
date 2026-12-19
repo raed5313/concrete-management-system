@@ -1500,7 +1500,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
  </div>
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
- <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div></div>
+ <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div class="atlas-debt-monitor"><div class="atlas-weekly-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة الموجبة حسب أوامر التجهيز والقبوضات المسجلة</small></div><strong id="atlasDebtTotal">0 د.ع</strong></div><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض</th><th>الرصيد</th><th>آخر قبض</th><th>مدة الرصيد</th></tr></thead><tbody id="atlasDebtRows"><tr><td colspan="6">لا توجد مستحقات مسجلة</td></tr></tbody></table></div></div><div class="atlas-monthly-finance"><div class="atlas-weekly-head"><div><b>الملخص المالي الشهري</b><small>آخر 6 أشهر — المبيعات حسب تاريخ الحمولات والقبوضات والمصروفات حسب تاريخ التسجيل</small></div></div><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>قيمة المجهز</th><th>المقبوض</th><th>المصروفات</th><th>صافي المقبوض بعد المصروفات</th></tr></thead><tbody id="atlasMonthlyRows"><tr><td colspan="5">لا توجد بيانات شهرية</td></tr></tbody></table></div></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3186,6 +3186,41 @@ if(ledgerSelect){
   box.innerHTML='<span>أوامر التجهيز: <b>'+orders.length+'</b></span><span>الكمية المجهزة: <b>'+fmt(qty)+' م³</b></span><span>قيمة المجهز: <b>'+fmt(value)+' د.ع</b></span><span>المقبوض: <b>'+fmt(paid)+' د.ع</b></span><span>الرصيد: <b>'+fmt(value-paid)+' د.ع</b></span>';
  };
  ledgerSelect.onchange=updateLedger;updateLedger();
+}
+// متابعة المستحقات: لا يُفترض وجود تاريخ استحقاق؛ تعرض مدة الرصيد منذ أقدم أمر ما زال له مبلغ متبقٍ.
+const debtRows=$('atlasDebtRows');
+if(debtRows){
+ const customerNames=[...new Set([...(data.orders||[]).map(o=>o.customer),...(data.receipts||[]).map(r=>r.customer)].filter(Boolean))];
+ const debts=customerNames.map(name=>{
+  const orders=(data.orders||[]).filter(o=>o.customer===name);
+  let value=0,paid=0,oldestOpenDate='';
+  orders.forEach(o=>{
+   const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
+   const delivered=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((n,l)=>n+(Number(l.qty)||0),0);
+   const orderValue=delivered*(Number(o.price)||0);
+   const orderPaid=(data.receipts||[]).filter(r=>r.customer===name&&String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
+   value+=orderValue;paid+=orderPaid;
+   if(orderValue-orderPaid>0.009&&o.date){const d=String(o.date).slice(0,10);if(!oldestOpenDate||d<oldestOpenDate)oldestOpenDate=d;}
+  });
+  const lastReceipt=(data.receipts||[]).filter(r=>r.customer===name&&r.date).map(r=>String(r.date).slice(0,10)).sort().pop()||'—';
+  return {name,value,paid,balance:value-paid,oldestOpenDate,lastReceipt};
+ }).filter(x=>x.balance>0.009).sort((a,b)=>b.balance-a.balance);
+ const debtTotal=debts.reduce((n,x)=>n+x.balance,0);
+ execSet('atlasDebtTotal',fmt(debtTotal)+' د.ع');
+ debtRows.innerHTML=debts.length?debts.map(x=>{
+  const days=x.oldestOpenDate?Math.max(0,Math.floor((new Date().setHours(0,0,0,0)-new Date(x.oldestOpenDate+'T00:00:00').getTime())/86400000)):'—';
+  return '<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.value)+'</td><td>'+fmt(x.paid)+'</td><td style="color:#b42318;font-weight:900">'+fmt(x.balance)+'</td><td>'+esc(x.lastReceipt)+'</td><td>'+(days==='—'?'—':fmt(days)+' يوم')+'</td></tr>';
+ }).join(''):'<tr><td colspan="6">لا توجد مستحقات موجبة حالياً</td></tr>';
+}
+const monthlyRows=$('atlasMonthlyRows');
+if(monthlyRows){
+ const now=new Date();const months=[];
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('ar-IQ',{month:'long',year:'numeric'}),sales:0,received:0,expenses:0});}
+ const monthOf=v=>{const m=String(v||'').slice(0,7);return /^\\d{4}-\\d{2}$/.test(m)?m:'';};
+ (data.loads||[]).forEach(l=>{const m=months.find(x=>x.key===monthOf(l.date));if(!m)return;const order=(data.orders||[]).find(o=>String(o.no)===String(l.orderNo));if(order)m.sales+=(Number(l.qty)||0)*(Number(order.price)||0);});
+ (data.receipts||[]).forEach(r=>{const m=months.find(x=>x.key===monthOf(r.date));if(m)m.received+=Number(r.amount)||0;});
+ (data.expenses||[]).forEach(e=>{const m=months.find(x=>x.key===monthOf(e.date));if(m)m.expenses+=Number(e.amount)||0;});
+ monthlyRows.innerHTML=months.map(m=>'<tr><td>'+esc(m.label)+'</td><td>'+fmt(m.sales)+'</td><td>'+fmt(m.received)+'</td><td>'+fmt(m.expenses)+'</td><td style="font-weight:900">'+fmt(m.received-m.expenses)+'</td></tr>').join('');
 }
 const weeklyBars=$('execWeeklyBars');
 if(weeklyBars){
