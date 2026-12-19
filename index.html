@@ -1246,6 +1246,29 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 }
 </style>
 
+
+<style id="atlas-manager-branch-label-static-fix-20261219">
+/* ضمان ظهور شريط الفرع للمدير والمحاسب والمعمل: عنصر ثابت داخل HTML */
+#mainApp aside.side .brand #atlasMainBranchLabel{
+ display:flex!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;order:2!important;flex:0 0 auto!important;
+ align-items:center!important;justify-content:space-between!important;
+ direction:rtl!important;width:100%!important;min-height:48px!important;
+ box-sizing:border-box!important;margin:8px 0 2px!important;padding:0 14px!important;
+ border:1px solid #2459a5!important;border-radius:7px!important;
+ background:#071b3b!important;color:#f4f8ff!important;
+ font:800 16px Tahoma,Arial,sans-serif!important;
+}
+#mainApp aside.side .brand .atlas-brand-mark{order:1!important}
+#mainApp aside.side .brand .atlas-branch-caption{display:none!important}
+#mainApp aside.side .brand #atlasMainBranchLabel::before{
+ content:"▥";font-size:21px;color:#1689ff
+}
+@media(max-width:800px){
+ #mainApp aside.side .brand #atlasMainBranchLabel{font-size:14px!important;min-height:43px!important}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -1312,6 +1335,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <aside class="side">
 <div class="brand">
 <div class="atlas-brand-mark" aria-label="شعار أطلس للكونكريت ATLAS"><img class="atlas-full-logo" src="./atllas-logo.png?v=3" alt="ATLAS أطلس للكونكريت"></div>
+<div id="atlasMainBranchLabel" class="atlas-plant-branch-label">خرسانة A</div>
 
 <div class="atlas-branch-caption" id="atlasBranchCaption" aria-label="ATLAS A"><span class="atlas-branch-a" id="atlasBranchCaptionText">ATLAS A</span><small>اطلس للكونكريت</small></div>
 </div>
