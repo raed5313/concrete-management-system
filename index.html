@@ -1610,6 +1610,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="details" id="atlasInventorySummary" style="margin:12px 0">
 <div class="detail">إجمالي الأصناف<strong id="inventoryItemCount">0</strong></div><div class="detail">أصناف عند الحد الأدنى<strong id="inventoryLowCount">0</strong></div><div class="detail">أصناف نفدت<strong id="inventoryEmptyCount">0</strong></div><div class="detail">حركات الوارد<strong id="inventoryInCount">0</strong></div><div class="detail">حركات الصرف<strong id="inventoryOutCount">0</strong></div>
 </div>
+<div class="panel" id="atlasInventoryPriority" style="margin:12px 0;padding:14px;background:#fffaf0;color:#17212b;border:1px solid #ead9b4"><div class="head"><h3 style="margin:0">أولوية التوريد — تنبيهات المخزون</h3><span class="muted">اقتراحات مبنية على حد إعادة الطلب</span></div><div id="atlasInventoryPriorityBody" class="details" style="margin-top:10px"></div></div>
 <div class="panel" style="margin:12px 0;padding:14px;background:#f7f9fb;color:#17212b">
 <h3 style="margin-top:0">＋ تسجيل حركة مخزنية</h3>
 <div class="formgrid">
@@ -4691,6 +4692,7 @@ function renderInventoryLedger(){
  if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);
  if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
  renderInventoryItemsTable();
+ renderInventoryPriority();
  const reportSelect=$('invReportItem');if(reportSelect){const previous=reportSelect.value;reportSelect.innerHTML='<option value="">كل الأصناف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))reportSelect.value=previous;}
  renderInventoryAudits();
  renderInventoryMovementsReport();
@@ -4705,6 +4707,16 @@ function getInventoryStockRows(){
  .filter(x=>!q||[x.item.name,x.item.code,x.item.category,x.item.location].some(v=>String(v||'').toLocaleLowerCase('ar').includes(q)))
  .filter(x=>!status||x.state===status)
  .sort((a,b)=>({empty:0,low:1,ok:2}[a.state]-{empty:0,low:1,ok:2}[b.state])||String(a.item.name||'').localeCompare(String(b.item.name||''),'ar'));
+}
+
+function renderInventoryPriority(){
+ const host=$('atlasInventoryPriorityBody');if(!host)return;
+ const rows=(Array.isArray(data.inventory)?data.inventory:[]).map(item=>{
+  const balance=atlasInventoryBalance(item),minimum=Math.max(0,Number(item.min)||0);
+  return {item,balance,minimum,shortage:Math.max(0,minimum-balance),state:balance<=0?'نافد':'منخفض'};
+ }).filter(x=>x.shortage>0).sort((a,b)=>b.shortage-a.shortage).slice(0,6);
+ if(!rows.length){host.innerHTML='<div class="detail" style="grid-column:1/-1"><span>حالة المخزون</span><strong style="color:#16834a">جميع الأصناف ضمن الحدود المحددة</strong></div>';return;}
+ host.innerHTML=rows.map(x=>'<div class="detail" style="min-width:180px"><span style="font-weight:800">'+esc(x.item.name||'صنف غير مسمى')+'</span><strong style="color:'+(x.balance<=0?'#c62828':'#b7791f')+'">'+x.state+'</strong><small>الرصيد: '+fmt(x.balance)+' '+esc(x.item.unit||'')+'</small><small>حد الطلب: '+fmt(x.minimum)+' '+esc(x.item.unit||'')+'</small><small style="font-weight:800">الكمية المقترحة لتغطية الحد: '+fmt(x.shortage)+' '+esc(x.item.unit||'')+'</small></div>').join('');
 }
 function renderInventoryItemsTable(){
  const body=$('inventoryItemsBody');if(!body)return;
