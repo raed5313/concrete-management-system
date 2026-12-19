@@ -5935,26 +5935,25 @@ function printCustomerStatement(custName){
  const orders=(data.orders||[]).filter(o=>o.customer===custName);
  const receipts=(data.receipts||[]).filter(r=>r.customer===custName);
  const rows=orders.map(o=>{
-  const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
-  const delivered=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((n,l)=>n+(Number(l.qty)||0),0);
+  const loads=atlasLoadsForOrder(o);
+  const delivered=atlasOrderDeliveredQty(o);
   const total=delivered*(Number(o.price)||0);
   const paid=receipts.filter(r=>String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
   return '<tr><td>'+reportOrderBadge(o)+esc(o.no)+'</td><td>'+esc(dateOnly(o.date))+'</td><td>'+esc(o.site||'—')+'</td><td>'+fmt(delivered)+' m³</td><td>'+fmt(o.price||0)+'</td><td>'+fmt(total)+'</td><td>'+fmt(paid)+'</td><td>'+fmt(total-paid)+'</td></tr>';
  }).join('');
  const deliveredTotal=orders.reduce((n,o)=>{
-  const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
-  return n+(o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((q,l)=>q+(Number(l.qty)||0),0));
+  return n+atlasOrderDeliveredQty(o);
  },0);
  const valueTotal=orders.reduce((n,o)=>{
-  const loads=(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no));
-  const qty=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):loads.reduce((q,l)=>q+(Number(l.qty)||0),0);
+  const qty=atlasOrderDeliveredQty(o);
   return n+qty*(Number(o.price)||0);
  },0);
  const paidTotal=receipts.reduce((n,r)=>n+Number(r.amount||0),0);
  const receiptRows=receipts.map(r=>'<tr><td>'+esc(r.no)+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.orderNo||'—')+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.method||'—')+'</td></tr>').join('');
+ const loadRows=orders.flatMap(o=>atlasLoadsForOrder(o).map(l=>'<tr><td>'+esc(o.no)+'</td><td>'+esc(l.no||l.receiptNo||'—')+'</td><td>'+esc(dateOnly(l.date))+'</td><td>'+esc(l.driver||'—')+'</td><td>'+esc(l.vehicle||'—')+'</td><td>'+fmt(l.qty)+' م³</td></tr>')).join('');
  const w=window.open('','_blank','width=900,height=900');
  if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة كشف الحساب');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب العميل</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{zoom:.92;font-family:Tahoma,Arial;padding:0;color:#111;font-size:12px}h2,h3{ text-align:center;font-size:17px}h4{font-size:13px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #777;padding:7px;font-size:11px;line-height:1.4;text-align:center}th{background:#eee}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.summary div{border:1px solid #aaa;padding:10px;text-align:center;font-weight:bold}</style></head><body>'+atlasDocumentBrand()+'<h3>كشف حساب العميل: '+esc(custName)+'</h3><div class="summary"><div>قيمة المجهز فعلياً<br>'+fmt(valueTotal)+' د.ع</div><div>إجمالي المقبوض<br>'+fmt(paidTotal)+' د.ع</div><div>الرصيد<br>'+fmt(valueTotal-paidTotal)+' د.ع</div></div><h4>أوامر التجهيز — الحساب على الكمية المجهزة فعلياً</h4><table><thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>الموقع</th><th>المجهز</th><th>سعر المتر</th><th>قيمة المجهز</th><th>المقبوض للأمر</th><th>الرصيد</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">لا توجد أوامر لهذا العميل</td></tr>')+'</tbody></table><h4>سندات القبض</h4><table><thead><tr><th>رقم السند</th><th>التاريخ</th><th>رقم الأمر</th><th>المبلغ</th><th>طريقة الدفع</th></tr></thead><tbody>'+(receiptRows||'<tr><td colspan="5">لا توجد سندات قبض</td></tr>')+'</tbody></table><p><b>إجمالي الكمية المجهزة:</b> '+fmt(deliveredTotal)+' m³</p><p><b>عدد أوامر التجهيز:</b> '+orders.length+'</p><p style="font-size:10px;text-align:center">تاريخ إصدار الكشف: '+new Date().toLocaleDateString('ar-IQ')+' — أطلس للكونكريت ATLAS</p><scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300)};<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب العميل</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{zoom:.92;font-family:Tahoma,Arial;padding:0;color:#111;font-size:12px}h2,h3{ text-align:center;font-size:17px}h4{font-size:13px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #777;padding:7px;font-size:11px;line-height:1.4;text-align:center}th{background:#eee}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.summary div{border:1px solid #aaa;padding:10px;text-align:center;font-weight:bold}</style></head><body>'+atlasDocumentBrand()+'<h3>كشف حساب العميل: '+esc(custName)+'</h3><div class="summary"><div>قيمة المجهز فعلياً<br>'+fmt(valueTotal)+' د.ع</div><div>إجمالي المقبوض<br>'+fmt(paidTotal)+' د.ع</div><div>الرصيد<br>'+fmt(valueTotal-paidTotal)+' د.ع</div></div><h4>أوامر التجهيز — الحساب على الكمية المجهزة فعلياً</h4><table><thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>الموقع</th><th>المجهز</th><th>سعر المتر</th><th>قيمة المجهز</th><th>المقبوض للأمر</th><th>الرصيد</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">لا توجد أوامر لهذا العميل</td></tr>')+'</tbody></table><h4>تفاصيل الحمولات لكل أمر</h4><table><thead><tr><th>رقم الأمر</th><th>رقم الحمولة</th><th>التاريخ</th><th>السائق</th><th>الآلية</th><th>الكمية</th></tr></thead><tbody>'+(loadRows||'<tr><td colspan="6">لا توجد حمولات مسجلة</td></tr>')+'</tbody></table><h4>سندات القبض</h4><table><thead><tr><th>رقم السند</th><th>التاريخ</th><th>رقم الأمر</th><th>المبلغ</th><th>طريقة الدفع</th></tr></thead><tbody>'+(receiptRows||'<tr><td colspan="5">لا توجد سندات قبض</td></tr>')+'</tbody></table><p><b>إجمالي الكمية المجهزة:</b> '+fmt(deliveredTotal)+' m³</p><p><b>عدد أوامر التجهيز:</b> '+orders.length+'</p><p style="font-size:10px;text-align:center">تاريخ إصدار الكشف: '+new Date().toLocaleDateString('ar-IQ')+' — أطلس للكونكريت ATLAS</p><scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300)};<\/script></body></html>');
  w.document.body.insertAdjacentHTML('beforeend',atlasManagerSignatureHTML());
   w.document.close();
 }
