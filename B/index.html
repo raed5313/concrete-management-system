@@ -4076,6 +4076,7 @@ function openOperationalForm(type,id){
     Object.assign(stockMove,{itemId:stockItem.id||stockItem.name,itemName:stockItem.name,type:'in',quantity,date:payload.date||new Date().toISOString().slice(0,10),party:payload.shop||'شراء مباشر',reference:payload.receipt_no||('شراء رقم '+purchaseId),notes:'وارد تلقائي من سجل المشتريات',user:currentUserName||'مستخدم النظام'});
    }
    if(old){const idx=data[type].findIndex(x=>x.id===old.id);data[type][idx]=saved;}else data[type].push(saved);
+   if(type==='purchases'){await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;if(window.atlasCentralSaveError)toast('تم حفظ الشراء، لكن تعذر تأكيد تحديث رصيد المخزن سحابياً');}
    const walletAmount=type==='maintenance'?Number(payload.cost||0):type==='spare_parts'?Number(payload.quantity||0)*Number(payload.unit_price||0):type==='payroll'?Number(payload.paid||0):type==='advances'?Number(payload.amount||0):['fuel','purchases'].includes(type)?Number(payload.total||0):0;
    if(walletAmount>0 && ['fuel','purchases','maintenance','spare_parts','payroll','advances'].includes(type)){
     const walletKind=type==='advances'?'withdrawal':'expense';
