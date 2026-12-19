@@ -1187,6 +1187,45 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 }
 </style>
 <!-- ATLAS plant sidebar layout validation 2026-12-19 -->
+
+<style id="atlas-approved-branch-label-and-white-logo-20261219">
+/* اعتماد شريط الفرع الموحد في جميع حسابات أطلس وإعادة خلفية الشعار إلى الأبيض */
+#mainApp aside.side .brand{
+ background:#fff!important;
+ border:1px solid #d7dee7!important;
+ border-radius:12px!important;
+ box-shadow:0 2px 8px rgba(0,0,0,.12)!important;
+ padding:12px!important;
+}
+#mainApp aside.side .brand .atlas-brand-mark{
+ background:#fff!important;
+ border-radius:9px!important;
+ padding:5px!important;
+}
+#mainApp aside.side .brand .atlas-full-logo{
+ background:#fff!important;
+ object-fit:contain!important;
+ filter:none!important;
+ transform:none!important;
+ max-width:190px!important;
+ max-height:112px!important;
+}
+#mainApp aside.side .atlas-branch-caption{display:none!important}
+#mainApp .atlas-plant-branch-label{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ direction:rtl!important;min-height:48px!important;margin:10px 2px 12px!important;
+ padding:0 14px!important;border:1px solid #2459a5!important;border-radius:7px!important;
+ background:#071b3b!important;color:#f4f8ff!important;
+ font:800 16px Tahoma,Arial,sans-serif!important;
+}
+#mainApp .atlas-plant-branch-label::before{
+ content:"▥";font-size:21px;color:#1689ff
+}
+@media(max-width:800px){
+ #mainApp .atlas-plant-branch-label{font-size:14px!important;min-height:43px!important}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -2494,7 +2533,9 @@ if(isPlant){
  return;
 }
 $('mainApp').classList.remove('atlas-plant-role');
-nav.innerHTML = menuList.map(([k,v],i)=>
+nav.innerHTML = `
+ <div class="atlas-plant-branch-label">خرسانة ${ATLAS_BRANCH_ID==='B'?'B':'A'}</div>
+ ` + menuList.map(([k,v],i)=>
 `<button data-page="${k}" class="${i===0?'active':''}">${v}</button>`
 ).join('');
 }
