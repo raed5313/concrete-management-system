@@ -1841,28 +1841,15 @@ body{display:block!important}
 <section id="inventory" class="hidden">
 <div class="panel">
 <div class="head"><h3>المخزن — الأدوات والمواد والقطع الاحتياطية</h3><button class="btn primary" onclick="openInventoryModal()">＋ إضافة صنف للمخزن</button></div>
-<div class="details" id="atlasInventorySummary" style="margin:12px 0">
-<div class="detail">إجمالي الأصناف<strong id="inventoryItemCount">0</strong></div><div class="detail">أصناف عند الحد الأدنى<strong id="inventoryLowCount">0</strong></div><div class="detail">أصناف نفدت<strong id="inventoryEmptyCount">0</strong></div><div class="detail">حركات الوارد<strong id="inventoryInCount">0</strong></div><div class="detail">حركات الصرف<strong id="inventoryOutCount">0</strong></div>
-</div>
-<div class="panel" style="margin:12px 0;padding:14px;background:#f7f9fb;color:#17212b">
-<h3 style="margin-top:0">＋ تسجيل حركة مخزنية</h3>
-<div class="formgrid">
-<div class="field"><label>نوع الحركة</label><select id="invMoveType"><option value="in">وارد إلى المخزن</option><option value="out">صرف من المخزن</option></select></div>
-<div class="field"><label>الصنف</label><select id="invMoveItem"><option value="">اختر الصنف</option></select></div>
-<div class="field"><label>الكمية</label><input id="invMoveQty" type="number" min="0.001" step="0.001" placeholder="الكمية"></div>
-<div class="field"><label>التاريخ</label><input id="invMoveDate" type="date"></div>
-<div class="field"><label>الجهة / المستلم / المورد</label><input id="invMoveParty" placeholder="اسم المستلم أو المورد"></div>
-<div class="field"><label>رقم الوصل / المستند</label><input id="invMoveRef" placeholder="اختياري"></div>
-<div class="field full"><label>ملاحظات وسبب الصرف</label><textarea id="invMoveNotes" rows="2" placeholder="تفاصيل الحركة..."></textarea></div>
-</div>
-<button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement()">حفظ حركة المخزن</button>
-</div>
-<h3>أرصدة المخزن الحالية</h3>
-<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>الإجراءات</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
-<h3 style="margin-top:20px">سجل الوارد والصرف</h3>
-<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة</th><th>المستند</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
-</div>
-</section>
+<div class="details" id="atlasInventorySummary" style="margin:12px 0"><div class="detail">إجمالي الأصناف<strong id="inventoryItemCount">0</strong></div><div class="detail">أصناف عند الحد الأدنى<strong id="inventoryLowCount">0</strong></div><div class="detail">أصناف نفدت<strong id="inventoryEmptyCount">0</strong></div><div class="detail">حركات الوارد<strong id="inventoryInCount">0</strong></div><div class="detail">حركات الصرف<strong id="inventoryOutCount">0</strong></div></div>
+<div class="panel" style="margin:12px 0;padding:14px;background:#f0faf4;color:#17212b;border:1px solid #b9dfc8"><h3 style="margin-top:0;color:#16834a">＋ وارد المخزن — شراء / استلام</h3><div class="formgrid">
+<div class="field"><label>الصنف</label><select id="invInItem"><option value="">اختر الصنف</option></select></div><div class="field"><label>الكمية الواردة</label><input id="invInQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>التاريخ</label><input id="invInDate" type="date"></div><div class="field"><label>المحل / المجهّز</label><input id="invInParty" placeholder="اسم المحل أو المورد"></div><div class="field"><label>رقم الوصل</label><input id="invInRef" placeholder="رقم وصل الشراء"></div><div class="field full"><label>ملاحظات الوارد</label><textarea id="invInNotes" rows="2"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('in')">حفظ الوارد</button></div>
+<div class="panel" style="margin:12px 0;padding:14px;background:#fff7f7;color:#17212b;border:1px solid #efc4c4"><h3 style="margin-top:0;color:#c62828">− صرف من المخزن</h3><div class="formgrid">
+<div class="field"><label>الصنف</label><select id="invOutItem"><option value="">اختر الصنف</option></select></div><div class="field"><label>الكمية المصروفة</label><input id="invOutQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>التاريخ</label><input id="invOutDate" type="date"></div><div class="field"><label>الجهة / المستلم</label><input id="invOutParty" placeholder="اسم المستلم أو القسم أو الآلية"></div><div class="field"><label>رقم مستند الصرف</label><input id="invOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>سبب الصرف وملاحظاته</label><textarea id="invOutNotes" rows="2"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('out')">حفظ الصرف</button></div>
+<h3>أرصدة المخزن الحالية</h3><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>الإجراءات</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+<h3 style="margin-top:20px;color:#16834a">سجل الوارد فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryInBody"></tbody></table></div>
+<h3 style="margin-top:20px;color:#c62828">سجل الصرف فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>المستلم / الجهة</th><th>مستند الصرف</th><th>سبب الصرف</th><th>المستخدم</th></tr></thead><tbody id="inventoryOutBody"></tbody></table></div>
+</div></section>
 
 <!-- الأقسام الإدارية الإضافية -->
 <section id="concrete_returns" class="hidden">
@@ -1900,7 +1887,13 @@ body{display:block!important}
 </div>
 </section>
 
-<section id="fuel" class="hidden"><div class="panel"><div class="head"><h3>إدارة وارد وصرف الوقود والگاز</h3></div><div class="details" id="atlasFuelTotals"><div class="detail">إجمالي الوارد<strong id="fuelInTotal">0 لتر</strong></div><div class="detail">إجمالي المصروف<strong id="fuelOutTotal">0 لتر</strong></div><div class="detail">الرصيد المتبقي<strong id="fuelBalanceTotal">0 لتر</strong></div></div><div class="formgrid" style="margin:14px 0;padding:14px;background:#f7f9fb;color:#17212b;border-radius:10px"><div class="field"><label for="fuelMoveType">نوع الحركة</label><select id="fuelMoveType"><option value="in">وارد / شراء وقود</option><option value="out">صرف إلى آلية</option></select></div><div class="field"><label for="fuelMoveDate">التاريخ</label><input id="fuelMoveDate" type="date"></div><div class="field"><label for="fuelMoveKind">نوع الوقود</label><select id="fuelMoveKind"><option>كاز</option><option>گاز</option><option>ديزل</option><option>بنزين</option><option>أخرى</option></select></div><div class="field"><label for="fuelMoveQty">الكمية (لتر)</label><input id="fuelMoveQty" type="number" min="0.01" step="0.01" placeholder="مثلاً 1000"></div><div class="field"><label for="fuelMoveVehicle">الآلية</label><select id="fuelMoveVehicle"><option value="">اختر الآلية</option></select></div><div class="field"><label for="fuelMoveDriver">اسم السائق</label><select id="fuelMoveDriver"><option value="">اختر السائق</option></select></div><div class="field"><label for="fuelMoveParty">المجهّز / المحل</label><input id="fuelMoveParty" placeholder="اسم المحل عند تسجيل الوارد"></div><div class="field"><label for="fuelMoveRef">رقم الوصل</label><input id="fuelMoveRef" placeholder="رقم الوصل أو المستند"></div><div class="field full"><label for="fuelMoveNotes">ملاحظات</label><textarea id="fuelMoveNotes" rows="2"></textarea></div><div class="field full"><button type="button" class="btn primary" onclick="saveFuelMovement()">حفظ حركة الوقود وتحديث الرصيد</button></div></div><h3>الأرصدة حسب نوع الوقود</h3><div class="tablewrap"><table><thead><tr><th>نوع الوقود</th><th>إجمالي الوارد</th><th>إجمالي الصرف</th><th>المتبقي</th></tr></thead><tbody id="fuelBalancesBody"></tbody></table></div><h3>سجل الوارد والصرف بالتسلسل</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>الآلية</th><th>السائق</th><th>المجهّز / الوصل</th><th>الملاحظات</th></tr></thead><tbody id="fuelMovementsBody"></tbody></table></div></div></section><section id="purchases" class="hidden"><div class="panel"><div class="head"><h3>المشتريات</h3><button class="btn primary" onclick="openOperationalForm('purchases')">＋ إضافة سجل</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المادة / القطعة</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="purchasesBody"></tbody></table></div></div></section>
+<section id="fuel" class="hidden"><div class="panel"><div class="head"><h3>إدارة الوقود والگاز</h3></div><div class="details" id="atlasFuelTotals"><div class="detail">إجمالي الوارد<strong id="fuelInTotal">0 لتر</strong></div><div class="detail">إجمالي المصروف<strong id="fuelOutTotal">0 لتر</strong></div><div class="detail">الرصيد المتبقي<strong id="fuelBalanceTotal">0 لتر</strong></div></div>
+<div class="panel" style="margin:12px 0;padding:14px;background:#f0faf4;color:#17212b;border:1px solid #b9dfc8"><h3 style="margin-top:0;color:#16834a">＋ وارد الوقود / شراء كمية</h3><div class="formgrid"><div class="field"><label>التاريخ</label><input id="fuelInDate" type="date"></div><div class="field"><label>نوع الوقود</label><select id="fuelInKind"><option>كاز</option><option>گاز</option><option>ديزل</option><option>بنزين</option><option>أخرى</option></select></div><div class="field"><label>الكمية الواردة (لتر)</label><input id="fuelInQty" type="number" min="0.01" step="0.01" placeholder="مثلاً 1000"></div><div class="field"><label>المحل / المجهّز</label><input id="fuelInParty" placeholder="اسم المحل أو المجهّز"></div><div class="field"><label>رقم الوصل</label><input id="fuelInRef" placeholder="رقم وصل الشراء"></div><div class="field full"><label>ملاحظات الوارد</label><textarea id="fuelInNotes" rows="2"></textarea></div></div><button type="button" class="btn primary" style="margin-top:10px" onclick="saveFuelMovement('in')">حفظ الوارد</button></div>
+<div class="panel" style="margin:12px 0;padding:14px;background:#fff7f7;color:#17212b;border:1px solid #efc4c4"><h3 style="margin-top:0;color:#c62828">− صرف الوقود إلى الآليات</h3><div class="formgrid"><div class="field"><label>التاريخ</label><input id="fuelOutDate" type="date"></div><div class="field"><label>نوع الوقود</label><select id="fuelOutKind"><option>كاز</option><option>گاز</option><option>ديزل</option><option>بنزين</option><option>أخرى</option></select></div><div class="field"><label>الكمية المصروفة (لتر)</label><input id="fuelOutQty" type="number" min="0.01" step="0.01"></div><div class="field"><label>الآلية</label><select id="fuelOutVehicle"><option value="">اختر الآلية</option></select></div><div class="field"><label>اسم السائق</label><select id="fuelOutDriver"><option value="">اختر السائق</option></select></div><div class="field"><label>رقم مستند الصرف</label><input id="fuelOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>ملاحظات الصرف</label><textarea id="fuelOutNotes" rows="2"></textarea></div></div><button type="button" class="btn primary" style="margin-top:10px" onclick="saveFuelMovement('out')">حفظ الصرف</button></div>
+<h3>الأرصدة حسب نوع الوقود</h3><div class="tablewrap"><table><thead><tr><th>نوع الوقود</th><th>إجمالي الوارد</th><th>إجمالي الصرف</th><th>المتبقي</th></tr></thead><tbody id="fuelBalancesBody"></tbody></table></div>
+<h3 style="margin-top:20px;color:#16834a">سجل وارد الوقود فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>ملاحظات</th></tr></thead><tbody id="fuelInBody"></tbody></table></div>
+<h3 style="margin-top:20px;color:#c62828">سجل صرف الوقود فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>الآلية</th><th>السائق</th><th>مستند الصرف</th><th>ملاحظات</th></tr></thead><tbody id="fuelOutBody"></tbody></table></div>
+</div></section><section id="purchases" class="hidden"><div class="panel"><div class="head"><h3>المشتريات</h3><button class="btn primary" onclick="openOperationalForm('purchases')">＋ إضافة سجل</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المادة / القطعة</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="purchasesBody"></tbody></table></div></div></section>
 <section id="suppliers" class="hidden"><div class="panel"><div class="head"><h3>إدارة الموردين</h3><button class="btn primary" onclick="openOperationalForm('suppliers')">＋ إضافة مورد</button></div><div class="tablewrap"><table><thead><tr><th>اسم المورد</th><th>رقم الهاتف</th><th>العنوان</th><th>الرصيد / الحساب</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="suppliersBody"></tbody></table></div></div></section>
 <section id="supplier_payments" class="hidden"><div class="panel"><div class="head"><h3>دفعات الموردين</h3><button class="btn primary" onclick="openOperationalForm('supplier_payments')">＋ تسجيل دفعة</button></div><p class="muted">تُربط كل دفعة بمورد مسجل وتظهر في كشف حسابه.</p><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المورد</th><th>المبلغ</th><th>طريقة الدفع</th><th>رقم المرجع</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="supplier_paymentsBody"></tbody></table></div></div></section>
 <section id="maintenance" class="hidden"><div class="panel"><div class="head"><h3>صيانة وإصلاح المركبات والمعمل</h3><button class="btn primary" onclick="openOperationalForm('maintenance')">＋ إضافة سجل</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الجهة / الآلية</th><th>نوع العطل</th><th>الإصلاح</th><th>القطع المستخدمة</th><th>الكلفة</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="maintenanceBody"></tbody></table></div></div></section>
@@ -4872,26 +4865,28 @@ function atlasFuelMovements(){if(!Array.isArray(data.fuelMovements))data.fuelMov
 function atlasFuelBalance(kind){return atlasFuelMovements().reduce((n,m)=>n+(m.fuelType===kind?(m.type==='in'?1:-1)*Number(m.quantity||0):0),0);}
 function renderFuelLedger(){
  const moves=atlasFuelMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
- const vehicle=$('fuelMoveVehicle'),driver=$('fuelMoveDriver');
+ const vehicle=$('fuelOutVehicle'),driver=$('fuelOutDriver');
  if(vehicle){const old=vehicle.value;vehicle.innerHTML='<option value="">اختر الآلية</option>'+(data.vehicles||[]).map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>').join('');if((data.vehicles||[]).some(v=>v.name===old))vehicle.value=old;}
  if(driver){const old=driver.value;driver.innerHTML='<option value="">اختر السائق</option>'+(data.drivers||[]).map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>').join('');if((data.drivers||[]).some(v=>v.name===old))driver.value=old;}
- if($('fuelMoveDate')&&!$('fuelMoveDate').value)$('fuelMoveDate').value=new Date().toISOString().slice(0,10);
+ const today=new Date().toISOString().slice(0,10);['fuelInDate','fuelOutDate'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=today;});
  const kinds=['كاز','گاز','ديزل','بنزين','أخرى'],totalIn=moves.filter(x=>x.type==='in').reduce((n,x)=>n+Number(x.quantity||0),0),totalOut=moves.filter(x=>x.type==='out').reduce((n,x)=>n+Number(x.quantity||0),0);
  if($('fuelInTotal'))$('fuelInTotal').textContent=fmt(totalIn)+' لتر';if($('fuelOutTotal'))$('fuelOutTotal').textContent=fmt(totalOut)+' لتر';if($('fuelBalanceTotal'))$('fuelBalanceTotal').textContent=fmt(totalIn-totalOut)+' لتر';
  if($('fuelBalancesBody'))$('fuelBalancesBody').innerHTML=kinds.map(k=>{const ins=moves.filter(x=>x.fuelType===k&&x.type==='in').reduce((n,x)=>n+Number(x.quantity||0),0),outs=moves.filter(x=>x.fuelType===k&&x.type==='out').reduce((n,x)=>n+Number(x.quantity||0),0);return '<tr><td>'+esc(k)+'</td><td>'+fmt(ins)+' لتر</td><td>'+fmt(outs)+' لتر</td><td style="font-weight:900;color:'+(ins-outs<0?'#c62828':'#16834a')+'">'+fmt(ins-outs)+' لتر</td></tr>';}).join('');
- if($('fuelMovementsBody'))$('fuelMovementsBody').innerHTML=moves.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="color:'+(m.type==='in'?'#16834a':'#c62828')+';font-weight:800">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.fuelType||'—')+'</td><td>'+fmt(m.quantity)+' لتر</td><td>'+esc(m.vehicle||'—')+'</td><td>'+esc(m.driver||'—')+'</td><td>'+esc(m.party||'—')+' / '+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد حركات وقود مسجلة</td></tr>';
+ const row=(m,cols)=>'<tr>'+cols.map(k=>'<td>'+esc(m[k]??'—')+'</td>').join('')+'</tr>';
+ if($('fuelInBody'))$('fuelInBody').innerHTML=moves.filter(m=>m.type==='in').map(m=>row(m,['date','fuelType','quantity','party','reference','notes'])).join('')||'<tr><td colspan="6">لا توجد حركات وارد</td></tr>';
+ if($('fuelOutBody'))$('fuelOutBody').innerHTML=moves.filter(m=>m.type==='out').map(m=>row(m,['date','fuelType','quantity','vehicle','driver','reference','notes'])).join('')||'<tr><td colspan="7">لا توجد حركات صرف</td></tr>';
 }
-async function saveFuelMovement(){
+async function saveFuelMovement(type){
  if(!['manager','accountant'].includes(currentRole)){toast('صلاحية إدارة الوقود للمدير والمحاسب فقط');return;}
- const type=$('fuelMoveType')?.value,quantity=Number($('fuelMoveQty')?.value),fuelType=$('fuelMoveKind')?.value,date=$('fuelMoveDate')?.value,vehicle=$('fuelMoveVehicle')?.value||'',driver=$('fuelMoveDriver')?.value||'';
+ type=type==='out'?'out':'in';const prefix=type==='in'?'fuelIn':'fuelOut',quantity=Number($(prefix+'Qty')?.value),fuelType=$(prefix+'Kind')?.value,date=$(prefix+'Date')?.value,vehicle=$(prefix+'Vehicle')?.value||'',driver=$(prefix+'Driver')?.value||'';
  if(!date||!fuelType||!Number.isFinite(quantity)||quantity<=0){toast('أدخل التاريخ ونوع الوقود وكمية صحيحة');return;}
  if(type==='out'&&(!vehicle||!driver)){toast('حدد الآلية واسم السائق عند صرف الوقود');return;}
- if(type==='in'&&(!$('fuelMoveParty')?.value.trim()||!$('fuelMoveRef')?.value.trim())){toast('أدخل اسم المحل أو المجهّز ورقم الوصل للوارد');return;}
+ if(type==='in'&&(!$('fuelInParty')?.value.trim()||!$('fuelInRef')?.value.trim())){toast('أدخل اسم المحل أو المجهّز ورقم الوصل للوارد');return;}
  const balance=atlasFuelBalance(fuelType);if(type==='out'&&quantity>balance){toast('الكمية المطلوبة أكبر من رصيد '+fuelType+' المتوفر ('+fmt(balance)+' لتر)');return;}
- const row={id:'fm_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),type,fuelType,quantity,date,vehicle:type==='out'?vehicle:'',driver:type==='out'?driver:'',party:$('fuelMoveParty')?.value.trim()||'',reference:$('fuelMoveRef')?.value.trim()||'',notes:$('fuelMoveNotes')?.value.trim()||'',user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
+ const row={id:'fm_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),type,fuelType,quantity,date,vehicle:type==='out'?vehicle:'',driver:type==='out'?driver:'',party:type==='in'?$('fuelInParty')?.value.trim()||'':'',reference:$(prefix+'Ref')?.value.trim()||'',notes:$(prefix+'Notes')?.value.trim()||'',user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
  const rows=atlasFuelMovements();rows.unshift(row);renderFuelLedger();await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
  if(window.atlasCentralSaveError){data.fuelMovements=rows.filter(x=>x.id!==row.id);renderFuelLedger();toast('تعذر تأكيد حفظ حركة الوقود سحابياً');return;}
- ['fuelMoveQty','fuelMoveParty','fuelMoveRef','fuelMoveNotes'].forEach(id=>{if($(id))$(id).value='';});renderFuelLedger();toast(type==='in'?'تم تسجيل وارد الوقود وتحديث الرصيد':'تم تسجيل صرف الوقود وتحديث الرصيد');
+ ['Qty','Party','Ref','Notes'].forEach(suffix=>{if($(prefix+suffix))$(prefix+suffix).value='';});renderFuelLedger();toast(type==='in'?'تم تسجيل وارد الوقود وتحديث الرصيد':'تم تسجيل صرف الوقود وتحديث الرصيد');
 }
 function atlasMonthlyAuditSnapshot(month){
  const inMonth=rows=>(rows||[]).filter(x=>String(x.date||x.created_at||x.createdAt||'').slice(0,7)===month);
@@ -4928,36 +4923,27 @@ function atlasInventoryBalance(item){
  return atlasInventoryMovements().filter(m=>String(m.itemId||m.itemName)===String(item.id||item.name)).reduce((v,m)=>v+(m.type==='in'?1:-1)*Number(m.quantity||0),opening);
 }
 function renderInventoryLedger(){
- const items=Array.isArray(data.inventory)?data.inventory:[];
- const moves=atlasInventoryMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
- const select=$('invMoveItem');if(select){const previous=select.value;select.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))select.value=previous;}
- const today=new Date().toISOString().slice(0,10);if($('invMoveDate')&&!$('invMoveDate').value)$('invMoveDate').value=today;
+ const items=Array.isArray(data.inventory)?data.inventory:[],moves=atlasInventoryMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+ ['invInItem','invOutItem'].forEach(id=>{const el=$(id);if(el){const prev=el.value;el.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===prev))el.value=prev;}});
+ const today=new Date().toISOString().slice(0,10);['invInDate','invOutDate'].forEach(id=>{if($(id)&&!$(id).value)$(id).value=today;});
  const low=items.filter(i=>atlasInventoryBalance(i)<=Number(i.min||0)),empty=items.filter(i=>atlasInventoryBalance(i)<=0);
- if($('inventoryItemCount'))$('inventoryItemCount').textContent=fmt(items.length);
- if($('inventoryLowCount'))$('inventoryLowCount').textContent=fmt(low.length);
- if($('inventoryEmptyCount'))$('inventoryEmptyCount').textContent=fmt(empty.length);
- if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);
- if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
+ if($('inventoryItemCount'))$('inventoryItemCount').textContent=fmt(items.length);if($('inventoryLowCount'))$('inventoryLowCount').textContent=fmt(low.length);if($('inventoryEmptyCount'))$('inventoryEmptyCount').textContent=fmt(empty.length);
+ if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
  if($('inventoryBody'))$('inventoryBody').innerHTML=items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.unit||'—')+'</td><td style="font-weight:900;color:'+(atlasInventoryBalance(i)<=0?'#c62828':atlasInventoryBalance(i)<=Number(i.min||0)?'#b7791f':'#16834a')+'">'+fmt(atlasInventoryBalance(i))+'</td><td>'+fmt(i.min||0)+'</td><td><button class="btn" onclick="editOperationalRecord(\'inventory_items\',\''+esc(i.id)+'\')">تعديل الصنف</button></td></tr>').join('')||'<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
- if($('inventoryMovementsBody'))$('inventoryMovementsBody').innerHTML=moves.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد حركات مخزنية مسجلة</td></tr>';
+ const rows=(list,cols,emptyText)=>list.map(m=>'<tr>'+cols.map(k=>'<td>'+esc(m[k]??'—')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+cols.length+'">'+emptyText+'</td></tr>';
+ if($('inventoryInBody'))$('inventoryInBody').innerHTML=rows(moves.filter(m=>m.type==='in'),['date','itemName','quantity','party','reference','notes','user'],'لا توجد حركات وارد');
+ if($('inventoryOutBody'))$('inventoryOutBody').innerHTML=rows(moves.filter(m=>m.type==='out'),['date','itemName','quantity','party','reference','notes','user'],'لا توجد حركات صرف');
 }
-async function saveInventoryMovement(){
+async function saveInventoryMovement(type){
  if(!['manager','accountant'].includes(currentRole)){toast('صلاحية تسجيل حركات المخزن للمدير والمحاسب فقط');return;}
- const item=(data.inventory||[]).find(i=>String(i.id||i.name)===$('invMoveItem')?.value);
- const type=$('invMoveType')?.value,quantity=Number($('invMoveQty')?.value),date=$('invMoveDate')?.value;
- if(!item){toast('اختر صنفاً مسجلاً أولاً');return;}
- if(!Number.isFinite(quantity)||quantity<=0){toast('أدخل كمية صحيحة أكبر من صفر');return;}
- if(!date){toast('حدد تاريخ الحركة');return;}
- const balance=atlasInventoryBalance(item);
- if(type==='out'&&quantity>balance){toast('الكمية المطلوبة أكبر من الرصيد المتوفر ('+fmt(balance)+' '+(item.unit||'')+')');return;}
- const movement={id:'im_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),itemId:item.id||item.name,itemName:item.name,type,quantity,date,party:$('invMoveParty').value.trim(),reference:$('invMoveRef').value.trim(),notes:$('invMoveNotes').value.trim(),user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
- const rows=atlasInventoryMovements();rows.unshift(movement);
- logAction(currentUserName||'مستخدم النظام',type==='in'?'وارد مخزني':'صرف مخزني',item.name+' — '+quantity+' '+(item.unit||''));
- renderInventoryLedger();render();
+ type=type==='out'?'out':'in';const prefix=type==='in'?'invIn':'invOut',item=(data.inventory||[]).find(i=>String(i.id||i.name)===$(prefix+'Item')?.value),quantity=Number($(prefix+'Qty')?.value),date=$(prefix+'Date')?.value;
+ if(!item){toast('اختر صنفاً مسجلاً أولاً');return;}if(!Number.isFinite(quantity)||quantity<=0){toast('أدخل كمية صحيحة أكبر من صفر');return;}if(!date){toast('حدد تاريخ الحركة');return;}
+ const balance=atlasInventoryBalance(item);if(type==='out'&&quantity>balance){toast('الكمية المطلوبة أكبر من الرصيد المتوفر ('+fmt(balance)+' '+(item.unit||'')+')');return;}
+ const movement={id:'im_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),itemId:item.id||item.name,itemName:item.name,type,quantity,date,party:$(prefix+'Party')?.value.trim()||'',reference:$(prefix+'Ref')?.value.trim()||'',notes:$(prefix+'Notes')?.value.trim()||'',user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
+ const rows=atlasInventoryMovements();rows.unshift(movement);logAction(currentUserName||'مستخدم النظام',type==='in'?'وارد مخزني':'صرف مخزني',item.name+' — '+quantity+' '+(item.unit||''));renderInventoryLedger();render();
  await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
  if(window.atlasCentralSaveError){data.inventoryMovements=rows.filter(x=>x.id!==movement.id);renderInventoryLedger();render();toast('تعذر تأكيد حفظ حركة المخزن سحابياً');return;}
- ['invMoveQty','invMoveParty','invMoveRef','invMoveNotes'].forEach(id=>{if($(id))$(id).value='';});
- toast(type==='in'?'تم تسجيل الوارد وتحديث الرصيد':'تم تسجيل الصرف وتحديث الرصيد');
+ ['Qty','Party','Ref','Notes'].forEach(suffix=>{if($(prefix+suffix))$(prefix+suffix).value='';});toast(type==='in'?'تم تسجيل الوارد وتحديث الرصيد':'تم تسجيل الصرف وتحديث الرصيد');
 }
 function openInventoryModal(){
  if(!['manager','accountant'].includes(currentRole)){toast('المخزون غير متاح لصلاحيتك');return;}
