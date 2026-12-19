@@ -1507,6 +1507,22 @@ body{overscroll-behavior-y:auto}
  #mainApp>.main{min-height:0!important}
 }
 </style>
+
+<style id="atlas-actually-fixed-sidebar-20261219">
+/* تثبيت القائمة خارج تدفق الصفحة حتى لا تتحرك عند تمرير المحتوى */
+@media(min-width:801px){
+ #mainApp.app{display:block!important;position:relative!important;min-height:100vh!important;min-height:100dvh!important}
+ #mainApp>aside.side{position:fixed!important;top:0!important;right:0!important;bottom:0!important;left:auto!important;width:250px!important;min-width:250px!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;overflow:hidden!important;z-index:1000!important}
+ #mainApp>aside.side>nav#nav{max-height:none!important;height:auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important}
+ #mainApp>main.main{display:block!important;width:auto!important;min-width:0!important;margin:0 250px 0 0!important}
+}
+@media(max-width:800px){
+ #mainApp.app{display:block!important;position:relative!important;min-height:100vh!important;min-height:100dvh!important}
+ #mainApp>aside.side{position:fixed!important;top:0!important;right:0!important;left:0!important;bottom:auto!important;width:100%!important;min-width:0!important;height:44vh!important;height:44dvh!important;max-height:44vh!important;max-height:44dvh!important;min-height:0!important;overflow:hidden!important;z-index:1000!important}
+ #mainApp>aside.side>nav#nav{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;height:auto!important;max-height:19vh!important;max-height:19dvh!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important}
+ #mainApp>main.main{display:block!important;width:100%!important;min-width:0!important;margin:44vh 0 0!important;margin:44dvh 0 0!important;padding:12px 10px 24px!important}
+}
+</style>
 </head>
 <body class="atlas-session-checking">
 
