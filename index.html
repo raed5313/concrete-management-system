@@ -1701,7 +1701,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 </div>
 </section>
 
-<section id="fuel" class="hidden"><div class="panel"><div class="head"><h3>الوقود والگاز</h3><button class="btn primary" onclick="openOperationalForm('fuel')">＋ تسجيل وارد / صرف</button></div><div id="fuelBalanceSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0"></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>السيارة</th><th>رقم السيارة</th><th>السائق</th><th>سعر الوحدة</th><th>الإجمالي</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="fuelBody"></tbody></table></div></div></section>
+<section id="fuel" class="hidden"><div class="panel"><div class="head"><h3>الوقود والگاز</h3><button class="btn primary" onclick="openOperationalForm('fuel')">＋ تسجيل وارد / صرف</button></div><div id="fuelBalanceSummary" class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:12px 0"></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>السيارة</th><th>رقم السيارة</th><th>السائق</th><th>سعر الوحدة</th><th>الإجمالي</th><th>رقم المستند</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="fuelBody"></tbody></table></div></div></section>
 <section id="purchases" class="hidden"><div class="panel"><div class="head"><h3>المشتريات</h3><button class="btn primary" onclick="openOperationalForm('purchases')">＋ إضافة سجل</button></div><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المادة / القطعة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المجهّز</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="purchasesBody"></tbody></table></div></div></section>
 <section id="suppliers" class="hidden"><div class="panel"><div class="head"><h3>إدارة الموردين</h3><button class="btn primary" onclick="openOperationalForm('suppliers')">＋ إضافة مورد</button></div><div class="tablewrap"><table><thead><tr><th>اسم المورد</th><th>رقم الهاتف</th><th>العنوان</th><th>الرصيد / الحساب</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="suppliersBody"></tbody></table></div></div></section>
 <section id="supplier_payments" class="hidden"><div class="panel"><div class="head"><h3>دفعات الموردين</h3><button class="btn primary" onclick="openOperationalForm('supplier_payments')">＋ تسجيل دفعة</button></div><p class="muted">تُربط كل دفعة بمورد مسجل وتظهر في كشف حسابه.</p><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>المورد</th><th>المبلغ</th><th>طريقة الدفع</th><th>رقم المرجع</th><th>ملاحظات</th><th>الإجراءات</th></tr></thead><tbody id="supplier_paymentsBody"></tbody></table></div></div></section>
@@ -3761,7 +3761,7 @@ if(unlinkedReceiptBox){
 
 const operationalConfig = {
  concrete_returns:{title:'تسجيل راجع كونكريت',fields:[['date','التاريخ','date'],['resistance','المقاومة'],['supplied_to','مجهّز إلى الزبون'],['returned_from','مسترجع من الزبون'],['quantity','المقدار المسترجع (م³)','number'],['driver_vehicle','السائق / رقم الخلاطة'],['notes','ملاحظات','textarea']]},
- fuel:{title:'تسجيل وارد / صرف وقود أو كاز',fields:[['movement_type','نوع الحركة',['وارد','صرف']],['date','التاريخ','date'],['fuel_type','نوع الوقود',['گاز','كاز','بنزين','ديزل','أخرى']],['quantity','الكمية (لتر)','number'],['vehicle','السيارة (عند الصرف)'],['vehicle_no','رقم السيارة'],['driver','اسم السائق'],['unit_price','سعر اللتر','number'],['total','الإجمالي','number'],['reference','رقم وصل التوريد / مستند الصرف'],['notes','تفاصيل وملاحظات','textarea']]},
+ fuel:{title:'تسجيل وارد / صرف وقود أو كاز',fields:[['movement_type','نوع الحركة',['وارد','صرف']],['date','التاريخ','date'],['fuel_type','نوع الوقود',['گاز','كاز','بنزين','ديزل','أخرى']],['quantity','الكمية (لتر)','number'],['vehicle','السيارة (عند الصرف)'],['vehicle_number','رقم السيارة'],['driver','اسم السائق'],['unit_price','سعر اللتر','number'],['total','الإجمالي','number'],['reference','رقم وصل التوريد / مستند الصرف'],['notes','تفاصيل وملاحظات','textarea']]},
  purchases:{title:'تسجيل مشتريات',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['item','المادة / القطعة'],['quantity','الكمية (حسب وحدة الصنف المختار)','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['supplier','المجهّز'],['add_to_inventory','إضافة الكمية إلى المخزن؟',['لا','نعم']],['inventory_item_id','صنف المخزن المطابق والوحدة'],['notes','ملاحظات','textarea']]},
  maintenance:{title:'تسجيل صيانة وإصلاح',fields:[['date','التاريخ','date'],['asset','المركبة / معدّة المعمل'],['fault','نوع العطل'],['repair','تفاصيل الإصلاح','textarea'],['parts','القطع المستخدمة','textarea'],['cost','الكلفة','number'],['notes','ملاحظات','textarea']]},
  spare_parts:{title:'تسجيل قطعة غيار',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['name','اسم القطعة'],['part_no','رقم القطعة'],['unit','الوحدة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['supplier','المجهّز'],['notes','ملاحظات','textarea']]},
@@ -3891,7 +3891,7 @@ function renderOperationalTables(canManage){
     const card=cardFields.map(([label,value])=>'<div class="atlas-payroll-field '+(label==='صافي المستحق'?'atlas-payroll-net':'')+'"><strong>'+esc(label)+'</strong><span>'+esc(value??'—')+(String(label).includes('راتب')||['المكافآت','السلف المستقطعة','الغرامات','صافي المستحق','المبلغ المستلم','المتبقي'].includes(label)?' د.ع':'')+'</span></div>').join('');
     return '<tr class="atlas-payroll-row"><td colspan="'+(fields.length+1)+'"><article class="atlas-payroll-card">'+card+'<div class="atlas-payroll-actions">'+actions+'</div></article></td></tr>';
    }
-   const cells=type==='fuel'?['date','movement_type','fuel_type','quantity','vehicle','vehicle_no','driver','unit_price','total','notes'].map(key=>'<td>'+esc(r[key]??'—')+'</td>').join(''):fields.map(([key])=>'<td>'+esc(r[key]??'—')+'</td>').join('');
+   const cells=type==='fuel'?['date','movement_type','fuel_type','quantity','vehicle','vehicle_number','driver','unit_price','total','reference','notes'].map(key=>'<td>'+esc(r[key]??'—')+'</td>').join(''):fields.map(([key])=>'<td>'+esc(r[key]??'—')+'</td>').join('');
    return '<tr>'+cells+'<td><div class="actions">'+actions+'</div></td></tr>';
   },fields.length+1);
  });
@@ -3905,7 +3905,7 @@ function operationalFormFields(type,record={}){
     name==='employee'?['',...(data.employees||[]).map(e=>e.name)]:
     name==='supplier'?['',...(data.suppliers||[]).map(e=>e.name)]:
     ['driver','driver_name','السائق'].includes(name)?['',...(data.drivers||[]).map(e=>e.name)]:
-    ['vehicle','vehicle_no','asset','المركبة','رقم الآلية'].includes(name)?['',...(data.vehicles||[]).map(e=>e.name)]:
+    ['vehicle','vehicle_number','asset','المركبة','رقم الآلية'].includes(name)?['',...(data.vehicles||[]).map(e=>e.name)]:
     undefined,
   required:['date','item','name','quantity','employee','status','month'].includes(name) || (type==='inventory_items' && ['category','unit'].includes(name)) || (type==='concrete_returns' && ['resistance','supplied_to','returned_from'].includes(name)),
   value:record[name]??(name==='date'?new Date().toISOString().slice(0,10):name==='add_to_inventory'?'لا':'')
@@ -3942,8 +3942,8 @@ function openOperationalForm(type,id){
     if(!['وارد','صرف'].includes(payload.movement_type))throw new Error('اختر نوع حركة الوقود');
     if(!Number.isFinite(payload.quantity)||payload.quantity<=0)throw new Error('أدخل كمية وقود أكبر من صفر');
     if(payload.movement_type==='صرف'){
-      payload.vehicle=String(payload.vehicle||'').trim();payload.vehicle_no=String(payload.vehicle_no||'').trim();payload.driver=String(payload.driver||'').trim();
-      if(!payload.vehicle||!payload.vehicle_no||!payload.driver)throw new Error('عند صرف الوقود يجب تسجيل السيارة ورقمها واسم السائق');
+      payload.vehicle=String(payload.vehicle||'').trim();payload.vehicle_number=String(payload.vehicle_number||'').trim();payload.driver=String(payload.driver||'').trim();
+      if(!payload.vehicle||!payload.vehicle_number||!payload.driver)throw new Error('عند صرف الوقود يجب تسجيل السيارة ورقمها واسم السائق');
       const balance=atlasFuelBalances()[String(payload.fuel_type||'غير محدد')]?.balance||0;
       const available=balance+(old&&atlasFuelMovementType(old)==='out'&&String(old.fuel_type||'غير محدد')===String(payload.fuel_type||'غير محدد')?Number(old.quantity||0):0);
       if(payload.quantity>available)throw new Error('الكمية المطلوبة أكبر من الرصيد المتوفر ('+fmt(available)+' لتر)');
