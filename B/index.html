@@ -3238,11 +3238,13 @@ function atlasFullAuditLocalDate(){
  const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function atlasFullAuditRecordDate(row){
- const raw=row?.date||row?.created_at||row?.createdAt||row?.timestamp||row?.payment_date||row?.created||'';
+ const raw=String(row?.date||row?.created_at||row?.createdAt||row?.timestamp||row?.payment_date||row?.created||'').trim();
  if(!raw)return '';
- const text=String(raw);
- if(/^\d{4}-\d{2}-\d{2}/.test(text))return text.slice(0,10);
- const d=new Date(text);return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ let m=raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+ if(m)return m[1]+'-'+m[2]+'-'+m[3];
+ m=raw.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})/);
+ if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');
+ const d=new Date(raw);return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
 function atlasFullAuditAmount(row,keys){
  for(const k of keys){if(row?.[k]!==undefined&&row?.[k]!==null&&String(row[k]).trim()!==''){const n=Number(row[k]);if(Number.isFinite(n))return n;}}
