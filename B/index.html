@@ -1640,7 +1640,19 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <h3>سجل نتائج الجرد</h3>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الرصيد المسجل</th><th>الكمية الفعلية</th><th>الفرق</th><th>الحالة</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryAuditsBody"></tbody></table></div>
 <h3>أرصدة المخزن الحالية</h3>
-<div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>رمز الصنف</th><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>موقع التخزين</th><th>الإجراءات</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>التصنيف</th><th>رمز الصنف</th><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>حد إعادة الطلب</th><th>موقع التخزين</th><th>الإجراءات</th></tr></thead><tbody id="inventoryItemsBody"></tbody></table></div>
+<div class="panel" style="margin-top:16px;padding:14px;background:#f7f9fb;color:#17212b">
+<div class="head"><h3 style="margin:0">تقارير حركة المخزن</h3><div class="actions"><button class="btn" type="button" onclick="renderInventoryMovementsReport()">عرض النتائج</button><button class="btn gold" type="button" onclick="printInventoryMovementsReport()">طباعة الكشف</button></div></div>
+<div class="formgrid">
+<div class="field"><label>من تاريخ</label><input type="date" id="invReportFrom"></div>
+<div class="field"><label>إلى تاريخ</label><input type="date" id="invReportTo"></div>
+<div class="field"><label>الصنف</label><select id="invReportItem"><option value="">كل الأصناف</option></select></div>
+<div class="field"><label>نوع الحركة</label><select id="invReportType"><option value="">كل الحركات</option><option value="in">وارد</option><option value="out">صرف</option></select></div>
+<div class="field full"><label>بحث في الجهة أو رقم المستند أو الملاحظات أو المستخدم</label><input type="search" id="invReportSearch" placeholder="اكتب كلمة للبحث"></div>
+</div>
+<div class="details" style="margin:12px 0"><div class="detail">عدد الحركات<strong id="invReportCount">0</strong></div><div class="detail">إجمالي الوارد<strong id="invReportInTotal">0</strong></div><div class="detail">إجمالي الصرف<strong id="invReportOutTotal">0</strong></div><div class="detail">صافي الحركة<strong id="invReportNet">0</strong></div></div>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>رقم المستند</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
+</div>
 </div>
 </section>
 
@@ -4647,17 +4659,50 @@ function renderInventoryLedger(){
  const moves=atlasInventoryMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
  const select=$('invMoveItem');if(select){const previous=select.value;select.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))select.value=previous;}
  const auditSelect=$('invAuditItem');if(auditSelect){const previous=auditSelect.value;auditSelect.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))auditSelect.value=previous;else auditSelect.value='';}
+ const today=new Date().toISOString().slice(0,10);
  if($('invAuditDate')&&!$('invAuditDate').value)$('invAuditDate').value=today;
- const today=new Date().toISOString().slice(0,10);if($('invMoveDate')&&!$('invMoveDate').value)$('invMoveDate').value=today;
+ if($('invMoveDate')&&!$('invMoveDate').value)$('invMoveDate').value=today;
  const low=items.filter(i=>atlasInventoryBalance(i)<=Number(i.min||0)),empty=items.filter(i=>atlasInventoryBalance(i)<=0);
  if($('inventoryItemCount'))$('inventoryItemCount').textContent=fmt(items.length);
  if($('inventoryLowCount'))$('inventoryLowCount').textContent=fmt(low.length);
  if($('inventoryEmptyCount'))$('inventoryEmptyCount').textContent=fmt(empty.length);
  if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);
  if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
- if($('inventoryBody'))$('inventoryBody').innerHTML=items.map(i=>`<tr><td>${esc(i.category||'—')}</td><td>${esc(i.code||'—')}</td><td>${esc(i.name)}</td><td>${esc(i.unit||'—')}</td><td style="font-weight:900;color:${atlasInventoryBalance(i)<=0?'#c62828':atlasInventoryBalance(i)<=Number(i.min||0)?'#b7791f':'#16834a'}">${fmt(atlasInventoryBalance(i))}</td><td>${fmt(i.min||0)}</td><td>${esc(i.location||'—')}</td><td><button class="btn" onclick="editOperationalRecord('inventory_items','${esc(i.id)}')">تعديل الصنف</button></td></tr>`).join('')||'<tr><td colspan="8">لا توجد أصناف مسجلة</td></tr>';
+ if($('inventoryItemsBody'))$('inventoryItemsBody').innerHTML=items.map(i=>`<tr><td>${esc(i.category||'—')}</td><td>${esc(i.code||'—')}</td><td>${esc(i.name)}</td><td>${esc(i.unit||'—')}</td><td style="font-weight:900;color:${atlasInventoryBalance(i)<=0?'#c62828':atlasInventoryBalance(i)<=Number(i.min||0)?'#b7791f':'#16834a'}">${fmt(atlasInventoryBalance(i))}</td><td>${fmt(i.min||0)}</td><td>${esc(i.location||'—')}</td><td><button class="btn" onclick="editOperationalRecord('inventory_items','${esc(i.id)}')">تعديل الصنف</button></td></tr>`).join('')||'<tr><td colspan="8">لا توجد أصناف مسجلة</td></tr>';
+ const reportSelect=$('invReportItem');if(reportSelect){const previous=reportSelect.value;reportSelect.innerHTML='<option value="">كل الأصناف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))reportSelect.value=previous;}
  renderInventoryAudits();
- if($('inventoryMovementsBody'))$('inventoryMovementsBody').innerHTML=moves.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد حركات مخزنية مسجلة</td></tr>';
+ renderInventoryMovementsReport();
+}
+
+function getInventoryMovementReportRows(){
+ const from=$('invReportFrom')?.value||'',to=$('invReportTo')?.value||'',itemId=$('invReportItem')?.value||'',type=$('invReportType')?.value||'',q=String($('invReportSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ return atlasInventoryMovements().filter(m=>{
+  const d=String(m.date||'').slice(0,10);
+  if(from&&d<from)return false;if(to&&d>to)return false;
+  if(itemId&&String(m.itemId||m.itemName)!==itemId)return false;
+  if(type&&m.type!==type)return false;
+  if(q&&!['itemName','party','reference','notes','user'].some(k=>String(m[k]||'').toLocaleLowerCase('ar').includes(q)))return false;
+  return true;
+ }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||Number(a.createdAt||0)-Number(b.createdAt||0));
+}
+function renderInventoryMovementsReport(){
+ const rows=getInventoryMovementReportRows(),body=$('inventoryMovementsBody');
+ const incoming=rows.filter(m=>m.type==='in').reduce((n,m)=>n+Number(m.quantity||0),0),outgoing=rows.filter(m=>m.type==='out').reduce((n,m)=>n+Number(m.quantity||0),0);
+ if($('invReportCount'))$('invReportCount').textContent=fmt(rows.length);
+ if($('invReportInTotal'))$('invReportInTotal').textContent=fmt(incoming);
+ if($('invReportOutTotal'))$('invReportOutTotal').textContent=fmt(outgoing);
+ if($('invReportNet'))$('invReportNet').textContent=fmt(incoming-outgoing);
+ if(body)body.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8" style="text-align:center;padding:18px">لا توجد حركات مطابقة للبحث</td></tr>';
+}
+function printInventoryMovementsReport(){
+ const rows=getInventoryMovementReportRows();
+ const from=$('invReportFrom')?.value||'كل التواريخ',to=$('invReportTo')?.value||'حتى الآن';
+ const incoming=rows.filter(m=>m.type==='in').reduce((n,m)=>n+Number(m.quantity||0),0),outgoing=rows.filter(m=>m.type==='out').reduce((n,m)=>n+Number(m.quantity||0),0);
+ const body=rows.map((m,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(m.date||'—')+'</td><td style="color:'+(m.type==='in'?'#16834a':'#c62828')+';font-weight:800">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('');
+ const w=window.open('','_blank','width=1100,height=850');
+ if(!w){toast('تعذر فتح الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حركة المخزن — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center;margin:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e8edf4;font-weight:800}.summary{display:flex;justify-content:space-around;margin:14px 0;font-weight:bold}.foot{margin-top:24px;display:flex;justify-content:space-between}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>ATLAS CONCRETE</h3><h3>كشف حركة المخزن (الوارد والصرف)</h3><p>الفترة: '+esc(from)+' — '+esc(to)+'</p><div class="summary"><span>عدد الحركات: '+fmt(rows.length)+'</span><span>إجمالي الوارد: '+fmt(incoming)+'</span><span>إجمالي الصرف: '+fmt(outgoing)+'</span><span>الصافي: '+fmt(incoming-outgoing)+'</span></div><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>المستند</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">لا توجد حركات</td></tr>')+'</tbody></table><div class="foot"><span>توقيع أمين المخزن: ....................</span><span>توقيع الإدارة: ....................</span></div><script>window.onload=()=>window.print();<\/script></body></html>');
+ w.document.close();
 }
 async function saveInventoryMovement(){
  if(!['manager','accountant'].includes(currentRole)){toast('صلاحية تسجيل حركات المخزن للمدير والمحاسب فقط');return;}
