@@ -1270,6 +1270,37 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 }
 </style>
 
+
+<style id="atlas-executive-dashboard-upgrade-20261219">
+#dashboard .atlas-executive-panel{background:#fff!important;color:#17212b!important;border:1px solid #dbe3eb!important;border-radius:16px!important;padding:17px!important;margin:0 0 14px!important;box-shadow:0 5px 18px rgba(15,35,55,.06)!important}
+#dashboard .atlas-executive-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}
+#dashboard .atlas-executive-heading h3{margin:3px 0 2px!important;color:#142b43!important;font-size:18px!important}
+#dashboard .atlas-executive-heading p{margin:0!important;color:#64748b!important;font-size:12px!important}
+#dashboard .atlas-eyebrow{font-size:9px;font-weight:900;letter-spacing:1.5px;color:#178477!important}
+#dashboard .atlas-live-indicator{display:flex;align-items:center;gap:6px;color:#18764e!important;background:#eaf8f0;border:1px solid #c8ead5;border-radius:20px;padding:6px 10px;font-size:10px;white-space:nowrap}
+#dashboard .atlas-live-indicator i{width:7px;height:7px;border-radius:50%;background:#20a464;box-shadow:0 0 0 3px #20a46422}
+#dashboard .atlas-executive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#dashboard .atlas-executive-card{min-width:0;background:#f7f9fc!important;border:1px solid #e4eaf1!important;border-radius:12px;padding:13px!important;display:flex;flex-direction:column;gap:6px}
+#dashboard .atlas-executive-card span{font-size:11px;color:#5d6b7b!important;font-weight:700}
+#dashboard .atlas-executive-card strong{font-size:clamp(16px,2.3vw,23px);line-height:1.35;color:#173c5c!important;direction:ltr;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#dashboard .atlas-executive-card:nth-child(2) strong{color:#13805e!important}
+#dashboard .atlas-executive-card:nth-child(3) strong{color:#bd6b22!important}
+#dashboard .atlas-executive-card:nth-child(4) strong{color:#7b4da3!important}
+#dashboard .atlas-executive-card small{font-size:10px;color:#8491a0!important}
+#dashboard .atlas-executive-bottom{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+#dashboard .atlas-progress-card{background:#f8fafc;border:1px solid #e4eaf1;border-radius:12px;padding:13px}
+#dashboard .atlas-progress-title{display:flex;justify-content:space-between;align-items:center;color:#30465a;font-size:12px;font-weight:800;margin-bottom:10px}
+#dashboard .atlas-progress-title strong{color:#16806d;font-size:15px}
+#dashboard .atlas-progress-track{height:9px;background:#e5ebf1;border-radius:20px;overflow:hidden;margin-bottom:8px}
+#dashboard .atlas-progress-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#159b79,#42b98b);border-radius:20px;transition:width .35s ease}
+#dashboard .atlas-progress-card small{font-size:10px;color:#718096}
+#dashboard .atlas-shortcuts{display:flex;align-items:center;gap:7px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e4eaf1;border-radius:12px;padding:11px}
+#dashboard .atlas-shortcuts>span{width:100%;font-size:11px;font-weight:800;color:#526477;margin-bottom:2px}
+#dashboard .atlas-shortcuts button{min-height:36px;border:1px solid #cbd8e5;border-radius:8px;background:#fff;color:#24445f;padding:7px 10px;font-size:11px;font-weight:800}
+#dashboard .atlas-shortcuts button:active{background:#eaf3f8}
+@media(max-width:700px){#dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .atlas-executive-bottom{grid-template-columns:1fr}#dashboard .atlas-executive-panel{padding:12px!important}#dashboard .atlas-executive-heading h3{font-size:16px!important}}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -1425,6 +1456,19 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="stat">الحمولات<strong id="statLoads">0</strong></div>
 <div class="stat">المجهز m³<strong id="statQty">0</strong></div>
 <div class="stat">قيد التجهيز<strong id="statPending">0</strong></div>
+</div>
+<div id="managerExecutivePanel" class="atlas-executive-panel">
+ <div class="atlas-executive-heading"><div><span class="atlas-eyebrow">ATLAS MANAGEMENT</span><h3>المؤشرات التنفيذية</h3><p>ملخص الإنتاج والحركة المالية للفرع الحالي</p></div><span class="atlas-live-indicator"><i></i> بيانات النظام</span></div>
+ <div class="atlas-executive-grid">
+  <div class="atlas-executive-card"><span>إجمالي قيمة أوامر التجهيز</span><strong id="execSales">0</strong><small>دينار عراقي</small></div>
+  <div class="atlas-executive-card"><span>المبالغ المقبوضة</span><strong id="execReceived">0</strong><small>دينار عراقي</small></div>
+  <div class="atlas-executive-card"><span>المبالغ المتبقية</span><strong id="execRemaining">0</strong><small>دينار عراقي</small></div>
+  <div class="atlas-executive-card"><span>إجمالي المصروفات</span><strong id="execExpenses">0</strong><small>دينار عراقي</small></div>
+ </div>
+ <div class="atlas-executive-bottom">
+  <div class="atlas-progress-card"><div class="atlas-progress-title"><span>إنجاز أوامر التجهيز</span><strong id="execCompletionText">0%</strong></div><div class="atlas-progress-track"><i id="execCompletionBar"></i></div><small><b id="execCompleted">0</b> أمر مكتمل من <b id="execTotalOrders">0</b> أمر</small></div>
+  <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
+ </div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3037,6 +3081,8 @@ if(atlasPageActive('workshop')) renderWorkshop();
 let isManager = currentRole === 'manager';
 let isPlant = currentRole === 'plant';
 let isAccountant = currentRole === 'accountant';
+const executivePanel=$('managerExecutivePanel');
+if(executivePanel) executivePanel.style.display=isManager?'':'none';
 
 if($('globalAddOrderBtn')) $('globalAddOrderBtn').style.display = isManager ? 'inline-block' : 'none';
 if($('orderSecAddBtn')) $('orderSecAddBtn').style.display = isManager ? 'inline-block' : 'none';
@@ -3074,6 +3120,18 @@ if(atlasPageActive('reports')) renderDetailedReports();
 let totalSales = data.orders.reduce((s,o)=>s + ((+o.qty||0) * (+o.price||0)), 0);
 let totalRec = data.receipts.reduce((s,r)=>s + (+r.amount||0), 0);
 let totalExp = data.expenses.reduce((s,e)=>s + (+e.amount||0), 0);
+const execSet=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+const completedOrders=data.orders.filter(o=>String(o.status||'').includes('مكتمل')||String(o.status||'').includes('مجهز')).length;
+const completionRate=data.orders.length?Math.round(completedOrders/data.orders.length*100):0;
+execSet('execSales',fmt(totalSales));
+execSet('execReceived',fmt(totalRec));
+execSet('execRemaining',fmt(Math.max(0,totalSales-totalRec)));
+execSet('execExpenses',fmt(totalExp));
+execSet('execCompletionText',completionRate+'%');
+execSet('execCompleted',completedOrders);
+execSet('execTotalOrders',data.orders.length);
+const completionBar=$('execCompletionBar');
+if(completionBar)completionBar.style.width=completionRate+'%';
 if($('accSales')) $('accSales').textContent = fmt(totalSales);
 if($('accReceived')) $('accReceived').textContent = fmt(totalRec);
 if($('accExpenses')) $('accExpenses').textContent = fmt(totalExp);
