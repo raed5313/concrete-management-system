@@ -1607,16 +1607,27 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <!-- 7. المخزون -->
 <section id="inventory" class="hidden">
 <div class="panel">
-<div class="head"><h3>إدارة المخزون والمواد</h3><button class="btn primary" onclick="openInventoryModal()">＋ إضافة مادة</button></div>
+<div class="head"><h3>المخزن — الأدوات والمواد والقطع الاحتياطية</h3><button class="btn primary" onclick="openInventoryModal()">＋ إضافة صنف للمخزن</button></div>
 <div class="details" id="atlasInventorySummary" style="margin:12px 0">
-<div class="detail">إجمالي المواد<strong id="inventoryItemCount">0</strong></div>
-<div class="detail">مواد وصلت للحد الأدنى<strong id="inventoryLowCount">0</strong></div>
-<div class="detail">مواد نفدت<strong id="inventoryEmptyCount">0</strong></div>
+<div class="detail">إجمالي الأصناف<strong id="inventoryItemCount">0</strong></div><div class="detail">أصناف عند الحد الأدنى<strong id="inventoryLowCount">0</strong></div><div class="detail">أصناف نفدت<strong id="inventoryEmptyCount">0</strong></div><div class="detail">حركات الوارد<strong id="inventoryInCount">0</strong></div><div class="detail">حركات الصرف<strong id="inventoryOutCount">0</strong></div>
 </div>
-<table>
-<thead><tr><th>المادة</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>إجراءات</th></tr></thead>
-<tbody id="inventoryBody"></tbody>
-</table>
+<div class="panel" style="margin:12px 0;padding:14px;background:#f7f9fb;color:#17212b">
+<h3 style="margin-top:0">＋ تسجيل حركة مخزنية</h3>
+<div class="formgrid">
+<div class="field"><label>نوع الحركة</label><select id="invMoveType"><option value="in">وارد إلى المخزن</option><option value="out">صرف من المخزن</option></select></div>
+<div class="field"><label>الصنف</label><select id="invMoveItem"><option value="">اختر الصنف</option></select></div>
+<div class="field"><label>الكمية</label><input id="invMoveQty" type="number" min="0.001" step="0.001" placeholder="الكمية"></div>
+<div class="field"><label>التاريخ</label><input id="invMoveDate" type="date"></div>
+<div class="field"><label>الجهة / المستلم / المورد</label><input id="invMoveParty" placeholder="اسم المستلم أو المورد"></div>
+<div class="field"><label>رقم الوصل / المستند</label><input id="invMoveRef" placeholder="اختياري"></div>
+<div class="field full"><label>ملاحظات وسبب الصرف</label><textarea id="invMoveNotes" rows="2" placeholder="تفاصيل الحركة..."></textarea></div>
+</div>
+<button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement()">حفظ حركة المخزن</button>
+</div>
+<h3>أرصدة المخزن الحالية</h3>
+<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>الإجراءات</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+<h3 style="margin-top:20px">سجل الوارد والصرف</h3>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة</th><th>المستند</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
 </div>
 </section>
 
@@ -2221,7 +2232,7 @@ manager: [
 ['customers','العملاء'],
 ['drivers','السائقون'],
 ['vehicles','الآليات / الخلاطات'],
-['inventory','المخزون'],
+['inventory','المخزن'],
 ['accounts','الحسابات'],
 ['invoices','الفواتير'],
 ['receipts','القبض'],
@@ -2454,7 +2465,7 @@ data.mixes = mixesResult.data || [];
       });
       if (companyRow && companyRow.payload) {
         const shared = companyRow.payload;
-        ['inventory','invoices','receipts','expenses','employees','audit']
+        ['inventory','inventoryMovements','invoices','receipts','expenses','employees','audit']
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
@@ -2953,7 +2964,7 @@ async function save(){
           const userId = authData?.session?.user?.id;
           if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
           const payload = {
-            inventory:data.inventory, invoices:data.invoices, receipts:data.receipts,
+            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], invoices:data.invoices, receipts:data.receipts,
             expenses:data.expenses, employees:data.employees, audit:data.audit,
             nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
           };
@@ -3183,7 +3194,8 @@ function renderAtlasAuditLog(){
 }
 function resetAtlasAuditFilters(){
  ['atlasAuditSearch','atlasAuditFrom','atlasAuditTo'].forEach(id=>{const el=$(id);if(el)el.value='';});
- renderAtlasAuditLog();
+ if(atlasPageActive('inventory'))renderInventoryLedger();
+renderAtlasAuditLog();
 }
 function exportAtlasAuditCsv(){
  const rows=Array.isArray(data.audit)?data.audit:[];
@@ -3219,8 +3231,9 @@ if($('addCustBtn')) $('addCustBtn').style.display = (isManager || isAccountant) 
 ['drivers','vehicles','inventory'].forEach(id=>{const sec=$(id);const btn=sec&&sec.querySelector('.head .btn');if(btn)btn.style.display=(isManager || (isAccountant && ['inventory','drivers','vehicles'].includes(id)))?'':'none';});
 
 const inventoryRows = Array.isArray(data.inventory) ? data.inventory : [];
-const lowInv = inventoryRows.filter(i => Number.isFinite(Number(i.current)) && Number.isFinite(Number(i.min)) && Number(i.current) <= Number(i.min));
-const emptyInv = inventoryRows.filter(i => Number.isFinite(Number(i.current)) && Number(i.current) <= 0);
+
+const lowInv = inventoryRows.filter(i => Number.isFinite(Number(i.min)) && (typeof atlasInventoryBalance==='function'?atlasInventoryBalance(i):Number(i.current)) <= Number(i.min));
+const emptyInv = inventoryRows.filter(i => (typeof atlasInventoryBalance==='function'?atlasInventoryBalance(i):Number(i.current)) <= 0);
 if($('inventoryItemCount')) $('inventoryItemCount').textContent=fmt(inventoryRows.length);
 if($('inventoryLowCount')) $('inventoryLowCount').textContent=fmt(lowInv.length);
 if($('inventoryEmptyCount')) $('inventoryEmptyCount').textContent=fmt(emptyInv.length);
@@ -4603,6 +4616,43 @@ try{
 });
 }
 
+function atlasInventoryMovements(){if(!Array.isArray(data.inventoryMovements))data.inventoryMovements=[];return data.inventoryMovements;}
+function atlasInventoryBalance(item){
+ const opening=Number(item.current)||0;
+ return atlasInventoryMovements().filter(m=>String(m.itemId||m.itemName)===String(item.id||item.name)).reduce((v,m)=>v+(m.type==='in'?1:-1)*Number(m.quantity||0),opening);
+}
+function renderInventoryLedger(){
+ const items=Array.isArray(data.inventory)?data.inventory:[];
+ const moves=atlasInventoryMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+ const select=$('invMoveItem');if(select){const previous=select.value;select.innerHTML='<option value="">اختر الصنف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===previous))select.value=previous;}
+ const today=new Date().toISOString().slice(0,10);if($('invMoveDate')&&!$('invMoveDate').value)$('invMoveDate').value=today;
+ const low=items.filter(i=>atlasInventoryBalance(i)<=Number(i.min||0)),empty=items.filter(i=>atlasInventoryBalance(i)<=0);
+ if($('inventoryItemCount'))$('inventoryItemCount').textContent=fmt(items.length);
+ if($('inventoryLowCount'))$('inventoryLowCount').textContent=fmt(low.length);
+ if($('inventoryEmptyCount'))$('inventoryEmptyCount').textContent=fmt(empty.length);
+ if($('inventoryInCount'))$('inventoryInCount').textContent=fmt(moves.filter(m=>m.type==='in').length);
+ if($('inventoryOutCount'))$('inventoryOutCount').textContent=fmt(moves.filter(m=>m.type==='out').length);
+ if($('inventoryBody'))$('inventoryBody').innerHTML=items.map(i=>'<tr><td>'+esc(i.name)+'</td><td>'+esc(i.unit||'—')+'</td><td style="font-weight:900;color:'+(atlasInventoryBalance(i)<=0?'#c62828':atlasInventoryBalance(i)<=Number(i.min||0)?'#b7791f':'#16834a')+'">'+fmt(atlasInventoryBalance(i))+'</td><td>'+fmt(i.min||0)+'</td><td><button class="btn" onclick="editOperationalRecord(\'inventory_items\',\''+esc(i.id)+'\')">تعديل الصنف</button></td></tr>').join('')||'<tr><td colspan="5">لا توجد أصناف مسجلة</td></tr>';
+ if($('inventoryMovementsBody'))$('inventoryMovementsBody').innerHTML=moves.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد حركات مخزنية مسجلة</td></tr>';
+}
+async function saveInventoryMovement(){
+ if(!['manager','accountant'].includes(currentRole)){toast('صلاحية تسجيل حركات المخزن للمدير والمحاسب فقط');return;}
+ const item=(data.inventory||[]).find(i=>String(i.id||i.name)===$('invMoveItem')?.value);
+ const type=$('invMoveType')?.value,quantity=Number($('invMoveQty')?.value),date=$('invMoveDate')?.value;
+ if(!item){toast('اختر صنفاً مسجلاً أولاً');return;}
+ if(!Number.isFinite(quantity)||quantity<=0){toast('أدخل كمية صحيحة أكبر من صفر');return;}
+ if(!date){toast('حدد تاريخ الحركة');return;}
+ const balance=atlasInventoryBalance(item);
+ if(type==='out'&&quantity>balance){toast('الكمية المطلوبة أكبر من الرصيد المتوفر ('+fmt(balance)+' '+(item.unit||'')+')');return;}
+ const movement={id:'im_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),itemId:item.id||item.name,itemName:item.name,type,quantity,date,party:$('invMoveParty').value.trim(),reference:$('invMoveRef').value.trim(),notes:$('invMoveNotes').value.trim(),user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
+ const rows=atlasInventoryMovements();rows.unshift(movement);
+ logAction(currentUserName||'مستخدم النظام',type==='in'?'وارد مخزني':'صرف مخزني',item.name+' — '+quantity+' '+(item.unit||''));
+ renderInventoryLedger();render();
+ await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
+ if(window.atlasCentralSaveError){data.inventoryMovements=rows.filter(x=>x.id!==movement.id);renderInventoryLedger();render();toast('تعذر تأكيد حفظ حركة المخزن سحابياً');return;}
+ ['invMoveQty','invMoveParty','invMoveRef','invMoveNotes'].forEach(id=>{if($(id))$(id).value='';});
+ toast(type==='in'?'تم تسجيل الوارد وتحديث الرصيد':'تم تسجيل الصرف وتحديث الرصيد');
+}
 function openInventoryModal(){
  if(!['manager','accountant'].includes(currentRole)){toast('المخزون غير متاح لصلاحيتك');return;}
  openOperationalForm('inventory_items');
