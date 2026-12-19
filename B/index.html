@@ -1494,6 +1494,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
  <div class="atlas-executive-grid">
   <div class="atlas-executive-card"><span>إجمالي قيمة أوامر التجهيز</span><strong id="execSales">0</strong><small>دينار عراقي</small></div>
   <div class="atlas-executive-card"><span>المبالغ المقبوضة</span><strong id="execReceived">0</strong><small>دينار عراقي</small></div>
+  <div class="atlas-executive-card"><span>قبوضات غير مرتبطة بأوامر</span><strong id="execUnlinked">0</strong><small>دينار عراقي — لا تخصم من الأرصدة</small></div>
   <div class="atlas-executive-card"><span>المبالغ المتبقية</span><strong id="execRemaining">0</strong><small>دينار عراقي</small></div>
   <div class="atlas-executive-card"><span>إجمالي المصروفات</span><strong id="execExpenses">0</strong><small>دينار عراقي</small></div>
  </div>
@@ -3221,13 +3222,16 @@ if(atlasPageActive('reports')) renderDetailedReports();
 
 let totalSales = data.orders.reduce((sum,o)=>sum + (atlasOrderDeliveredQty(o) * (Number(o.price)||0)), 0);
 let totalRec = data.receipts.reduce((s,r)=>s + (+r.amount||0), 0);
+let linkedRec = data.receipts.filter(r=>!!atlasReceiptOrderMatch(r)).reduce((s,r)=>s+(Number(r.amount)||0),0);
+let unlinkedRec = data.receipts.filter(r=>!atlasReceiptOrderMatch(r)).reduce((s,r)=>s+(Number(r.amount)||0),0);
 let totalExp = data.expenses.reduce((s,e)=>s + (+e.amount||0), 0);
 const execSet=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
 const completedOrders=data.orders.filter(o=>String(o.status||'').includes('مكتمل')||String(o.status||'').includes('مجهز')).length;
 const completionRate=data.orders.length?Math.round(completedOrders/data.orders.length*100):0;
 execSet('execSales',fmt(totalSales));
 execSet('execReceived',fmt(totalRec));
-execSet('execRemaining',fmt(Math.max(0,totalSales-totalRec)));
+execSet('execRemaining',fmt(Math.max(0,totalSales-linkedRec)));
+execSet('execUnlinked',fmt(unlinkedRec));
 execSet('execExpenses',fmt(totalExp));
 execSet('execCompletionText',completionRate+'%');
 execSet('execCompleted',completedOrders);
