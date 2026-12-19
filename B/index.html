@@ -1301,6 +1301,22 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 @media(max-width:700px){#dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .atlas-executive-bottom{grid-template-columns:1fr}#dashboard .atlas-executive-panel{padding:12px!important}#dashboard .atlas-executive-heading h3{font-size:16px!important}}
 </style>
 
+
+<style id="atlas-weekly-production-chart-20261219">
+#dashboard .atlas-weekly-production{margin-top:12px;padding:13px;border:1px solid #e4eaf1;border-radius:12px;background:#fff}
+#dashboard .atlas-weekly-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+#dashboard .atlas-weekly-head b{display:block;color:#233d55;font-size:12px}
+#dashboard .atlas-weekly-head small{display:block;color:#8793a1;font-size:10px;margin-top:4px}
+#dashboard .atlas-weekly-head>strong{color:#147b67;font-size:13px;white-space:nowrap}
+#dashboard .atlas-weekly-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;min-height:125px}
+#dashboard .atlas-week-day{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:5px;min-width:0;height:125px}
+#dashboard .atlas-week-day .atlas-week-value{font-size:9px;color:#526477;font-weight:800;white-space:nowrap}
+#dashboard .atlas-week-day .atlas-week-track{height:82px;width:min(100%,28px);display:flex;align-items:end;background:#f0f4f7;border-radius:7px;overflow:hidden}
+#dashboard .atlas-week-day .atlas-week-bar{display:block;width:100%;min-height:2px;background:linear-gradient(180deg,#38b58c,#137b70);border-radius:7px 7px 0 0}
+#dashboard .atlas-week-day small{font-size:9px;color:#788797;white-space:nowrap}
+@media(max-width:420px){#dashboard .atlas-weekly-bars{gap:4px}#dashboard .atlas-week-day .atlas-week-value{font-size:8px}#dashboard .atlas-week-day small{font-size:8px}}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 
@@ -1469,6 +1485,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <div class="atlas-progress-card"><div class="atlas-progress-title"><span>إنجاز أوامر التجهيز</span><strong id="execCompletionText">0%</strong></div><div class="atlas-progress-track"><i id="execCompletionBar"></i></div><small><b id="execCompleted">0</b> أمر مكتمل من <b id="execTotalOrders">0</b> أمر</small></div>
   <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
  </div>
+ <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3132,6 +3149,16 @@ execSet('execCompleted',completedOrders);
 execSet('execTotalOrders',data.orders.length);
 const completionBar=$('execCompletionBar');
 if(completionBar)completionBar.style.width=completionRate+'%';
+const weeklyBars=$('execWeeklyBars');
+if(weeklyBars){
+ const today=new Date();today.setHours(0,0,0,0);
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(today);d.setDate(today.getDate()-6+i);const key=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');return {date:d,key,qty:0,count:0};});
+ (data.loads||[]).forEach(load=>{const key=String(load.date||'').slice(0,10);const day=days.find(x=>x.key===key);if(day){day.qty+=Number(load.qty)||0;day.count++;}});
+ const maxQty=Math.max(1,...days.map(x=>x.qty));
+ const weekQty=days.reduce((n,x)=>n+x.qty,0);
+ execSet('execWeekTotal',fmt(weekQty)+' م³');
+ weeklyBars.innerHTML=days.map(day=>{const height=day.qty?Math.max(4,Math.round(day.qty/maxQty*82)):2;const label=day.date.toLocaleDateString('ar-IQ',{weekday:'short'});return '<div class="atlas-week-day" title="'+esc(day.key)+' — '+fmt(day.qty)+' م³ — '+day.count+' حمولة"><span class="atlas-week-value">'+fmt(day.qty)+'</span><span class="atlas-week-track"><i class="atlas-week-bar" style="height:'+height+'px"></i></span><small>'+esc(label)+'</small></div>';}).join('');
+}
 if($('accSales')) $('accSales').textContent = fmt(totalSales);
 if($('accReceived')) $('accReceived').textContent = fmt(totalRec);
 if($('accExpenses')) $('accExpenses').textContent = fmt(totalExp);
