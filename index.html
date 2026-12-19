@@ -3185,7 +3185,8 @@ function renderAtlasAuditLog(){
 }
 function resetAtlasAuditFilters(){
  ['atlasAuditSearch','atlasAuditFrom','atlasAuditTo'].forEach(id=>{const el=$(id);if(el)el.value='';});
- renderAtlasAuditLog();
+ if(atlasPageActive('inventory'))renderInventoryLedger();
+renderAtlasAuditLog();
 }
 function exportAtlasAuditCsv(){
  const rows=Array.isArray(data.audit)?data.audit:[];
@@ -3221,9 +3222,9 @@ if($('addCustBtn')) $('addCustBtn').style.display = (isManager || isAccountant) 
 ['drivers','vehicles','inventory'].forEach(id=>{const sec=$(id);const btn=sec&&sec.querySelector('.head .btn');if(btn)btn.style.display=(isManager || (isAccountant && ['inventory','drivers','vehicles'].includes(id)))?'':'none';});
 
 const inventoryRows = Array.isArray(data.inventory) ? data.inventory : [];
-if(atlasPageActive('inventory'))renderInventoryLedger();
-const lowInv = inventoryRows.filter(i => Number.isFinite(Number(i.current)) && Number.isFinite(Number(i.min)) && Number(i.current) <= Number(i.min));
-const emptyInv = inventoryRows.filter(i => Number.isFinite(Number(i.current)) && Number(i.current) <= 0);
+
+const lowInv = inventoryRows.filter(i => Number.isFinite(Number(i.min)) && (typeof atlasInventoryBalance==='function'?atlasInventoryBalance(i):Number(i.current)) <= Number(i.min));
+const emptyInv = inventoryRows.filter(i => (typeof atlasInventoryBalance==='function'?atlasInventoryBalance(i):Number(i.current)) <= 0);
 if($('inventoryItemCount')) $('inventoryItemCount').textContent=fmt(inventoryRows.length);
 if($('inventoryLowCount')) $('inventoryLowCount').textContent=fmt(lowInv.length);
 if($('inventoryEmptyCount')) $('inventoryEmptyCount').textContent=fmt(emptyInv.length);
