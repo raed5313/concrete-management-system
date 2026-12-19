@@ -1715,8 +1715,8 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="panel">
 <div class="head"><h3>سندات القبض</h3><button class="btn primary" onclick="openReceiptModal()">＋ سند قبض جديد</button></div>
 <table>
-<thead><tr><th>رقم السند</th><th>العميل</th><th>المبلغ</th><th>طريقة الدفع</th><th>التاريخ</th><th>طباعة</th></tr></thead>
-<tbody id="receiptsBody"></tbody>
+<thead><tr><th>رقم السند</th><th>العميل</th><th>أمر التجهيز</th><th>المبلغ</th><th>طريقة الدفع</th><th>التاريخ</th><th>طباعة</th></tr></thead>
+<tbody id="receiptsBody"></tbody><tfoot><tr><td colspan="7"><div id="atlasUnlinkedReceiptsSummary" style="text-align:right;padding:12px;line-height:1.9">قبوضات غير مرتبطة بأمر تجهيز: —</div></td></tr></tfoot>
 </table>
 </div>
 </section>
@@ -3107,6 +3107,15 @@ function openWalletTransaction(){
  });
 }
 
+function atlasReceiptOrderMatch(receipt){
+ const name=String(receipt?.customer||'').trim(),no=String(receipt?.orderNo||'').trim();
+ if(!name||!no)return null;
+ const matches=(data.orders||[]).filter(o=>String(o.customer||'').trim()===name&&String(o.no||'').trim()===no);
+ return matches.length===1?matches[0]:null;
+}
+function atlasUnlinkedReceipts(customerName){
+ return (data.receipts||[]).filter(r=>(!customerName||String(r.customer||'').trim()===String(customerName).trim())&&!atlasReceiptOrderMatch(r));
+}
 function atlasOrderDeliveredQty(order){
  const actual=order?.actualQty;
  if(String(order?.status||'')==='مكتمل ومجهز'&&actual!==null&&actual!==undefined&&String(actual).trim()!==''&&Number.isFinite(Number(actual)))return Math.max(0,Number(actual));
@@ -3187,18 +3196,26 @@ if(ledgerSelect){
    const loads=atlasLoadsForOrder(o);
    const delivered=atlasOrderDeliveredQty(o);
    const orderValue=delivered*(Number(o.price)||0);
-   const orderReceipts=(data.receipts||[]).filter(r=>r.customer===name&&String(r.orderNo)===String(o.no));
+   const orderReceipts=(data.receipts||[]).filter(r=>r.customer===name&&atlasReceiptOrderMatch(r)===o);
    const orderPaid=orderReceipts.reduce((n,r)=>n+(Number(r.amount)||0),0);
    const loadDetails=loads.length?loads.map(l=>'حمولة '+esc(l.no||l.receiptNo||'—')+' — '+esc(dateOnly(l.date))+' — '+esc(l.driver||'—')+' — '+esc(l.vehicle||'—')+' — '+fmt(l.qty)+' م³').join('<br>'):'لا توجد حمولات مسجلة';
    const receiptDetails=orderReceipts.length?orderReceipts.map(r=>'سند '+esc(r.no||'—')+' — '+esc(dateOnly(r.date))+' — '+fmt(r.amount)+' د.ع').join('<br>'):'لا توجد قبضات';
    qty+=delivered;value+=orderValue;paid+=orderPaid;
    return '<tr><td>'+reportOrderBadge(o)+esc(o.no)+'</td><td>'+esc(dateOnly(o.date))+'</td><td>'+fmt(loads.length)+'</td><td>'+loadDetails+'</td><td>'+fmt(delivered)+' م³</td><td>'+fmt(orderValue)+' د.ع</td><td>'+receiptDetails+'</td><td>'+fmt(orderPaid)+' د.ع</td><td style="font-weight:900;color:'+(orderValue-orderPaid>0.009?'#b42318':'#16803c')+'">'+fmt(orderValue-orderPaid)+' د.ع</td></tr>';
   }).join('');
-  box.innerHTML='<span>أوامر التجهيز: <b>'+orders.length+'</b></span><span>الكمية المجهزة: <b>'+fmt(qty)+' م³</b></span><span>قيمة المجهز: <b>'+fmt(value)+' د.ع</b></span><span>المقبوض: <b>'+fmt(paid)+' د.ع</b></span><span>الرصيد: <b>'+fmt(value-paid)+' د.ع</b></span>';
+  const customerUnlinked=atlasUnlinkedReceipts(name);\n  const unlinkedAmount=customerUnlinked.reduce((n,r)=>n+(Number(r.amount)||0),0);\n  box.innerHTML='<span>أوامر التجهيز: <b>'+orders.length+'</b></span><span>الكمية المجهزة: <b>'+fmt(qty)+' م³</b></span><span>قيمة المجهز: <b>'+fmt(value)+' د.ع</b></span><span>المقبوض المرتبط: <b>'+fmt(paid)+' د.ع</b></span><span>الرصيد المستحق للأوامر: <b>'+fmt(value-paid)+' د.ع</b></span><span>قبوضات غير مرتبطة: <b>'+fmt(unlinkedAmount)+' د.ع</b></span>';
   const detailBox=$('atlasLedgerDetails');
-  if(detailBox)detailBox.innerHTML='<div class="atlas-weekly-head"><div><b>تفاصيل حركة العميل حسب أمر التجهيز</b><small>الحمولات والقبوضات والرصيد لكل أمر</small></div><strong>'+fmt(value-paid)+' د.ع</strong></div><div class="tablewrap"><table><thead><tr><th>الأمر</th><th>التاريخ</th><th>عدد الحمولات</th><th>تفاصيل الحمولات</th><th>الكمية</th><th>قيمة المجهز</th><th>تفاصيل القبوضات</th><th>المقبوض</th><th>المتبقي</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="9">لا توجد أوامر لهذا العميل</td></tr>')+'</tbody></table></div>';
+  if(detailBox)detailBox.innerHTML='<div class="atlas-weekly-head"><div><b>تفاصيل حركة العميل حسب أمر التجهيز</b><small>القبوضات غير المرتبطة لا تخصم من رصيد الأوامر</small></div><strong>'+fmt(value-paid)+' د.ع</strong></div><div class="tablewrap"><table><thead><tr><th>الأمر</th><th>التاريخ</th><th>عدد الحمولات</th><th>تفاصيل الحمولات</th><th>الكمية</th><th>قيمة المجهز</th><th>تفاصيل القبوضات</th><th>المقبوض</th><th>المتبقي</th></tr></thead><tbody>'+(detailRows||'<tr><td colspan="9">لا توجد أوامر لهذا العميل</td></tr>')+'</tbody></table></div><p style="margin-top:10px;padding:10px;background:#fff7e6;border-radius:8px"><b>قبوضات غير مرتبطة بأمر:</b> '+fmt(unlinkedAmount)+' د.ع — '+customerUnlinked.length+' سند. لا تدخل في حساب رصيد الأوامر.</p>';
  };
  ledgerSelect.onchange=updateLedger;updateLedger();
+ const renderUnlinked=()=>{
+  const target=$('atlasUnlinkedReceiptsSummary');
+  if(!target)return;
+  const list=atlasUnlinkedReceipts();
+  const total=list.reduce((n,r)=>n+(Number(r.amount)||0),0);
+  target.innerHTML='<b>قبوضات غير مرتبطة بأمر تجهيز: '+fmt(total)+' د.ع</b> — عدد السندات: '+fmt(list.length)+(list.length?'<div class="tablewrap"><table><thead><tr><th>رقم السند</th><th>العميل</th><th>المبلغ</th><th>طريقة الدفع</th><th>التاريخ</th></tr></thead><tbody>'+list.map(r=>'<tr><td>'+esc(r.no||'—')+'</td><td>'+esc(r.customer||'—')+'</td><td>'+fmt(r.amount)+' د.ع</td><td>'+esc(r.method||'—')+'</td><td>'+esc(dateOnly(r.date))+'</td></tr>').join('')+'</tbody></table></div>':'<p>لا توجد سندات غير مرتبطة حالياً.</p>');
+ };
+ renderUnlinked();
 }
 // متابعة المستحقات: عمر الرصيد مؤشر متابعة من تاريخ أقدم أمر مفتوح، وليس تاريخ استحقاق تعاقدياً.
 const debtRows=$('atlasDebtRows');
@@ -3210,7 +3227,7 @@ if(debtRows){
   orders.forEach(o=>{
    const delivered=atlasOrderDeliveredQty(o);
    const orderValue=delivered*(Number(o.price)||0);
-   const orderPaid=(data.receipts||[]).filter(r=>r.customer===name&&String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
+   const orderPaid=(data.receipts||[]).filter(r=>r.customer===name&&atlasReceiptOrderMatch(r)?.id===o.id).reduce((n,r)=>n+(Number(r.amount)||0),0);
    value+=orderValue;paid+=orderPaid;
    if(orderValue-orderPaid>0.009){
     openOrders++;
@@ -3443,7 +3460,7 @@ if(atlasPageActive('wallet')) renderWallet();
 ['vehicles','vehiclesBody',['name','capacity','kind']],
 ['inventory','inventoryBody',['name','unit','current','min']],
 ['invoices','invoicesBody',['no','customer','orderNo','total','paid','remaining']],
-['receipts','receiptsBody',['no','customer','amount','method','date']],
+['receipts','receiptsBody',['no','customer','orderNo','amount','method','date']],
 ['expenses','expensesBody',['title','amount','date','notes']],
 ['employees','employeesBody',['name','dept','job','daily_wage','monthly_salary','advances']],
 ['audit','auditBody',['timestamp','user','action','details']]
@@ -3457,6 +3474,12 @@ k==='inventory' && x.created_at?`<button class="btn" onclick="editOperationalRec
 );
 }
 });
+}
+const unlinkedReceiptBox=$('atlasUnlinkedReceiptsSummary');
+if(unlinkedReceiptBox){
+ const unlinked=atlasUnlinkedReceipts();
+ const total=unlinked.reduce((n,r)=>n+(Number(r.amount)||0),0);
+ unlinkedReceiptBox.innerHTML='<b>قبوضات غير مرتبطة بأمر تجهيز: '+fmt(total)+' د.ع</b> — عدد السندات: '+fmt(unlinked.length)+(unlinked.length?'<div class="tablewrap"><table><thead><tr><th>رقم السند</th><th>العميل</th><th>المبلغ</th><th>طريقة الدفع</th><th>التاريخ</th></tr></thead><tbody>'+unlinked.map(r=>'<tr><td>'+esc(r.no||'—')+'</td><td>'+esc(r.customer||'—')+'</td><td>'+fmt(r.amount)+' د.ع</td><td>'+esc(r.method||'—')+'</td><td>'+esc(dateOnly(r.date))+'</td></tr>').join('')+'</tbody></table></div>':'<p>لا توجد سندات غير مرتبطة حالياً.</p>');
 }
 
 const operationalConfig = {
@@ -4539,28 +4562,28 @@ function openInvoiceModal(){
 function openReceiptModal(){
  openForm('إصدار سند قبض — ربط بأمر تجهيز',[
  {name:'customer',label:'اختيار العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',required:true,options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
- {name:'orderNo',label:'اختر رقم أمر التجهيز الخاص بالعميل',required:true,options:['']},
+ {name:'orderNo',label:'رقم أمر التجهيز (اختياري — اتركه فارغاً لقبض غير مرتبط)',required:false,options:['']},
  {name:'amount',label:'المبلغ المقبوض فعلياً (دينار)',type:'number',required:true},
  {name:'method',label:'طريقة الدفع',options:['نقداً','تحويل مصرفي','صك']},
  {name:'notes',label:'ملاحظات / البيان',type:'textarea'}
  ],async v=>{
- const order=data.orders.find(o=>String(o.no).trim()===String(v.orderNo).trim() && String(o.customer).trim()===String(v.customer).trim());
- if(!order){toast('لم يتم العثور على أمر بهذا الرقم لهذا العميل');return;}
- const deliveredQty=order.status==='مكتمل ومجهز' && Number.isFinite(Number(order.actualQty)) ? Number(order.actualQty) : data.loads.filter(l=>String(l.orderNo)===String(order.no)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
- const orderTotal=deliveredQty*(Number(order.price)||0);
+ const order=v.orderNo?data.orders.find(o=>String(o.no).trim()===String(v.orderNo).trim() && String(o.customer).trim()===String(v.customer).trim()):null;
+ if(v.orderNo&&!order){toast('لم يتم العثور على أمر بهذا الرقم لهذا العميل');return;}
+ if(order&&(data.orders||[]).filter(o=>String(o.no).trim()===String(v.orderNo).trim()&&String(o.customer).trim()===String(v.customer).trim()).length!==1){toast('رقم الأمر مكرر لهذا العميل؛ لا يمكن ربط السند بشكل آمن');return;}
+ const deliveredQty=order?atlasOrderDeliveredQty(order):0;
+ const orderTotal=order?deliveredQty*(Number(order.price)||0):0;
  if(Number(v.amount)<=0){toast('أدخل مبلغ قبض صحيح');return;}
- v.orderNo=order.no;
- v.orderTotal=orderTotal;
- v.orderSite=order.site||'';
- v.orderQty=deliveredQty;
+ v.orderNo=order?order.no:'';
+ if(order){v.orderTotal=orderTotal;v.orderSite=order.site||'';v.orderQty=deliveredQty;}
+ else{delete v.orderTotal;delete v.orderSite;delete v.orderQty;}
  v.no = data.nextRecNo++;
  v.created_at = new Date().toISOString();
  v.date = new Date().toISOString().slice(0,10);
  data.receipts.push(v);
- logAction(currentUserName, 'سند قبض', `مبلغ: ${v.amount} من العميل ${v.customer} للأمر ${v.orderNo}`);
+ logAction(currentUserName, 'سند قبض', `مبلغ: ${v.amount} من العميل ${v.customer} — ${order?'للأمر '+v.orderNo:'قبض غير مرتبط بأمر تجهيز'}`);
  if(!await save()){data.receipts.pop();data.nextRecNo--;data.audit.shift();render();return;}
- let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+' لأمر التجهيز '+v.orderNo,'receipt',v.no);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
- closeModal();toast(walletLinked?'تم حفظ سند القبض وإضافته تلقائياً إلى المحفظة':'تم حفظ سند القبض، لكن تعذرت إضافته للمحفظة. أضف حركة إيراد يدوياً بعد التحقق من السجل.');
+ let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+(order?' لأمر التجهيز '+v.orderNo:' — غير مرتبط بأمر تجهيز'),'receipt',v.no);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
+ closeModal();toast((order?'تم حفظ سند القبض المرتبط':'تم حفظ سند قبض غير مرتبط — لن يُخصم من رصيد أي أمر')+(walletLinked?' وإضافته إلى المحفظة':'، لكن تعذرت إضافته للمحفظة'));
  });
  const form=$('form');
  const customer=form.querySelector('[name="customer"]');
@@ -4575,7 +4598,8 @@ function openReceiptModal(){
  form.insertBefore(preview,form.querySelector('button[type="submit"]').parentElement);
  const updatePreview=()=>{
   const o=data.orders.find(x=>String(x.no).trim()===String(orderNo.value).trim() && String(x.customer).trim()===String(customer.value).trim());
-  if(!customer.value||!orderNo.value){preview.textContent='اختر العميل ثم اختر رقم أمر التجهيز لعرض التفاصيل والمبلغ الكلي.';return;}
+  if(!customer.value){preview.textContent='اختر العميل. اترك رقم الأمر فارغاً إذا كان القبض غير مرتبط.';return;}
+  if(!orderNo.value){preview.textContent='سيُسجّل هذا السند كقبض غير مرتبط بأمر تجهيز، ولن يُخصم من أرصدة الأوامر.';return;}
   if(!o){preview.textContent='لا يوجد أمر تجهيز مطابق لهذا العميل ورقم الأمر.';return;}
   const delivered=o.status==='مكتمل ومجهز' && Number.isFinite(Number(o.actualQty)) ? Number(o.actualQty) : data.loads.filter(l=>String(l.orderNo)===String(o.no)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
   const total=delivered*(Number(o.price)||0);
@@ -5947,7 +5971,7 @@ function printCustomerStatement(custName){
   const loads=atlasLoadsForOrder(o);
   const delivered=atlasOrderDeliveredQty(o);
   const total=delivered*(Number(o.price)||0);
-  const paid=receipts.filter(r=>String(r.orderNo)===String(o.no)).reduce((n,r)=>n+(Number(r.amount)||0),0);
+  const paid=receipts.filter(r=>atlasReceiptOrderMatch(r)?.id===o.id).reduce((n,r)=>n+(Number(r.amount)||0),0);
   return '<tr><td>'+reportOrderBadge(o)+esc(o.no)+'</td><td>'+esc(dateOnly(o.date))+'</td><td>'+esc(o.site||'—')+'</td><td>'+fmt(delivered)+' m³</td><td>'+fmt(o.price||0)+'</td><td>'+fmt(total)+'</td><td>'+fmt(paid)+'</td><td>'+fmt(total-paid)+'</td></tr>';
  }).join('');
  const deliveredTotal=orders.reduce((n,o)=>{
@@ -5957,12 +5981,15 @@ function printCustomerStatement(custName){
   const qty=atlasOrderDeliveredQty(o);
   return n+qty*(Number(o.price)||0);
  },0);
- const paidTotal=receipts.reduce((n,r)=>n+Number(r.amount||0),0);
- const receiptRows=receipts.map(r=>'<tr><td>'+esc(r.no)+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.orderNo||'—')+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.method||'—')+'</td></tr>').join('');
+ const linkedReceipts=receipts.filter(r=>atlasReceiptOrderMatch(r));
+ const unlinkedReceipts=atlasUnlinkedReceipts(custName);
+ const paidTotal=linkedReceipts.reduce((n,r)=>n+Number(r.amount||0),0);
+ const unlinkedTotal=unlinkedReceipts.reduce((n,r)=>n+Number(r.amount||0),0);
+ const receiptRows=receipts.map(r=>'<tr><td>'+esc(r.no)+'</td><td>'+esc(r.date||'—')+'</td><td>'+esc(r.orderNo||'—')+'</td><td>'+fmt(r.amount)+'</td><td>'+esc(r.method||'—')+'</td><td>'+ (atlasReceiptOrderMatch(r)?'مرتبط':'غير مرتبط') +'</td></tr>').join('');
  const loadRows=orders.flatMap(o=>atlasLoadsForOrder(o).map(l=>'<tr><td>'+esc(o.no)+'</td><td>'+esc(l.no||l.receiptNo||'—')+'</td><td>'+esc(dateOnly(l.date))+'</td><td>'+esc(l.driver||'—')+'</td><td>'+esc(l.vehicle||'—')+'</td><td>'+fmt(l.qty)+' م³</td></tr>')).join('');
  const w=window.open('','_blank','width=900,height=900');
  if(!w){toast('اسمح بالنوافذ المنبثقة لطباعة كشف الحساب');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب العميل</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{zoom:.92;font-family:Tahoma,Arial;padding:0;color:#111;font-size:12px}h2,h3{ text-align:center;font-size:17px}h4{font-size:13px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #777;padding:7px;font-size:11px;line-height:1.4;text-align:center}th{background:#eee}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.summary div{border:1px solid #aaa;padding:10px;text-align:center;font-weight:bold}</style></head><body>'+atlasDocumentBrand()+'<h3>كشف حساب العميل: '+esc(custName)+'</h3><div class="summary"><div>قيمة المجهز فعلياً<br>'+fmt(valueTotal)+' د.ع</div><div>إجمالي المقبوض<br>'+fmt(paidTotal)+' د.ع</div><div>الرصيد<br>'+fmt(valueTotal-paidTotal)+' د.ع</div></div><h4>أوامر التجهيز — الحساب على الكمية المجهزة فعلياً</h4><table><thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>الموقع</th><th>المجهز</th><th>سعر المتر</th><th>قيمة المجهز</th><th>المقبوض للأمر</th><th>الرصيد</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">لا توجد أوامر لهذا العميل</td></tr>')+'</tbody></table><h4>تفاصيل الحمولات لكل أمر</h4><table><thead><tr><th>رقم الأمر</th><th>رقم الحمولة</th><th>التاريخ</th><th>السائق</th><th>الآلية</th><th>الكمية</th></tr></thead><tbody>'+(loadRows||'<tr><td colspan="6">لا توجد حمولات مسجلة</td></tr>')+'</tbody></table><h4>سندات القبض</h4><table><thead><tr><th>رقم السند</th><th>التاريخ</th><th>رقم الأمر</th><th>المبلغ</th><th>طريقة الدفع</th></tr></thead><tbody>'+(receiptRows||'<tr><td colspan="5">لا توجد سندات قبض</td></tr>')+'</tbody></table><p><b>إجمالي الكمية المجهزة:</b> '+fmt(deliveredTotal)+' m³</p><p><b>عدد أوامر التجهيز:</b> '+orders.length+'</p><p style="font-size:10px;text-align:center">تاريخ إصدار الكشف: '+new Date().toLocaleDateString('ar-IQ')+' — أطلس للكونكريت ATLAS</p><scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300)};<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حساب العميل</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box}body{zoom:.92;font-family:Tahoma,Arial;padding:0;color:#111;font-size:12px}h2,h3{ text-align:center;font-size:17px}h4{font-size:13px}table{width:100%;border-collapse:collapse;margin:10px 0}th,td{border:1px solid #777;padding:7px;font-size:11px;line-height:1.4;text-align:center}th{background:#eee}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.summary div{border:1px solid #aaa;padding:10px;text-align:center;font-weight:bold}</style></head><body>'+atlasDocumentBrand()+'<h3>كشف حساب العميل: '+esc(custName)+'</h3><div class="summary"><div>قيمة المجهز فعلياً<br>'+fmt(valueTotal)+' د.ع</div><div>المقبوض المرتبط بالأوامر<br>'+fmt(paidTotal)+' د.ع</div><div>الرصيد المستحق للأوامر<br>'+fmt(valueTotal-paidTotal)+' د.ع</div><div>قبوضات غير مرتبطة<br>'+fmt(unlinkedTotal)+' د.ع</div></div><h4>أوامر التجهيز — الحساب على الكمية المجهزة فعلياً</h4><table><thead><tr><th>رقم الأمر</th><th>التاريخ</th><th>الموقع</th><th>المجهز</th><th>سعر المتر</th><th>قيمة المجهز</th><th>المقبوض للأمر</th><th>الرصيد</th></tr></thead><tbody>'+(rows||'<tr><td colspan="8">لا توجد أوامر لهذا العميل</td></tr>')+'</tbody></table><h4>تفاصيل الحمولات لكل أمر</h4><table><thead><tr><th>رقم الأمر</th><th>رقم الحمولة</th><th>التاريخ</th><th>السائق</th><th>الآلية</th><th>الكمية</th></tr></thead><tbody>'+(loadRows||'<tr><td colspan="6">لا توجد حمولات مسجلة</td></tr>')+'</tbody></table><h4>سندات القبض — المرتبطة وغير المرتبطة</h4><table><thead><tr><th>رقم السند</th><th>التاريخ</th><th>رقم الأمر</th><th>المبلغ</th><th>طريقة الدفع</th><th>حالة الربط</th></tr></thead><tbody>'+(receiptRows||'<tr><td colspan="6">لا توجد سندات قبض</td></tr>')+'</tbody></table><p><b>تنبيه:</b> القبوضات غير المرتبطة لا تُخصم من أرصدة أوامر التجهيز.</p><p><b>إجمالي الكمية المجهزة:</b> '+fmt(deliveredTotal)+' m³</p><p><b>عدد أوامر التجهيز:</b> '+orders.length+'</p><p style="font-size:10px;text-align:center">تاريخ إصدار الكشف: '+new Date().toLocaleDateString('ar-IQ')+' — أطلس للكونكريت ATLAS</p><scr'+'ipt>window.onload=function(){setTimeout(function(){window.print();},300)};<\/script></body></html>');
  w.document.body.insertAdjacentHTML('beforeend',atlasManagerSignatureHTML());
   w.document.close();
 }
