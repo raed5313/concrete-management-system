@@ -1650,7 +1650,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 <div class="field full"><label>بحث في الجهة أو رقم المستند أو الملاحظات أو المستخدم</label><input type="search" id="invReportSearch" placeholder="اكتب كلمة للبحث"></div>
 </div>
 <div class="details" style="margin:12px 0"><div class="detail">عدد الحركات<strong id="invReportCount">0</strong></div><div class="detail">إجمالي الوارد<strong id="invReportInTotal">0</strong></div><div class="detail">إجمالي الصرف<strong id="invReportOutTotal">0</strong></div><div class="detail">صافي الحركة<strong id="invReportNet">0</strong></div></div>
-<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>رقم المستند</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>رقم المستند</th><th>المصدر</th><th>الملاحظات</th><th>المستخدم</th></tr></thead><tbody id="inventoryMovementsBody"></tbody></table></div>
 </div>
 </div>
 </section>
@@ -3608,7 +3608,7 @@ if(unlinkedReceiptBox){
 const operationalConfig = {
  concrete_returns:{title:'تسجيل راجع كونكريت',fields:[['date','التاريخ','date'],['resistance','المقاومة'],['supplied_to','مجهّز إلى الزبون'],['returned_from','مسترجع من الزبون'],['quantity','المقدار المسترجع (م³)','number'],['driver_vehicle','السائق / رقم الخلاطة'],['notes','ملاحظات','textarea']]},
  fuel:{title:'تسجيل وقود / گاز',fields:[['date','التاريخ','date'],['vehicle','المركبة / الجهة'],['fuel_type','نوع الوقود',['گاز','كاز','بنزين','ديزل','أخرى']],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['notes','ملاحظات','textarea']]},
- purchases:{title:'تسجيل مشتريات',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['item','المادة / القطعة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['supplier','المجهّز'],['notes','ملاحظات','textarea']]},
+ purchases:{title:'تسجيل مشتريات',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['item','المادة / القطعة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['total','الإجمالي','number'],['supplier','المجهّز'],['add_to_inventory','إضافة الكمية إلى المخزن؟',['لا','نعم']],['inventory_item_id','صنف المخزن المطابق'],['notes','ملاحظات','textarea']]},
  maintenance:{title:'تسجيل صيانة وإصلاح',fields:[['date','التاريخ','date'],['asset','المركبة / معدّة المعمل'],['fault','نوع العطل'],['repair','تفاصيل الإصلاح','textarea'],['parts','القطع المستخدمة','textarea'],['cost','الكلفة','number'],['notes','ملاحظات','textarea']]},
  spare_parts:{title:'تسجيل قطعة غيار',fields:[['date','التاريخ','date'],['vehicle','الآلية المرتبطة'],['name','اسم القطعة'],['part_no','رقم القطعة'],['unit','الوحدة'],['quantity','الكمية','number'],['unit_price','سعر الوحدة','number'],['supplier','المجهّز'],['notes','ملاحظات','textarea']]},
  suppliers:{title:'إضافة مورد جديد',fields:[['name','اسم المورد'],['phone','رقم الهاتف'],['address','العنوان'],['account','الرصيد / الحساب','number'],['notes','ملاحظات','textarea']]},
@@ -3743,13 +3743,14 @@ function operationalFormFields(type,record={}){
   name,label,type:kind==='date'?'date':kind==='month'?'month':kind==='number'?'number':kind==='textarea'?'textarea':'text',
   options:Array.isArray(kind)?kind:
     
+    name==='inventory_item_id'?['',...(data.inventory||[]).map(e=>String(e.id||e.name))]:
     name==='employee'?['',...(data.employees||[]).map(e=>e.name)]:
     name==='supplier'?['',...(data.suppliers||[]).map(e=>e.name)]:
     ['driver','driver_name','السائق'].includes(name)?['',...(data.drivers||[]).map(e=>e.name)]:
     ['vehicle','vehicle_no','asset','المركبة','رقم الآلية'].includes(name)?['',...(data.vehicles||[]).map(e=>e.name)]:
     undefined,
   required:['date','item','name','quantity','employee','status','month'].includes(name) || (type==='inventory_items' && ['category','unit'].includes(name)) || (type==='concrete_returns' && ['resistance','supplied_to','returned_from'].includes(name)),
-  value:record[name]??(name==='date'?new Date().toISOString().slice(0,10):'')
+  value:record[name]??(name==='date'?new Date().toISOString().slice(0,10):name==='add_to_inventory'?'لا':'')
  }));
 }
 function openOperationalForm(type,id){
@@ -3758,6 +3759,7 @@ function openOperationalForm(type,id){
  if(type==='attendance' && !(data.employees||[]).length){toast('أضف الموظف أولاً من قائمة الموظفين ثم سجّل حضوره');return;}
  const old=id?(data[type]||[]).find(x=>String(x.id)===String(id)):null;
  if(id&&!old)return;
+ if(type==='purchases'&&old&&atlasInventoryMovements().some(m=>m.source==='purchase'&&String(m.purchaseId)===String(old.id))){toast('هذه المشتريات مرتبطة بحركة وارد مخزنية؛ لا تعدّلها مباشرة. سجّل حركة تصحيح من المخزن للمحافظة على دقة الرصيد.');return;}
  openForm((old?'تعديل ':'')+operationalConfig[type].title,operationalFormFields(type,old||{}),async values=>{
   const payload={...values};
   if(old && ['fuel','purchases','maintenance','spare_parts','payroll','advances'].includes(type)){
@@ -3796,6 +3798,15 @@ function openOperationalForm(type,id){
   }
   if(['bonuses','fines','advances','payroll'].includes(type)){
     if(!payload.employee || !(data.employees||[]).some(e=>String(e.name)===String(payload.employee)))throw new Error('اختر موظفاً مسجلاً من قائمة الموظفين');
+  }
+  if(type==='purchases'){
+    payload.add_to_inventory=String(payload.add_to_inventory||'لا')==='نعم'?'نعم':'لا';
+    if(payload.add_to_inventory==='نعم'){
+      const item=(data.inventory||[]).find(i=>String(i.id||i.name)===String(payload.inventory_item_id||''));
+      if(!item)throw new Error('اختر صنفاً مسجلاً ومطابقاً من قائمة المخزن');
+      const qty=Number(payload.quantity);if(!Number.isFinite(qty)||qty<=0)throw new Error('كمية الشراء يجب أن تكون أكبر من صفر');
+      payload.inventory_item_id=String(item.id||item.name);payload.inventory_item_name=String(item.name||'');payload.inventory_item_unit=String(item.unit||'');
+    }else{payload.inventory_item_id='';payload.inventory_item_name='';payload.inventory_item_unit='';}
   }
   if(['fuel','maintenance','purchases','spare_parts'].includes(type)){
     const vehicleName=String(payload.vehicle||payload.asset||'').trim();
@@ -3846,6 +3857,15 @@ function openOperationalForm(type,id){
    if(result.error)throw result.error;
    const saved={id:result.data.id,...(result.data.payload||{}),created_at:result.data.created_at,updated_at:result.data.updated_at};
    if(old){const idx=data[type].findIndex(x=>x.id===old.id);data[type][idx]=saved;}else data[type].push(saved);
+   let purchaseStockMovement=null;
+   if(type==='purchases'&&!old&&payload.add_to_inventory==='نعم'&&!atlasInventoryMovements().some(m=>m.source==='purchase'&&String(m.purchaseId)===String(saved.id))){
+    const item=(data.inventory||[]).find(i=>String(i.id||i.name)===String(payload.inventory_item_id));
+    if(!item)throw new Error('تعذر العثور على صنف المخزن المحدد بعد حفظ المشتريات');
+    purchaseStockMovement={id:'purchase:'+String(saved.id),type:'in',itemId:String(item.id||item.name),itemName:String(item.name||''),quantity:Number(payload.quantity),date:String(payload.date||new Date().toISOString().slice(0,10)),party:String(payload.supplier||''),reference:'شراء '+String(saved.id).slice(0,8),notes:'وارد تلقائي من سجل المشتريات'+(payload.notes?' — '+String(payload.notes):''),user:String(currentUserName||''),source:'purchase',purchaseId:String(saved.id),createdAt:Date.now()};
+    atlasInventoryMovements().push(purchaseStockMovement);logAction(currentUserName,'إضافة وارد مخزني من المشتريات',String(item.name)+' — '+fmt(payload.quantity)+' '+String(item.unit||''));
+    try{await save();await Promise.resolve();const cloudSave=window.sadaCentralSaveQueue?await window.sadaCentralSaveQueue:true;if(cloudSave===false||window.atlasCentralSaveError)throw new Error(window.atlasCentralSaveError||'تعذر تأكيد الحفظ السحابي');}
+    catch(stockSaveError){data.inventoryMovements=atlasInventoryMovements().filter(m=>m!==purchaseStockMovement);logAction(currentUserName,'تعذر ترحيل وارد المشتريات للمخزن',String(saved.id));console.error('Purchase inventory sync failed:',stockSaveError);toast('تم حفظ سجل المشتريات، لكن لم يُرحّل الوارد للمخزن بسبب فشل الحفظ السحابي. أعد المحاولة بعد التحقق من الاتصال.');}
+   }
    const walletAmount=type==='maintenance'?Number(payload.cost||0):type==='spare_parts'?Number(payload.quantity||0)*Number(payload.unit_price||0):type==='payroll'?Number(payload.paid||0):type==='advances'?Number(payload.amount||0):['fuel','purchases'].includes(type)?Number(payload.total||0):0;
    if(walletAmount>0 && ['fuel','purchases','maintenance','spare_parts','payroll','advances'].includes(type)){
     const walletKind=type==='advances'?'withdrawal':'expense';
@@ -3894,6 +3914,7 @@ async function deleteOperationalRecord(type,id){
  if(!operationalConfig[type])return;
  const linked=(data.walletTransactions||[]).some(t=>t.metadata&&t.metadata.reference_type==='operational_'+type&&String(t.metadata.reference_id)===String(id));
  if(linked){toast('لا يمكن حذف سجل مرتبط بحركة مالية مرحّلة. سجّل حركة تصحيح مستقلة أولاً.');return;}
+ if(type==='purchases'&&atlasInventoryMovements().some(m=>m.source==='purchase'&&String(m.purchaseId)===String(id))){toast('لا يمكن حذف مشتريات رُحّلت إلى المخزن. سجّل حركة صرف تصحيحية من المخزن أولاً.');return;}
  if(!confirm('تأكيد حذف السجل؟'))return;
  try{
   const {error}=await supabaseClient.from('company_operational_records').delete().eq('id',id);
@@ -4683,7 +4704,7 @@ function renderInventoryMovementsReport(){
  if($('invReportInTotal'))$('invReportInTotal').textContent=fmt(incoming);
  if($('invReportOutTotal'))$('invReportOutTotal').textContent=fmt(outgoing);
  if($('invReportNet'))$('invReportNet').textContent=fmt(incoming-outgoing);
- if(body)body.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8" style="text-align:center;padding:18px">لا توجد حركات مطابقة للبحث</td></tr>';
+ if(body)body.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+((m.source==='purchase')?'مشتريات':'إدخال يدوي')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="8" style="text-align:center;padding:18px">لا توجد حركات مطابقة للبحث</td></tr>';
 }
 function printInventoryMovementsReport(){
  const rows=getInventoryMovementReportRows();
@@ -4692,7 +4713,7 @@ function printInventoryMovementsReport(){
  const body=rows.map((m,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(m.date||'—')+'</td><td style="color:'+(m.type==='in'?'#16834a':'#c62828')+';font-weight:800">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('');
  const w=window.open('','_blank','width=1100,height=850');
  if(!w){toast('تعذر فتح الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حركة المخزن — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center;margin:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e8edf4;font-weight:800}.summary{display:flex;justify-content:space-around;margin:14px 0;font-weight:bold}.foot{margin-top:24px;display:flex;justify-content:space-between}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>ATLAS CONCRETE</h3><h3>كشف حركة المخزن (الوارد والصرف)</h3><p>الفترة: '+esc(from)+' — '+esc(to)+'</p><div class="summary"><span>عدد الحركات: '+fmt(rows.length)+'</span><span>إجمالي الوارد: '+fmt(incoming)+'</span><span>إجمالي الصرف: '+fmt(outgoing)+'</span><span>الصافي: '+fmt(incoming-outgoing)+'</span></div><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>المستند</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">لا توجد حركات</td></tr>')+'</tbody></table><div class="foot"><span>توقيع أمين المخزن: ....................</span><span>توقيع الإدارة: ....................</span></div><script>window.onload=()=>window.print();<\/script></body></html>');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كشف حركة المخزن — ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:11px}h2,h3,p{text-align:center;margin:6px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{border:1px solid #777;padding:6px;text-align:center}th{background:#e8edf4;font-weight:800}.summary{display:flex;justify-content:space-around;margin:14px 0;font-weight:bold}.foot{margin-top:24px;display:flex;justify-content:space-between}</style></head><body><h2>شركة أطلس للكونكريت الجاهز</h2><h3>ATLAS CONCRETE</h3><h3>كشف حركة المخزن (الوارد والصرف)</h3><p>الفترة: '+esc(from)+' — '+esc(to)+'</p><div class="summary"><span>عدد الحركات: '+fmt(rows.length)+'</span><span>إجمالي الوارد: '+fmt(incoming)+'</span><span>إجمالي الصرف: '+fmt(outgoing)+'</span><span>الصافي: '+fmt(incoming-outgoing)+'</span></div><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحركة</th><th>الصنف</th><th>الكمية</th><th>الجهة / المستلم</th><th>المستند</th><th>المصدر</th><th>ملاحظات</th><th>المستخدم</th></tr></thead><tbody>'+(body||'<tr><td colspan="9">لا توجد حركات</td></tr>')+'</tbody></table><div class="foot"><span>توقيع أمين المخزن: ....................</span><span>توقيع الإدارة: ....................</span></div><script>window.onload=()=>window.print();<\/script></body></html>');
  w.document.close();
 }
 async function saveInventoryMovement(){
