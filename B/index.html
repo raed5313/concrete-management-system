@@ -4763,7 +4763,19 @@ grade:v.grade||'',pump:v.pump||'',admixture_type:v.admixture_type||'',qty:Number
 if(error)throw error;
 Object.assign(o,v);
 logAction(currentUserName,'تعديل أمر تجهيز',`رقم الأمر: ${no}`);
-await save();closeModal();toast('تم تعديل الأمر وحفظه مركزياً');
+await save();
+let peerUpdated=true;
+if(ATLAS_BRANCH_ID==='A' && o.sentToB){
+ try{
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const token=sessionData?.session?.access_token;if(!token)throw new Error('انتهت جلسة الدخول');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({action:'send_shared_order_update',order_id:String(o.id)})});
+  const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||'فشل تحديث الأمر المشترك');
+ }catch(syncError){peerUpdated=false;console.error('ATLAS shared order edit sync:',syncError);}
+}
+closeModal();
+toast(peerUpdated?'تم تعديل الأمر ومزامنة بياناته مع المعمل الآخر':'تم حفظ التعديل هنا، لكن تعذرت مزامنته مع المعمل الآخر؛ أعد المحاولة');
 }catch(err){console.error(err);toast('تعذر حفظ تعديل الأمر: '+(err.message||''));}
 })();
 }
