@@ -3258,8 +3258,8 @@ function atlasFullAuditQty(row,keys){
 function atlasFullAuditModules(){
  const plant=currentRole==='plant';
  const modules=[
-  {key:'orders',label:'أوامر التجهيز',category:'operations',qty:['qty','quantity','estimatedQty'],amount:[]},
-  {key:'loads',label:'الحمولات / التجهيزات',category:'operations',qty:['qty','quantity'],amount:[]},
+  {key:'orders',label:'أوامر التجهيز',category:'operations',qty:['qty','quantity','estimatedQty'],amount:['total','amount']},
+  {key:'loads',label:'الحمولات / التجهيزات',category:'operations',qty:['qty','quantity'],amount:['total','amount']},
   {key:'concrete_returns',label:'رواجع الكونكريت',category:'operations',qty:['quantity','qty'],amount:[]},
   {key:'invoices',label:'الفواتير',category:'finance',qty:[],amount:['total','amount','grandTotal']},
   {key:'receipts',label:'سندات القبض',category:'finance',qty:[],amount:['amount','paid','value']},
@@ -3267,17 +3267,11 @@ function atlasFullAuditModules(){
   {key:'walletTransactions',label:'حركات المحفظة المالية',category:'finance',qty:[],amount:['amount','value']},
   {key:'fuel',label:'الوقود والگاز',category:'maintenance',qty:['quantity','qty','liters'],amount:['amount','cost','total']},
   {key:'purchases',label:'المشتريات',category:'maintenance',qty:['quantity','qty'],amount:['amount','total','cost']},
-  {key:'supplier_payments',label:'دفعات الموردين',category:'finance',qty:[],amount:['amount','paid','value']},
   {key:'maintenance',label:'الصيانة والإصلاح',category:'maintenance',qty:[],amount:['cost','amount','total']},
   {key:'spare_parts',label:'قطع الغيار',category:'maintenance',qty:['quantity','qty'],amount:['amount','cost','total']},
   {key:'inventoryMovements',label:'حركات المخزن (وارد وصرف)',category:'maintenance',qty:['quantity','qty'],amount:[]},
   {key:'inventoryAudits',label:'جرد المخزن ومطابقة الكميات',category:'maintenance',qty:['actualQty','systemQty'],amount:[]},
-  {key:'attendance',label:'الحضور والغياب',category:'hr',qty:[],amount:[]},
-  {key:'payroll',label:'الرواتب',category:'hr',qty:[],amount:['paid','amount','received']},
-  {key:'advances',label:'السلف',category:'hr',qty:[],amount:['amount','value']},
-  {key:'bonuses',label:'المكافآت',category:'hr',qty:[],amount:['amount','value']},
-  {key:'fines',label:'الغرامات',category:'hr',qty:[],amount:['amount','value']},
-  {key:'audit',label:'سجل نشاط المستخدمين',category:'activity',qty:[],amount:[],activity:true}
+  {key:'audit',label:'سجل نشاط المستخدمين',category:'activity',qty:[],amount:[]}
  ];
  return plant?modules.filter(m=>['orders','loads','concrete_returns','audit'].includes(m.key)):modules;
 }
@@ -3326,7 +3320,7 @@ function renderComprehensiveAudit(){
  if($('atlasFullAuditQty'))$('atlasFullAuditQty').textContent=fmt(qty);
  if($('atlasFullAuditMoney'))$('atlasFullAuditMoney').textContent=fmt(money);
  if($('atlasFullAuditScope'))$('atlasFullAuditScope').textContent='نطاق الجرد: '+(ATLAS_BRANCH_ID==='B'?'الفرع B':'الفرع A')+' — '+(period==='daily'?'اليوم '+value:'الشهر '+value)+' — '+(currentRole==='plant'?'حساب المعمل: العمليات المسموح بها':'حساب '+(currentRole==='manager'?'المدير':'المحاسب')+': الأقسام المتاحة للصلاحية');
- const masterBody=$('atlasFullAuditMasterData');if(masterBody){const masters=[['العملاء','customers'],['السائقون','drivers'],['الآليات والخلاطات','vehicles'],['الموظفون','employees'],['الموردون','suppliers'],['الحسابات المالية','walletAccounts'],['أصناف المخزن','inventory'],['وصفات الخلطات','mixes']];masterBody.innerHTML=masters.map(([label,key])=>'<tr><td>'+label+'</td><td>'+fmt(Array.isArray(data[key])?data[key].length:0)+'</td></tr>').join('');}
+ const masterBody=$('atlasFullAuditMasterData');if(masterBody){const masters=[['العملاء','customers'],['السائقون','drivers'],['الآليات والخلاطات','vehicles'],['الموظفون','employees'],['الحسابات المالية','walletAccounts'],['أصناف المخزن','inventory'],['وصفات الخلطات','mixes']];masterBody.innerHTML=masters.map(([label,key])=>'<tr><td>'+label+'</td><td>'+fmt(Array.isArray(data[key])?data[key].length:0)+'</td></tr>').join('');}
  const detailBody=$('atlasFullAuditDetails');
  if(detailBody){
   const details=atlasFullAuditDetailRows(modules,period,value);
