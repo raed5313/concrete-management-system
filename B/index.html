@@ -1331,7 +1331,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
 @media(max-width:650px){#dashboard .atlas-customer-ledger{grid-template-columns:1fr}#dashboard .atlas-ledger-controls{width:100%}#dashboard .atlas-ledger-controls select{min-width:0;flex:1;max-width:none}#dashboard .atlas-ledger-summary{grid-column:auto}}
 </style>
 
-\n<style id="atlas-debt-alert-upgrade-20261219">#dashboard .atlas-debt-alert{margin:8px 0 10px;padding:9px 12px;border:1px solid #f0d7a6;border-radius:9px;background:#fff9ed;color:#865b14;font-size:12px;font-weight:800}#dashboard .atlas-debt-monitor table td{white-space:nowrap}</style>\n</head>
+\n<style id="atlas-debt-alert-upgrade-20261219">#dashboard .atlas-debt-alert{margin:8px 0 10px;padding:9px 12px;border:1px solid #f0d7a6;border-radius:9px;background:#fff9ed;color:#865b14;font-size:12px;font-weight:800}#dashboard .atlas-debt-monitor table td{white-space:nowrap}</style>\n\n<style id="atlas-monthly-finance-upgrade-20261219">#dashboard .atlas-monthly-finance tfoot th{padding:10px 8px;background:#f1f5f9;color:#172b3a;font-weight:900;white-space:nowrap}#dashboard .atlas-monthly-finance td{white-space:nowrap}</style>\n</head>
 <body class="atlas-session-checking">
 
 <!-- شاشة تسجيل الدخول — هوية أطلس -->
@@ -1500,7 +1500,7 @@ body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!i
   <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
  </div>
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
- <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div class="atlas-debt-monitor"><div class="atlas-weekly-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة الموجبة حسب أوامر التجهيز والقبوضات المسجلة</small></div><strong id="atlasDebtTotal">0 د.ع</strong></div><p id="atlasDebtAlert" class="atlas-debt-alert" role="status">متابعة أعمار الأرصدة المفتوحة</p><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض</th><th>الرصيد</th><th>آخر قبض</th><th>أوامر مفتوحة</th><th>عمر الرصيد</th></tr></thead><tbody id="atlasDebtRows"><tr><td colspan="7">لا توجد مستحقات مسجلة</td></tr></tbody></table></div></div><div class="atlas-monthly-finance"><div class="atlas-weekly-head"><div><b>الملخص المالي الشهري</b><small>آخر 6 أشهر — المبيعات حسب تاريخ الحمولات والقبوضات والمصروفات حسب تاريخ التسجيل</small></div></div><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>قيمة المجهز</th><th>المقبوض</th><th>المصروفات</th><th>صافي المقبوض بعد المصروفات</th></tr></thead><tbody id="atlasMonthlyRows"><tr><td colspan="5">لا توجد بيانات شهرية</td></tr></tbody></table></div></div></div>
+ <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div class="atlas-debt-monitor"><div class="atlas-weekly-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة الموجبة حسب أوامر التجهيز والقبوضات المسجلة</small></div><strong id="atlasDebtTotal">0 د.ع</strong></div><p id="atlasDebtAlert" class="atlas-debt-alert" role="status">متابعة أعمار الأرصدة المفتوحة</p><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض</th><th>الرصيد</th><th>آخر قبض</th><th>أوامر مفتوحة</th><th>عمر الرصيد</th></tr></thead><tbody id="atlasDebtRows"><tr><td colspan="7">لا توجد مستحقات مسجلة</td></tr></tbody></table></div></div><div class="atlas-monthly-finance"><div class="atlas-weekly-head"><div><b>الملخص المالي الشهري</b><small>آخر 6 أشهر — قيمة التجهيز حسب تاريخ الحمولة، والقبوضات والمصروفات حسب تاريخ تسجيلها. صافي التدفق النقدي ليس صافي الربح.</small></div></div><div class="tablewrap"><table><thead><tr><th>الشهر</th><th>عدد الحمولات</th><th>الكمية المجهزة</th><th>قيمة المجهز</th><th>المقبوض</th><th>المصروفات</th><th>صافي التدفق النقدي</th></tr></thead><tbody id="atlasMonthlyRows"><tr><td colspan="7">لا توجد بيانات شهرية</td></tr></tbody><tfoot><tr><th>إجمالي 6 أشهر</th><th id="atlasMonthlyLoads">0</th><th id="atlasMonthlyQty">0 م³</th><th id="atlasMonthlySales">0 د.ع</th><th id="atlasMonthlyReceived">0 د.ع</th><th id="atlasMonthlyExpenses">0 د.ع</th><th id="atlasMonthlyNet">0 د.ع</th></tr></tfoot></table></div></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3225,13 +3225,34 @@ if(debtRows){
 }
 const monthlyRows=$('atlasMonthlyRows');
 if(monthlyRows){
- const now=new Date();const months=[];
- for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('ar-IQ',{month:'long',year:'numeric'}),sales:0,received:0,expenses:0});}
- const monthOf=v=>{const m=String(v||'').slice(0,7);return /^\\d{4}-\\d{2}$/.test(m)?m:'';};
- (data.orders||[]).forEach(order=>{const unitPrice=Number(order.price)||0;atlasLoadsForOrder(order).forEach(load=>{const m=months.find(x=>x.key===monthOf(load.date));if(m)m.sales+=(Number(load.qty)||0)*unitPrice;});});
+ const now=new Date(),months=[];
+ for(let i=5;i>=0;i--){
+  const d=new Date(now.getFullYear(),now.getMonth()-i,1);
+  months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('ar-IQ',{month:'long',year:'numeric'}),loads:0,qty:0,sales:0,received:0,expenses:0});
+ }
+ const monthOf=v=>{
+  const m=String(v||'').slice(0,7);
+  if(m.length!==7||m[4]!=='-')return '';
+  const year=Number(m.slice(0,4)),month=Number(m.slice(5,7));
+  return year>0&&month>=1&&month<=12?m:'';
+ };
+ (data.orders||[]).forEach(order=>{
+  const unitPrice=Number(order.price)||0;
+  atlasLoadsForOrder(order).forEach(load=>{
+   const m=months.find(x=>x.key===monthOf(load.date));
+   if(m){const qty=Number(load.qty)||0;m.loads++;m.qty+=qty;m.sales+=qty*unitPrice;}
+  });
+ });
  (data.receipts||[]).forEach(r=>{const m=months.find(x=>x.key===monthOf(r.date));if(m)m.received+=Number(r.amount)||0;});
  (data.expenses||[]).forEach(e=>{const m=months.find(x=>x.key===monthOf(e.date));if(m)m.expenses+=Number(e.amount)||0;});
- monthlyRows.innerHTML=months.map(m=>'<tr><td>'+esc(m.label)+'</td><td>'+fmt(m.sales)+'</td><td>'+fmt(m.received)+'</td><td>'+fmt(m.expenses)+'</td><td style="font-weight:900">'+fmt(m.received-m.expenses)+'</td></tr>').join('');
+ const totals=months.reduce((a,m)=>({loads:a.loads+m.loads,qty:a.qty+m.qty,sales:a.sales+m.sales,received:a.received+m.received,expenses:a.expenses+m.expenses}),{loads:0,qty:0,sales:0,received:0,expenses:0});
+ monthlyRows.innerHTML=months.map(m=>'<tr><td>'+esc(m.label)+'</td><td>'+fmt(m.loads)+'</td><td>'+fmt(m.qty)+' م³</td><td>'+fmt(m.sales)+' د.ع</td><td>'+fmt(m.received)+' د.ع</td><td>'+fmt(m.expenses)+' د.ع</td><td style="font-weight:900;color:'+(m.received-m.expenses>=0?'#16803c':'#b42318')+'">'+fmt(m.received-m.expenses)+' د.ع</td></tr>').join('');
+ execSet('atlasMonthlyLoads',fmt(totals.loads));
+ execSet('atlasMonthlyQty',fmt(totals.qty)+' م³');
+ execSet('atlasMonthlySales',fmt(totals.sales)+' د.ع');
+ execSet('atlasMonthlyReceived',fmt(totals.received)+' د.ع');
+ execSet('atlasMonthlyExpenses',fmt(totals.expenses)+' د.ع');
+ execSet('atlasMonthlyNet',fmt(totals.received-totals.expenses)+' د.ع');
 }
 const weeklyBars=$('execWeeklyBars');
 if(weeklyBars){
