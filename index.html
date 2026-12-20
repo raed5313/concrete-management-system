@@ -2805,9 +2805,9 @@ data.mixes = mixesResult.data || [];
         supabaseClient.from('wallet_accounts').select('*').order('created_at'),
         supabaseClient.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(500),
         supabaseClient.from('cashbox_requests').select('*').order('created_at',{ascending:false}).limit(500),
-        supabaseClient.from('company_app_data').select('payload').eq('branch_id', ATLAS_BRANCH_ID).eq('id', true).maybeSingle(),
-        supabaseClient.from('company_operational_records').select('*').order('created_at'),
-        supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(500)
+        currentRole==='cashier' ? Promise.resolve({data:null,error:null}) : supabaseClient.from('company_app_data').select('payload').eq('branch_id', ATLAS_BRANCH_ID).eq('id', true).maybeSingle(),
+        currentRole==='cashier' ? Promise.resolve({data:[],error:null}) : supabaseClient.from('company_operational_records').select('*').order('created_at'),
+        currentRole==='cashier' ? Promise.resolve({data:[],error:null}) : supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(500)
       ]);
       let secondaryResults = await loadSecondaryCloudData();
       if (secondaryResults.some(isAuthFailure)) {
@@ -2842,7 +2842,7 @@ data.mixes = mixesResult.data || [];
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
-      } else {
+      } else if (currentRole!=='cashier') {
         throw new Error('سجل البيانات المركزية غير مهيأ في قاعدة البيانات');
       }
       const legacyAudit = Array.isArray(data.audit) ? data.audit : [];
@@ -2909,7 +2909,7 @@ data.mixes = mixesResult.data || [];
 
   // تحميل أولي واحد، ثم مزامنة احتياطية متباعدة؛ التحديث الفوري يتولى التغييرات المعتادة.
   void syncCloudData();
-  void syncSharedLoadsToOtherBranch();
+  if(currentRole!=='cashier')void syncSharedLoadsToOtherBranch();
   if(window.atlasSharedSyncTimerA)clearInterval(window.atlasSharedSyncTimerA);
   window.atlasSharedSyncTimerA=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncSharedLoadsToOtherBranch();
