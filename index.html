@@ -3518,8 +3518,8 @@ function exportAtlasCashboxRequests(){
  const directions={in:'وارد للصندوق',out:'صرف من الصندوق'};
  const rows=atlasFilteredCashboxRequests();
  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv='\\uFEFF'+[['رقم الطلب','تاريخ الطلب','النوع','حساب الصندوق','المبلغ بالدينار','البيان','رقم المرجع','سجل الطلب','نفّذ الطلب','تاريخ التنفيذ','الحالة','سبب الرفض'],
- ...rows.map(x=>[x.request_no,x.created_at,directions[x.direction]||x.direction,names[String(x.account_id)]||'',x.amount,x.description,x.reference_no,x.created_by_name,x.executed_by_name,x.executed_at,statuses[x.status]||x.status,x.rejection_reason])].map(r=>r.map(cell).join(',')).join('\\r\\n');
+ const csv='\uFEFF'+[['رقم الطلب','تاريخ الطلب','النوع','حساب الصندوق','المبلغ بالدينار','البيان','رقم المرجع','سجل الطلب','نفّذ الطلب','تاريخ التنفيذ','الحالة','سبب الرفض'],
+ ...rows.map(x=>[x.request_no,x.created_at,directions[x.direction]||x.direction,names[String(x.account_id)]||'',x.amount,x.description,x.reference_no,x.created_by_name,x.executed_by_name,x.executed_at,statuses[x.status]||x.status,x.rejection_reason])].map(r=>r.map(cell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='ATLAS-Cashbox-Requests-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  toast('تم تصدير طلبات الصندوق حسب الفلاتر الحالية');
