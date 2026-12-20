@@ -5646,7 +5646,7 @@ function renderAtlasInventoryMovementArchive(moves){
 function exportAtlasInventoryArchive(){
  if(!['manager','accountant'].includes(currentRole))return toast('تصدير أرشيف المخزن متاح للمدير والمحاسب فقط');
  const rows=atlasFilteredInventoryMovements(),cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv='\\uFEFF'+[['التاريخ','النوع','الصنف','الكمية','الوحدة','سعر الوحدة','قيمة الوارد','المورد / المستلم','رقم المرجع','المستخدم','الملاحظات'],...rows.map(m=>[m.date,m.type==='in'?'وارد':'صرف',m.itemName,m.quantity,m.unit,m.unitPrice,m.total,m.party,m.reference,m.user,m.notes])].map(r=>r.map(cell).join(',')).join('\\r\\n');
+ const csv=String.fromCharCode(0xFEFF)+[['التاريخ','النوع','الصنف','الكمية','الوحدة','سعر الوحدة','قيمة الوارد','المورد / المستلم','رقم المرجع','المستخدم','الملاحظات'],...rows.map(m=>[m.date,m.type==='in'?'وارد':'صرف',m.itemName,m.quantity,m.unit,m.unitPrice,m.total,m.party,m.reference,m.user,m.notes])].map(r=>r.map(cell).join(',')).join(String.fromCharCode(13,10));
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='ATLAS-Inventory-Movements-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  toast('تم تصدير أرشيف المخزن حسب الفلاتر الحالية');
