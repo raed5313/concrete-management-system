@@ -2269,7 +2269,7 @@ body{display:block!important}
 <section id="monthly_audit" class="hidden"><div class="panel"><div class="head"><h3>الجرد الشهري الشامل للنظام</h3><span class="muted">للمدير والمحاسب فقط</span></div><div class="formgrid" style="margin:12px 0"><div class="field"><label for="monthlyAuditMonth">شهر الجرد</label><input type="month" id="monthlyAuditMonth"></div><div class="field full"><label for="monthlyAuditNotes">ملاحظات الجرد والإجراءات المطلوبة</label><textarea id="monthlyAuditNotes" rows="2" placeholder="سجل الملاحظات والفروقات..."></textarea></div><div class="field full"><button type="button" class="btn primary" onclick="createMonthlySystemAudit()">＋ إنشاء جرد شهري وحفظه</button></div></div><div class="panel" style="margin:14px 0;padding:14px;border:1px solid #b8d9c7">
  <div class="head"><div><h3 style="margin:0">الجرد اليومي الشامل للنظام</h3><small>لقطة يومية للأوامر والحمولات والمالية والمخزن والوقود والصيانة والمتابعة — للمدير والمحاسب</small></div></div>
  <div class="formgrid" style="margin:10px 0">
-  <div class="field"><label for="atlasDailySystemAuditDate">تاريخ الجرد اليومي</label><input type="date" id="atlasDailySystemAuditDate"></div>
+  <div class="field"><label for="atlasDailySystemAuditDate">تاريخ الجرد اليومي</label><input type="date" id="atlasDailySystemAuditDate" onchange="renderMonthlySystemAudit()"></div>
   <div class="field"><label for="atlasDailySystemAuditNotes">ملاحظات الجرد</label><input id="atlasDailySystemAuditNotes" placeholder="ملاحظات أو فروقات تحتاج متابعة"></div>
   <div class="field full"><button type="button" class="btn primary" onclick="createDailySystemAudit()">＋ حفظ الجرد اليومي الشامل</button></div>
  </div>
@@ -5808,7 +5808,7 @@ async function atlasDailySystemAuditSnapshot(day){
 async function createDailySystemAudit(){
  if(!['manager','accountant'].includes(currentRole)){toast('الجرد اليومي الشامل متاح للمدير والمحاسب فقط');return;}
  const day=$('atlasDailySystemAuditDate')?.value||'';
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)){toast('اختر تاريخ الجرد اليومي');return;}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){toast('اختر تاريخ الجرد اليومي');return;}
  if(!Array.isArray(data.monthlyAudits))data.monthlyAudits=[];
  if(data.monthlyAudits.some(x=>x.auditType==='daily_system'&&x.day===day)){toast('يوجد جرد يومي شامل محفوظ لهذا التاريخ ولا يمكن استبداله');return;}
  const snapshot=atlasDailySystemAuditSnapshot(day),row={id:'dsa_'+Date.now(),auditType:'daily_system',day,createdAt:new Date().toISOString(),user:currentUserName||'مستخدم النظام',notes:$('atlasDailySystemAuditNotes')?.value.trim()||'',snapshot};
