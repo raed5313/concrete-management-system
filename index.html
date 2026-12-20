@@ -1944,6 +1944,23 @@ body{display:block!important}
 <div class="panel" style="margin:12px 0;padding:14px;background:#fff7f7;color:#17212b;border:1px solid #efc4c4"><h3 style="margin-top:0;color:#c62828">− صرف من المخزن</h3><div class="formgrid">
 <div class="field"><label>الصنف</label><select id="invOutItem"><option value="">اختر الصنف</option></select></div><div class="field"><label>الكمية المصروفة</label><input id="invOutQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>التاريخ</label><input id="invOutDate" type="date"></div><div class="field"><label>الجهة / المستلم</label><input id="invOutParty" placeholder="اسم المستلم أو القسم أو الآلية"></div><div class="field"><label>رقم مستند الصرف</label><input id="invOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>سبب الصرف وملاحظاته</label><textarea id="invOutNotes" rows="2"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('out')">حفظ الصرف</button></div>
 <h3>أرصدة المخزن الحالية</h3><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>الإجراءات</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+<div class="panel atlas-inventory-archive" style="margin-top:18px;padding:14px">
+<div class="head"><div><h3 style="margin:0">أرشيف حركات المخزن</h3><small>بحث موحد في الوارد والصرف حسب الفترة والصنف ونوع الحركة</small></div><div class="actions"><button type="button" class="btn" onclick="exportAtlasInventoryArchive()">تصدير CSV</button><button type="button" class="btn" onclick="printAtlasInventoryArchive()">طباعة الكشف</button></div></div>
+<div class="formgrid" style="margin-top:12px">
+<div class="field"><label for="atlasInvArchiveFrom">من تاريخ</label><input id="atlasInvArchiveFrom" type="date" onchange="renderInventoryLedger()"></div>
+<div class="field"><label for="atlasInvArchiveTo">إلى تاريخ</label><input id="atlasInvArchiveTo" type="date" onchange="renderInventoryLedger()"></div>
+<div class="field"><label for="atlasInvArchiveType">نوع الحركة</label><select id="atlasInvArchiveType" onchange="renderInventoryLedger()"><option value="">كل الحركات</option><option value="in">وارد</option><option value="out">صرف</option></select></div>
+<div class="field"><label for="atlasInvArchiveItem">الصنف</label><select id="atlasInvArchiveItem" onchange="renderInventoryLedger()"><option value="">كل الأصناف</option></select></div>
+<div class="field"><label for="atlasInvArchiveSearch">بحث تفصيلي</label><input id="atlasInvArchiveSearch" type="search" placeholder="اسم المادة أو المورد أو المستلم أو رقم الوصل" oninput="renderInventoryLedger()"></div>
+</div>
+<div class="details" style="margin:12px 0">
+<div class="detail">عدد الحركات المطابقة<strong id="atlasInvArchiveCount">0</strong></div>
+<div class="detail">عدد حركات الوارد<strong id="atlasInvArchiveInCount">0</strong></div>
+<div class="detail">عدد حركات الصرف<strong id="atlasInvArchiveOutCount">0</strong></div>
+<div class="detail">قيمة الوارد المسجلة<strong id="atlasInvArchiveInValue">0 د.ع</strong></div>
+</div>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>قيمة الحركة</th><th>المورد / المستلم</th><th>رقم المرجع</th><th>المستخدم</th><th>الملاحظات</th></tr></thead><tbody id="atlasInvArchiveRows"><tr><td colspan="9">لا توجد حركات مطابقة</td></tr></tbody></table></div>
+</div>
 <h3 style="margin-top:20px;color:#16834a">سجل الوارد فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>الوحدة</th><th>سعر الوحدة</th><th>المجموع</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>تفاصيل الوصل</th><th>المستخدم</th></tr></thead><tbody id="inventoryInBody"></tbody></table></div>
 <h3 style="margin-top:20px;color:#c62828">سجل الصرف فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>المستلم / الجهة</th><th>مستند الصرف</th><th>سبب الصرف</th><th>المستخدم</th></tr></thead><tbody id="inventoryOutBody"></tbody></table></div>
 </div></section>
@@ -5597,6 +5614,49 @@ function renderInventoryLedger(){
  const rows=(list,cols,emptyText)=>list.map(m=>'<tr>'+cols.map(k=>'<td>'+esc(m[k]??'—')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="'+cols.length+'">'+emptyText+'</td></tr>';
  if($('inventoryInBody'))$('inventoryInBody').innerHTML=moves.filter(m=>m.type==='in').map(m=>'<tr>'+['date','itemName','quantity','unit','unitPrice','total','party','reference','notes','user'].map(k=>'<td>'+esc(m[k]??'—')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="10">لا توجد حركات وارد</td></tr>';
  if($('inventoryOutBody'))$('inventoryOutBody').innerHTML=rows(moves.filter(m=>m.type==='out'),['date','itemName','quantity','party','reference','notes','user'],'لا توجد حركات صرف');
+ renderAtlasInventoryMovementArchive(moves);
+}
+function atlasFilteredInventoryMovements(moves=atlasInventoryMovements()){
+ const from=$('atlasInvArchiveFrom')?.value||'',to=$('atlasInvArchiveTo')?.value||'',type=$('atlasInvArchiveType')?.value||'',item=$('atlasInvArchiveItem')?.value||'',q=String($('atlasInvArchiveSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ return moves.filter(m=>{
+  const date=String(m.date||'').slice(0,10);
+  if(from&&date<from)return false;if(to&&date>to)return false;
+  if(type&&m.type!==type)return false;
+  if(item&&String(m.itemId||m.itemName)!==item)return false;
+  if(q&&!['itemName','party','reference','notes','user','unit'].some(k=>String(m[k]??'').toLocaleLowerCase('ar').includes(q)))return false;
+  return true;
+ }).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+}
+function renderAtlasInventoryMovementArchive(moves){
+ const select=$('atlasInvArchiveItem');
+ if(select){
+  const previous=select.value;
+  const options=[...new Map((data.inventory||[]).map(i=>[String(i.id||i.name),{value:String(i.id||i.name),label:i.name}])).values()];
+  select.innerHTML='<option value="">كل الأصناف</option>'+options.map(i=>'<option value="'+esc(i.value)+'">'+esc(i.label)+'</option>').join('');
+  if(options.some(i=>i.value===previous))select.value=previous;
+ }
+ const filtered=atlasFilteredInventoryMovements(moves);
+ const incoming=filtered.filter(m=>m.type==='in'),outgoing=filtered.filter(m=>m.type==='out');
+ const value=incoming.reduce((n,m)=>n+(Number(m.total)||0),0);
+ const set=(id,v)=>{if($(id))$(id).textContent=v;};
+ set('atlasInvArchiveCount',fmt(filtered.length));set('atlasInvArchiveInCount',fmt(incoming.length));set('atlasInvArchiveOutCount',fmt(outgoing.length));set('atlasInvArchiveInValue',fmt(value)+' د.ع');
+ const body=$('atlasInvArchiveRows');
+ if(body)body.innerHTML=filtered.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td style="font-weight:800;color:'+(m.type==='in'?'#16834a':'#c62828')+'">'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+' '+esc(m.unit||'')+'</td><td>'+(m.type==='in'?fmt(m.total||0)+' د.ع':'—')+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.user||'—')+'</td><td>'+esc(m.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="9">لا توجد حركات مطابقة للفلاتر الحالية</td></tr>';
+}
+function exportAtlasInventoryArchive(){
+ if(!['manager','accountant'].includes(currentRole))return toast('تصدير أرشيف المخزن متاح للمدير والمحاسب فقط');
+ const rows=atlasFilteredInventoryMovements(),cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\\uFEFF'+[['التاريخ','النوع','الصنف','الكمية','الوحدة','سعر الوحدة','قيمة الوارد','المورد / المستلم','رقم المرجع','المستخدم','الملاحظات'],...rows.map(m=>[m.date,m.type==='in'?'وارد':'صرف',m.itemName,m.quantity,m.unit,m.unitPrice,m.total,m.party,m.reference,m.user,m.notes])].map(r=>r.map(cell).join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ATLAS-Inventory-Movements-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('تم تصدير أرشيف المخزن حسب الفلاتر الحالية');
+}
+function printAtlasInventoryArchive(){
+ if(!['manager','accountant'].includes(currentRole))return toast('طباعة أرشيف المخزن متاحة للمدير والمحاسب فقط');
+ const rows=atlasFilteredInventoryMovements();
+ const body=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td>'+(m.type==='in'?'وارد':'صرف')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+' '+esc(m.unit||'')+'</td><td>'+(m.type==='in'?fmt(m.total||0)+' د.ع':'—')+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.user||'—')+'</td><td>'+esc(m.notes||'—')+'</td></tr>').join('');
+ const w=window.open('','_blank','width=1100,height=800');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>أرشيف حركات المخزن</title><style>body{font-family:Tahoma,Arial;padding:20px;color:#172b22}h2{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:6px;text-align:center;font-size:10px}th{background:#edf5ef}</style><h2>أرشيف حركات المخزن — أطلس للكونكريت</h2><p>تاريخ الطباعة: '+new Date().toLocaleDateString('ar-IQ')+' — عدد الحركات: '+fmt(rows.length)+'</p><table><thead><tr><th>التاريخ</th><th>النوع</th><th>الصنف</th><th>الكمية</th><th>القيمة</th><th>المورد / المستلم</th><th>المرجع</th><th>المستخدم</th><th>الملاحظات</th></tr></thead><tbody>'+body+'</tbody></table><script>window.print()<\\/script></html>');w.document.close();
 }
 async function saveInventoryMovement(type){
  if(!['manager','accountant'].includes(currentRole)){toast('صلاحية تسجيل حركات المخزن للمدير والمحاسب فقط');return;}
