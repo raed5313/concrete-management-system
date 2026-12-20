@@ -3727,6 +3727,7 @@ ${['plant','operator'].includes(currentRole) && !isOrderClosed ? `<button class=
  ${ATLAS_BRANCH_ID === 'A' && currentRole === 'manager' && !o.sentToB ? '<button class="btn gold" title="إرسال الأمر إلى معمل B" aria-label="إرسال إلى معمل B" onclick="sendOrderToB(\''+esc(o.no)+'\',\''+esc(o.id)+'\')">↗️ إرسال إلى B</button>' : ''}
  ${currentRole === 'plant' && isOrderClosed ? '<span title="الأمر مقفول" style="color:#f1cc71;font-weight:bold;padding:8px">🔒</span>' : ''}
  ${!isOrderClosed && !canPrintOnly ? `<button class="btn primary" title="قفل الأمر وتسجيل الكمية" aria-label="قفل الأمر" onclick="closeOrder('${esc(o.no)}','${esc(o.id)}')">🔒</button>` : ''}
+ ${currentRole === 'manager' && isOrderClosed ? `<button class="btn" style="background:#e7f5eb;color:#176b35;border:1px solid #26934b" title="إعادة فتح أمر التجهيز" aria-label="إعادة فتح الأمر" onclick="reopenOrder('${esc(o.no)}','${esc(o.id)}')">🔓 إعادة فتح</button>` : ''}
  <button class="btn gold" title="طباعة وصل الأمر" aria-label="طباعة وصل الأمر" onclick="receiptOrder('${esc(o.no)}')">🖨️</button>
  ${!canPrintOnly && canManageOrder ? '<button class="btn primary atlas-mix-edit-btn" title="تعديل مكونات الخلطة للمتر المكعب" aria-label="تعديل الخلطة" onclick="editOrderMix(\''+esc(o.no)+'\')">☰</button>' : ''}
  ${!canPrintOnly && currentRole !== 'plant' ? `<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOrder('${esc(o.no)}')" ${!canManageOrder?'disabled':''}>✏️</button><button class="btn danger" title="حذف" aria-label="حذف" onclick="delOrder('${esc(o.id)}')" ${!canManageOrder?'disabled':''}>❌</button>` : ''}
@@ -4473,6 +4474,28 @@ await save();closeModal();render();
 if(peerSyncOK)toast('تم قفل أمر التجهيز في المعملين معاً');
 else toast('تم القفل محلياً، لكن تعذرت مزامنته إلى المعمل الآخر؛ أعد المحاولة بعد عودة الاتصال');
 });
+}
+async function reopenOrder(no, orderId){
+ if(currentRole!=='manager'){toast('إعادة فتح أمر التجهيز من صلاحية المدير فقط');return;}
+ const o=data.orders.find(x=>String(x.id)===String(orderId));
+ if(!o){toast('تعذر تحديد أمر التجهيز');return;}
+ if(!['مكتمل ومجهز','مقفل','مكتمل'].includes(String(o.status||'').trim())){toast('الأمر مفتوح بالفعل');return;}
+ if(!confirm('هل تريد إعادة فتح أمر التجهيز رقم '+no+'؟ ستتمكن المعامل من تسجيل حمولات جديدة.'))return;
+ const oldStatus=o.status,oldActual=o.actualQty,oldNote=o.lockNote;
+ try{
+  const {error}=await supabaseClient.from('concrete_orders')
+   .update({status:'قيد العمل',actual_qty:null,lock_note:null})
+   .eq('id',String(o.id));
+  if(error)throw error;
+  o.status='قيد العمل';o.actualQty=0;o.lockNote='';
+  logAction(currentUserName,'إعادة فتح أمر تجهيز', 'الأمر: '+no);
+  await save();render();
+  toast('تمت إعادة فتح الأمر محلياً. إذا كان مشتركاً يجب إعادة فتحه في المعمل الآخر أيضاً.');
+ }catch(err){
+  o.status=oldStatus;o.actualQty=oldActual;o.lockNote=oldNote;
+  console.error('ATLAS reopen order:',err);
+  toast('تعذرت إعادة فتح الأمر: '+(err.message||'خطأ غير معروف'));
+ }
 }
 async function openLoad(no, orderId) {
     if (currentRole !== 'plant' && currentRole !== 'operator') {
