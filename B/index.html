@@ -1953,6 +1953,7 @@ body{display:block!important}
 <div class="details" style="align-items:end">
  <div class="field"><label for="atlasWalletSearch">بحث بالبيان أو رقم السند أو الحساب</label><input id="atlasWalletSearch" placeholder="اكتب كلمة للبحث" oninput="renderWalletArchive()"></div>
  <div class="field"><label for="atlasWalletType">نوع الحركة</label><select id="atlasWalletType" onchange="renderWalletArchive()"><option value="">كل الحركات</option><option value="income">وارد / إيراد</option><option value="expense">صرف / مصروف</option><option value="deposit">إيداع</option><option value="withdrawal">سحب</option><option value="transfer">تحويل</option><option value="adjustment">تسوية</option></select></div>
+ <div class="field"><label for="atlasWalletAccountFilter">الحساب</label><select id="atlasWalletAccountFilter" onchange="renderWalletArchive()"><option value="">كل الحسابات</option></select></div>
  <div class="field"><label for="atlasWalletFrom">من تاريخ</label><input id="atlasWalletFrom" type="date" onchange="renderWalletArchive()"></div>
  <div class="field"><label for="atlasWalletTo">إلى تاريخ</label><input id="atlasWalletTo" type="date" onchange="renderWalletArchive()"></div>
 </div>
@@ -3488,15 +3489,23 @@ function atlasFilteredWalletTransactions(){
  const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
  const q=String($('atlasWalletSearch')?.value||'').trim().toLocaleLowerCase('ar');
  const type=String($('atlasWalletType')?.value||'');
+ const accountId=String($('atlasWalletAccountFilter')?.value||'');
  const from=String($('atlasWalletFrom')?.value||''),to=String($('atlasWalletTo')?.value||'');
  return (data.walletTransactions||[]).filter(t=>{
   const day=String(t.created_at||'').slice(0,10);
   const hay=[t.transaction_no,t.description,t.reference_no,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.status,t.transaction_type].join(' ').toLocaleLowerCase('ar');
-  return (!q||hay.includes(q))&&(!type||t.transaction_type===type)&&(!from||day>=from)&&(!to||day<=to);
+  const hasAccount=!accountId||String(t.from_account_id||'')===accountId||String(t.to_account_id||'')===accountId;
+  return hasAccount&&(!q||hay.includes(q))&&(!type||t.transaction_type===type)&&(!from||day>=from)&&(!to||day<=to);
  }).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
 }
 function renderWalletArchive(){
  const body=$('walletTransactions');if(!body)return;
+ const accountFilter=$('atlasWalletAccountFilter');
+ if(accountFilter){
+  const prior=accountFilter.value;
+  accountFilter.innerHTML='<option value="">كل الحسابات</option>'+(data.walletAccounts||[]).map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');
+  if((data.walletAccounts||[]).some(a=>String(a.id)===prior))accountFilter.value=prior;
+ }
  const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
  const types={income:'وارد / إيراد',expense:'صرف / مصروف',deposit:'إيداع للصندوق',withdrawal:'سحب من الصندوق',transfer:'تحويل بين الحسابات',adjustment:'تسوية'};
  const rows=atlasFilteredWalletTransactions();
