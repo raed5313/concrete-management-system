@@ -2054,7 +2054,7 @@ body{display:block!important}
 <div class="tablewrap"><table><thead><tr><th>الآلية</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>عدد الحركات</th></tr></thead><tbody id="atlasFuelAnalysisKinds"></tbody></table></div>
 </div>
 <div class="panel" style="margin:16px 0;padding:14px;background:#f7fbf8;color:#17212b;border:1px solid #c8dfd0">
-<div class="head"><h3 style="color:#16834a">عداد الكيلومترات واستهلاك الوقود لكل 100 كم</h3><span class="badge">المدير والمحاسب</span></div>
+<div class="head"><h3 style="color:#16834a">عداد الكيلومترات واستهلاك الوقود لكل 100 كم</h3><button type="button" class="btn gold" onclick="exportAtlasOdometer()">تصدير سجل العداد والاستهلاك CSV</button></div>
 <p class="muted" style="line-height:1.8">سجّل قراءة العداد الفعلية لكل آلية. يحسب النظام الوقود المصروف المسجل للآلية بين قراءتين متتاليتين فقط، ثم يعرض لتر/100 كم. لا تُحتسب أي فترة دون قراءتين صحيحتين.</p>
 <div class="formgrid">
 <div class="field"><label for="atlasOdoVehicle">الآلية</label><select id="atlasOdoVehicle"><option value="">اختر الآلية</option></select></div>
@@ -5703,6 +5703,25 @@ function renderAtlasOdometer(){
  const valid=periods.filter(p=>p.rate!==null&&p.distance>0),totalKm=valid.reduce((n,p)=>n+p.distance,0),totalLitres=valid.reduce((n,p)=>n+p.litres,0),avg=totalKm>0?totalLitres/totalKm*100:null;
  const totals=$('atlasOdoTotals');if(totals)totals.innerHTML='<div class="detail">الفترات المحسوبة<strong>'+fmt(valid.length)+'</strong></div><div class="detail">المسافة ضمن الفترات<strong>'+fmt(totalKm)+' كم</strong></div><div class="detail">الوقود المصروف<strong>'+fmt(totalLitres)+' لتر</strong></div><div class="detail">المعدل الإجمالي<strong>'+(avg===null?'بيانات غير كافية':fmt(avg)+' لتر / 100 كم')+'</strong></div>';
  const out=$('atlasOdoAnalysisBody');if(out)out.innerHTML=periods.map(p=>{const invalid=p.distance<=0;const suspicious=p.rate!==null&&valid.length>=3&&avg>0&&p.rate>avg*1.3;return '<tr><td><b>'+esc(p.vehicle)+'</b></td><td>'+esc(p.fromDate)+' — '+fmt(p.prev)+'</td><td>'+esc(p.toDate)+' — '+fmt(p.curr)+'</td><td>'+fmt(p.distance)+'</td><td>'+fmt(p.litres)+'</td><td>'+(p.rate===null?'بيانات غير كافية':fmt(p.rate))+'</td><td style="color:'+(invalid||suspicious?'#b7791f':'#16834a')+'">'+(invalid?'قراءات تحتاج مراجعة':suspicious?'استهلاك أعلى من متوسط السجل — يحتاج مراجعة':'ضمن البيانات المسجلة')+'</td></tr>';}).join('')||'<tr><td colspan="7">لا توجد فترات مكتملة بين قراءتين ضمن الفلاتر الحالية</td></tr>';
+}
+function exportAtlasOdometer(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const from=$('atlasFuelFrom')?.value||'',to=$('atlasFuelTo')?.value||'',kind=$('atlasFuelKindFilter')?.value||'',vehicleFilter=$('atlasFuelVehicleFilter')?.value||'';
+ const readings=atlasOdometerRows().filter(r=>(!vehicleFilter||r.vehicle===vehicleFilter)&&(!from||String(r.date||'')>=from)&&(!to||String(r.date||'')<=to));
+ const grouped=new Map();atlasOdometerRows().forEach(r=>{if(!grouped.has(r.vehicle))grouped.set(r.vehicle,[]);grouped.get(r.vehicle).push(r);});
+ const output=[['نوع السجل','التاريخ','الآلية','قراءة البداية كم','قراءة النهاية كم','المسافة كم','الوقود المصروف لتر','معدل لتر/100 كم','المستخدم','الملاحظات']];
+ readings.forEach(r=>output.push(['قراءة عداد',r.date,r.vehicle,'',r.reading,'','','',r.user||'',r.notes||'']));
+ grouped.forEach((list,vehicle)=>{list.sort((a,b)=>String(a.date).localeCompare(String(b.date)));for(let i=1;i<list.length;i++){
+  const p=list[i-1],c=list[i],distance=Number(c.reading)-Number(p.reading),d=String(c.date||'');
+  if(vehicleFilter&&vehicle!==vehicleFilter)continue;
+  if((from&&d<from)||(to&&d>to)||distance<=0)continue;
+  const litres=atlasFuelMovements().filter(m=>m.type==='out'&&String(m.vehicle||'').trim()===vehicle&&String(m.date||'').slice(0,10)>String(p.date||'')&&String(m.date||'').slice(0,10)<=d&&(!kind||m.fuelType===kind)).reduce((n,m)=>n+(Number(m.quantity)||0),0);
+  output.push(['فترة استهلاك',d,vehicle,p.reading,c.reading,distance,litres,litres/distance*100,'','من '+p.date+' إلى '+c.date]);
+ }});
+ const csv='\uFEFF'+output.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ATLAS-Odometer-Fuel-Analysis-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('تم تصدير سجل العدادات ونتائج الاستهلاك حسب الفلاتر الحالية');
 }
 async function saveAtlasOdometerReading(){
  if(!['manager','accountant'].includes(currentRole)){toast('تسجيل قراءات العدادات للمدير والمحاسب فقط');return;}
