@@ -2085,8 +2085,8 @@ body{display:block!important}
 <div class="head" style="margin-top:18px"><h3>سجل جميع المبالغ والالتزامات</h3><span class="muted">المقبوضات والمصروفات والسحوبات والسلف والرواتب والمكافآت والغرامات والخصومات والمشتريات والدفعات</span></div>
 <div class="tablewrap"><table style="min-width:560px"><thead><tr><th>نوع الحركة</th><th>الاسم</th><th>الوقت</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody id="walletDetailTransactions"></tbody></table></div>
 <div class="head" style="margin-top:18px"><h3>دفتر الصندوق النقدي — جميع الحركات الفعلية</h3></div>
-<div class="tablewrap"><table><thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>النوع</th><th>من حساب</th><th>إلى حساب</th><th>المبلغ</th><th>البيان</th><th>سجل الطلب</th><th>نفّذها</th><th>الحالة</th></tr></thead><tbody id="walletTransactions"></tbody></table></div>
-<p class="muted" style="margin-top:12px">الحساب المصرفي وMastercard ظاهران كحسابات داخلية تجريبية لحين إتمام الربط مع مزود دفع مرخّص. لا تُدخل أرقام بطاقات أو كلمات مرور أو رموز تحقق هنا.</p>
+<div class="tablewrap"><table><thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>النوع</th><th>جهة الصرف</th><th>جهة الوارد</th><th>المبلغ</th><th>البيان</th><th>سجل الطلب</th><th>نفّذها</th><th>الحالة</th></tr></thead><tbody id="walletTransactions"></tbody></table></div>
+
 </div>
 </section>
 
@@ -3441,7 +3441,7 @@ async function postWalletLinkedTransaction(kind,amount,description,referenceType
  const payload={transaction_type:kind,amount:value,currency:'IQD',from_account_id:['expense','withdrawal'].includes(kind)?account.id:null,to_account_id:['income','deposit'].includes(kind)?account.id:null,description,reference_no:String(referenceId),metadata:{reference_type:referenceType,reference_id:String(referenceId)},created_by:u.user.id,status:'posted'};
  const {data:row,error}=await supabaseClient.from('wallet_transactions').insert(payload).select().single();
  if(error)throw error;data.walletTransactions.unshift(row);
- try{logAction(currentUserName,'حركة صندوق تلقائية',description+' — '+fmt(value)+' د.ع');await save();}catch(auditError){console.warn('تعذر حفظ تدقيق حركة المحفظة:',auditError);}
+ try{logAction(currentUserName,'حركة صندوق تلقائية',description+' — '+fmt(value)+' د.ع');await save();}catch(auditError){console.warn('تعذر حفظ تدقيق حركة الصندوق:',auditError);}
 }
 
 
@@ -3569,7 +3569,7 @@ function renderWallet(){
  const today=txs.filter(t=>t.status==='posted'&&String(t.created_at||'').slice(0,10)===todayKey&&((t.to_account_id&&cashIds.has(String(t.to_account_id)))||(t.from_account_id&&cashIds.has(String(t.from_account_id)))));
  const cashIn=today.filter(t=>t.to_account_id&&cashIds.has(String(t.to_account_id))).reduce((n,t)=>n+Number(t.amount||0),0),cashOut=today.filter(t=>t.from_account_id&&cashIds.has(String(t.from_account_id))).reduce((n,t)=>n+Number(t.amount||0),0);
  const bonuses=(data.bonuses||[]).reduce((n,x)=>n+Number(x.amount||0),0),fines=(data.fines||[]).reduce((n,x)=>n+Number(x.amount||0),0),advances=(data.advances||[]).reduce((n,x)=>n+Number(x.amount||0),0),discounts=(data.invoices||[]).reduce((n,x)=>n+Number(x.discount||0),0);
- $('walletSummary').innerHTML=[['رصيد الصندوق الحالي',cashTotal],['إجمالي الوارد المسجل',income],['إجمالي الصرف والسحب',expense],['وارد الصندوق اليوم',cashIn],['صرف الصندوق اليوم',cashOut],['صافي حركة اليوم',cashIn-cashOut],['السلف المسجلة',advances],['المكافآت',bonuses],['الغرامات والخصومات',fines+discounts]].map(x=>'<div class="detail">'+x[0]+'<strong>'+fmt(x[1])+' د.ع</strong></div>').join('')+'<p class="muted" style="grid-column:1/-1">الصندوق هو السجل المالي الموحد. الغرامات وخصومات الفواتير تظهر كاستقطاعات/تخفيضات ولا تضاف إلى النقد الفعلي؛ أما السلف والمكافآت والرواتب والمصروفات المدفوعة فتسجل كصرف من الصندوق.</p>';
+ $('walletSummary').innerHTML=[['رصيد الصندوق الحالي',cashTotal],['إجمالي الوارد المسجل',income],['إجمالي الصرف والسحب',expense],['وارد الصندوق اليوم',cashIn],['صرف الصندوق اليوم',cashOut],['صافي حركة اليوم',cashIn-cashOut],['السلف المسجلة',advances],['المكافآت',bonuses],['الغرامات المسجلة',fines],['خصومات الفواتير',discounts]].map(x=>'<div class="detail">'+x[0]+'<strong>'+fmt(x[1])+' د.ع</strong></div>').join('')+'<p class="muted" style="grid-column:1/-1">الصندوق هو السجل المالي الموحد. المقبوضات والمصروفات والسحوبات والسلف والرواتب والمكافآت ودفعات الموردين تسجل ضمن حركات النقد. الغرامات وخصومات الفواتير واستقطاعات الرواتب تظهر كسجلات غير نقدية ولا تغيّر رصيد الصندوق إلا عند تحصيلها أو صرفها فعلياً.</p>';
  $('walletAccounts').innerHTML='<div class="detail"><span>الحساب النقدي المعتمد</span><strong>الصندوق الموحد</strong><small style="display:block;color:#71818b">جميع الحركات الجديدة تسجل في الصندوق الموحد مع الحفاظ على السجلات التاريخية.</small></div>';
  if($('atlasCashAuditDate')&&!$('atlasCashAuditDate').value)$('atlasCashAuditDate').value=todayKey;
  const cashBox=$('atlasCashboxSummary');if(cashBox)cashBox.innerHTML=[['رصيد الصندوق الحالي',cashTotal],['وارد الصندوق اليوم',cashIn],['صرف الصندوق اليوم',cashOut],['صافي حركة اليوم',cashIn-cashOut]].map(x=>'<div class="detail">'+x[0]+'<strong>'+fmt(x[1])+' د.ع</strong></div>').join('');
@@ -3665,13 +3665,14 @@ function atlasFilteredWalletTransactions(){
  const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
  const q=String($('atlasWalletSearch')?.value||'').trim().toLocaleLowerCase('ar');
  const type=String($('atlasWalletType')?.value||'');
- const accountId='';
+ const accountId='',cashIds=new Set(atlasCashAccountIds());
  const from=String($('atlasWalletFrom')?.value||''),to=String($('atlasWalletTo')?.value||'');
  return (data.walletTransactions||[]).filter(t=>{
   const day=String(t.created_at||'').slice(0,10);
   const hay=[t.transaction_no,t.description,t.reference_no,t.metadata?.requested_by_name,t.metadata?.executed_by_name,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.status,t.transaction_type].join(' ').toLocaleLowerCase('ar');
   const hasAccount=!accountId||String(t.from_account_id||'')===accountId||String(t.to_account_id||'')===accountId;
-  return hasAccount&&(!q||hay.includes(q))&&(!type||t.transaction_type===type)&&(!from||day>=from)&&(!to||day<=to);
+  const touchesCash=(t.from_account_id&&cashIds.has(String(t.from_account_id)))||(t.to_account_id&&cashIds.has(String(t.to_account_id)));
+  return touchesCash&&hasAccount&&(!q||hay.includes(q))&&(!type||t.transaction_type===type)&&(!from||day>=from)&&(!to||day<=to);
  }).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
 }
 function renderWalletArchive(){
@@ -3734,7 +3735,7 @@ function renderWalletDetails(){
   (data.fines||[]).forEach(x=>add('غرامة / استقطاع موظف — غير نقدي',x.employee,x.amount,x.date,x.created_at,(x.reason||x.notes||'')+' — لا يغيّر النقد الفعلي حتى يتم تحصيله'));
   (data.bonuses||[]).forEach(x=>add('مكافأة موظف — صرف نقدي',x.employee,x.amount,x.date,x.created_at,x.reason||x.notes||''));
   (data.advances||[]).forEach(x=>add('سلفة موظف — صرف نقدي',x.employee,x.amount,x.date,x.created_at,'المتبقي: '+fmt(x.remaining??(Number(x.amount||0)-Number(x.deducted||0)))+' د.ع'));
-  (data.payroll||[]).forEach(x=>add('راتب موظف — صرف نقدي',x.employee,x.paid,x.date,x.created_at,'شهر الراتب: '+(x.month||'—')));
+  (data.payroll||[]).forEach(x=>{add('راتب موظف — صرف نقدي',x.employee,x.paid,x.date,x.created_at,'شهر الراتب: '+(x.month||'—'));if(Number(x.fines_total||0)>0)add('غرامات راتب — استقطاع غير نقدي',x.employee,x.fines_total,x.date,x.created_at,'ضمن تسوية راتب شهر '+(x.month||'—'));if(Number(x.advances_deducted||0)>0)add('استقطاع سلفة من الراتب — غير نقدي',x.employee,x.advances_deducted,x.date,x.created_at,'تسوية سلفة لشهر '+(x.month||'—'));});
   (data.invoices||[]).forEach(x=>{add('فاتورة مبيعات',x.customer,x.total,x.date,x.created_at,'رقم الفاتورة: '+(x.no||'—')+' — المدفوع: '+fmt(x.paid||0)+' — المتبقي: '+fmt(x.remaining??(Number(x.total||0)-Number(x.paid||0)-Number(x.discount||0))));if(Number(x.discount||0)>0)add('خصم فاتورة — تخفيض غير نقدي',x.customer,x.discount,x.date,x.created_at,'خصم على الفاتورة رقم '+(x.no||'—')+' — لا يغيّر النقد الفعلي للصندوق');});
   (data.receipts||[]).forEach(x=>add('سند قبض',x.customer,x.amount,x.date,x.created_at,'رقم السند: '+(x.no||'—')+(x.method?' — '+x.method:'')+(x.notes?' — '+x.notes:'')));
   (data.purchases||[]).forEach(x=>add('مشتريات — صرف نقدي',x.supplier||x.item,x.total||Number(x.quantity||0)*Number(x.unit_price||0),x.date,x.created_at,(x.supplier?'المادة: '+(x.item||'—')+' — ':'')+'الكمية: '+(x.quantity??'—')));
@@ -3743,9 +3744,6 @@ function renderWalletDetails(){
   (data.spare_parts||[]).forEach(x=>add('قطع غيار — صرف نقدي',x.vehicle||x.name,Number(x.quantity||0)*Number(x.unit_price||0),x.date,x.created_at,x.name||x.notes||''));
   entries.sort((a,b)=>b.sort-a.sort);
   body.innerHTML=entries.length?entries.map(x=>'<tr><td><strong>'+esc(x.kind)+'</strong>'+(x.detail?'<small style="display:block;color:#71818b">'+esc(x.detail)+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(reportLoadDateTime(x.time))+'</td><td><strong>'+fmt(x.amount)+' د.ع</strong></td><td>'+esc(x.date)+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد حركات مالية مسجلة بعد</td></tr>';
-}
-function openWalletAccount(){
- toast('الصندوق النقدي موحد في النظام؛ إنشاء محافظ أو حسابات منفصلة متوقف.');
 }
 function openWalletTransaction(){
  if(!['manager','accountant'].includes(currentRole))return;
@@ -4385,11 +4383,11 @@ function openOperationalForm(type,id){
  if(id&&!old)return;
  openForm((old?'تعديل ':'')+operationalConfig[type].title,operationalFormFields(type,old||{}),async values=>{
   const payload={...values};
-  if(old && ['fuel','purchases','maintenance','spare_parts','payroll','advances','supplier_payments','bonuses'].includes(type)){
+  if(old && ['fuel','purchases','maintenance','spare_parts','payroll','advances'].includes(type)){
    const linked=(data.walletTransactions||[]).some(t=>t.metadata&&t.metadata.reference_type==='operational_'+type&&String(t.metadata.reference_id)===String(old.id));
    if(linked){
-    const financialAmount=r=>type==='maintenance'?Number(r.cost||0):type==='spare_parts'?Number(r.quantity||0)*Number(r.unit_price||0):type==='payroll'?Number(r.paid||0):['advances','bonuses','supplier_payments'].includes(type)?Number(r.amount||0):Number(r.total||0);
-    if(Number(financialAmount(payload).toFixed(2))!==Number(financialAmount(old).toFixed(2)))throw new Error('لا يمكن تغيير مبلغ سجل مرتبط بالمحفظة. سجّل حركة تصحيح مستقلة للمحافظة على السجل المالي.');
+    const financialAmount=r=>type==='maintenance'?Number(r.cost||0):type==='spare_parts'?Number(r.quantity||0)*Number(r.unit_price||0):type==='payroll'?Number(r.paid||0):Number(type==='advances'?r.amount:(r.total||0));
+    if(Number(financialAmount(payload).toFixed(2))!==Number(financialAmount(old).toFixed(2)))throw new Error('لا يمكن تغيير مبلغ سجل مرتبط بحركة في الصندوق. سجّل حركة تصحيح مستقلة للمحافظة على السجل المالي.');
    }
   }
   ['quantity','unit_price','total','cost','base_salary','paid','remaining','amount','deducted','current','min'].forEach(k=>{if(payload[k]!==undefined&&payload[k]!=='')payload[k]=Number(payload[k]);});
@@ -4474,8 +4472,8 @@ function openOperationalForm(type,id){
    }
    if(old){const idx=data[type].findIndex(x=>x.id===old.id);data[type][idx]=saved;}else data[type].push(saved);
    if(type==='purchases'){await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;if(window.atlasCentralSaveError)toast('تم حفظ الشراء، لكن تعذر تأكيد تحديث رصيد المخزن سحابياً');}
-   const walletAmount=type==='maintenance'?Number(payload.cost||0):type==='spare_parts'?Number(payload.quantity||0)*Number(payload.unit_price||0):type==='payroll'?Number(payload.paid||0):['advances','bonuses','supplier_payments'].includes(type)?Number(payload.amount||0):['fuel','purchases'].includes(type)?Number(payload.total||0):0;
-   if(walletAmount>0 && ['fuel','purchases','maintenance','spare_parts','payroll','advances','supplier_payments','bonuses'].includes(type)){
+   const walletAmount=type==='maintenance'?Number(payload.cost||0):type==='spare_parts'?Number(payload.quantity||0)*Number(payload.unit_price||0):type==='payroll'?Number(payload.paid||0):type==='advances'?Number(payload.amount||0):['fuel','purchases'].includes(type)?Number(payload.total||0):0;
+   if(walletAmount>0 && ['fuel','purchases','maintenance','spare_parts','payroll','advances'].includes(type)){
     const walletKind=type==='advances'?'withdrawal':'expense';
     try{await postWalletLinkedTransaction(walletKind,walletAmount,'مصروف '+operationalConfig[type].title+' — '+(payload.vehicle||payload.asset||payload.employee||payload.item||''),'operational_'+type,saved.id);}
     catch(walletError){console.error(walletError);toast('تم حفظ السجل، لكن تعذرت إضافته للصندوق: '+(walletError.message||''));}
@@ -5490,7 +5488,7 @@ function openReceiptLinkModal(receiptNo){
   let action='',order=null;
   if(selected===unlinkLabel){
    if(!hasAnyLink){toast('السند غير مرتبط أصلاً');return;}
-   if(!confirm('تأكيد إلغاء ربط سند القبض رقم '+receipt.no+'؟ سيبقى مبلغ القبض محفوظاً ولن يُحذف من المحفظة.'))return;
+   if(!confirm('تأكيد إلغاء ربط سند القبض رقم '+receipt.no+'؟ سيبقى مبلغ القبض محفوظاً ولن يُحذف من سجل الصندوق.'))return;
    receipt.orderNo='';
    delete receipt.orderTotal;delete receipt.orderSite;delete receipt.orderQty;
    action='إلغاء ربط سند قبض من أمر تجهيز';
@@ -5547,7 +5545,7 @@ function openReceiptModal(){
  logAction(currentUserName, 'سند قبض', `مبلغ: ${v.amount} من العميل ${v.customer} — ${order?'للأمر '+v.orderNo:'قبض غير مرتبط بأمر تجهيز'}`);
  if(!await save()){data.receipts.pop();data.nextRecNo--;data.audit.shift();render();return;}
  let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+(order?' لأمر التجهيز '+v.orderNo:' — غير مرتبط بأمر تجهيز'),'receipt',v.no);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
- closeModal();toast((order?'تم حفظ سند القبض المرتبط':'تم حفظ سند قبض غير مرتبط — لن يُخصم من رصيد أي أمر')+(walletLinked?' وإضافته إلى المحفظة':'، لكن تعذرت إضافته للمحفظة'));
+ closeModal();toast((order?'تم حفظ سند القبض المرتبط':'تم حفظ سند قبض غير مرتبط — لن يُخصم من رصيد أي أمر')+(walletLinked?' وإضافته إلى الصندوق':'، لكن تعذرت إضافته للصندوق'));
  });
  const form=$('form');
  const customer=form.querySelector('[name="customer"]');
@@ -5588,7 +5586,7 @@ data.expenses.push(v);
 logAction(currentUserName, 'تسجيل مصروف', `${v.title}: ${v.amount}`);
 if(!await save()){data.expenses.pop();data.audit.shift();render();return;}
 let walletLinked=true;try{await postWalletLinkedTransaction('expense',v.amount,'مصروف: '+v.title,'expense',v.id);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
-closeModal();toast(walletLinked?'تم تسجيل المصروف وخصمه تلقائياً من المحفظة':'تم حفظ المصروف، لكن تعذرت إضافته للمحفظة. أضف حركة مصروف يدوياً بعد التحقق من السجل.');
+closeModal();toast(walletLinked?'تم تسجيل المصروف وخصمه تلقائياً من الصندوق':'تم حفظ المصروف، لكن تعذرت إضافته للصندوق. أضف حركة مصروف يدوياً بعد التحقق من السجل.');
 });
 }
 
