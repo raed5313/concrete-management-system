@@ -2053,6 +2053,22 @@ body{display:block!important}
 <p class="muted" style="line-height:1.8">معدل لتر/م³ هو كمية الوقود المصروفة للآلية مقسومة على كمية الخرسانة المسجلة لها خلال الفترة نفسها، وليس معدل استهلاك لكل كيلومتر. لا تتوفر حالياً قراءة عداد المسافة أو كلفة فعلية لكل لتر ضمن حركة الصرف، لذلك لا تُعرض أرقام تقديرية لهما.</p>
 <div class="tablewrap"><table><thead><tr><th>الآلية</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>عدد الحركات</th></tr></thead><tbody id="atlasFuelAnalysisKinds"></tbody></table></div>
 </div>
+<div class="panel" style="margin:16px 0;padding:14px;background:#f7fbf8;color:#17212b;border:1px solid #c8dfd0">
+<div class="head"><h3 style="color:#16834a">عداد الكيلومترات واستهلاك الوقود لكل 100 كم</h3><span class="badge">المدير والمحاسب</span></div>
+<p class="muted" style="line-height:1.8">سجّل قراءة العداد الفعلية لكل آلية. يحسب النظام الوقود المصروف المسجل للآلية بين قراءتين متتاليتين فقط، ثم يعرض لتر/100 كم. لا تُحتسب أي فترة دون قراءتين صحيحتين.</p>
+<div class="formgrid">
+<div class="field"><label for="atlasOdoVehicle">الآلية</label><select id="atlasOdoVehicle"><option value="">اختر الآلية</option></select></div>
+<div class="field"><label for="atlasOdoDate">تاريخ القراءة</label><input id="atlasOdoDate" type="date"></div>
+<div class="field"><label for="atlasOdoValue">قراءة العداد (كم)</label><input id="atlasOdoValue" type="number" min="0" step="0.1" inputmode="decimal" placeholder="مثال: 125430.5"></div>
+<div class="field full"><label for="atlasOdoNotes">ملاحظات</label><input id="atlasOdoNotes" placeholder="اختياري — حالة العداد أو ملاحظة القراءة"></div>
+</div>
+<button type="button" class="btn primary" style="margin-top:10px" onclick="saveAtlasOdometerReading()">حفظ قراءة العداد</button>
+<div class="details" id="atlasOdoTotals" style="margin:14px 0"></div>
+<h3>تحليل الفترات بين القراءات</h3>
+<div class="tablewrap"><table><thead><tr><th>الآلية</th><th>من قراءة</th><th>إلى قراءة</th><th>المسافة كم</th><th>الوقود المصروف لتر</th><th>لتر / 100 كم</th><th>الحالة</th></tr></thead><tbody id="atlasOdoAnalysisBody"></tbody></table></div>
+<h3>سجل قراءات العدادات</h3>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الآلية</th><th>قراءة العداد كم</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody id="atlasOdoHistoryBody"></tbody></table></div>
+</div>
 <h3>الأرصدة حسب نوع الوقود</h3><div class="tablewrap"><table><thead><tr><th>نوع الوقود</th><th>إجمالي الوارد</th><th>إجمالي الصرف</th><th>المتبقي</th></tr></thead><tbody id="fuelBalancesBody"></tbody></table></div>
 <h3 style="margin-top:20px;color:#16834a">سجل وارد الوقود فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>ملاحظات</th></tr></thead><tbody id="fuelInBody"></tbody></table></div>
 <h3 style="margin-top:20px;color:#c62828">سجل صرف الوقود فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>الآلية</th><th>السائق</th><th>مستند الصرف</th><th>ملاحظات</th></tr></thead><tbody id="fuelOutBody"></tbody></table></div>
@@ -2408,7 +2424,7 @@ const normalizedLoginAccounts = Object.fromEntries(
 
 const blank=()=>({
 orders:[],loads:[],customers:[],drivers:[],vehicles:[],
-inventory:[],inventoryMovements:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],fuelMovements:[],monthlyAudits:[],cashboxAudits:[],purchases:[],maintenance:[],spare_parts:[],concrete_returns:[],walletAccounts:[],walletTransactions:[],cashboxRequests:[],
+inventory:[],inventoryMovements:[],vehicleOdometer:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],fuelMovements:[],monthlyAudits:[],cashboxAudits:[],purchases:[],maintenance:[],spare_parts:[],concrete_returns:[],walletAccounts:[],walletTransactions:[],cashboxRequests:[],
 nextOrder:ATLAS_BRANCH_ID === 'B' ? 1 : 744,nextLoad:1,nextInvNo:101,nextRecNo:501,lastSeenOrder:0
 });
 
@@ -2440,7 +2456,7 @@ function saveAtlasUiCache(){
 }
 loadData();
 
-['orders','loads','customers','drivers','vehicles','inventory','inventoryMovements','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit'].forEach(k=>{
+['orders','loads','customers','drivers','vehicles','inventory','inventoryMovements','vehicleOdometer','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit'].forEach(k=>{
 if(!Array.isArray(data[k]))data[k]=[];
 });
 
@@ -2923,7 +2939,7 @@ data.mixes = mixesResult.data || [];
       });
       if (companyRow && companyRow.payload) {
         const shared = companyRow.payload;
-        ['inventory','inventoryMovements','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit']
+        ['inventory','inventoryMovements','vehicleOdometer','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit']
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
@@ -3425,7 +3441,7 @@ async function save(){
           const userId = authData?.session?.user?.id;
           if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
           const payload = {
-            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], fuelMovements:data.fuelMovements||[], monthlyAudits:data.monthlyAudits||[], cashboxAudits:data.cashboxAudits||[], invoices:data.invoices, receipts:data.receipts,
+            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], vehicleOdometer:data.vehicleOdometer||[], fuelMovements:data.fuelMovements||[], monthlyAudits:data.monthlyAudits||[], cashboxAudits:data.cashboxAudits||[], invoices:data.invoices, receipts:data.receipts,
             expenses:data.expenses, employees:data.employees, audit:data.audit,
             nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
           };
@@ -5660,7 +5676,48 @@ function renderAtlasFuelAnalysis(){
  set('atlasFuelAnalysisTotals','');
  const totals=$('atlasFuelAnalysisTotals');if(totals)totals.innerHTML='<div class="detail">إجمالي الوقود المصروف<strong>'+fmt(totalLitres)+' لتر</strong></div><div class="detail">عدد حركات الصرف<strong>'+fmt(filtered.length)+'</strong></div><div class="detail">الآليات المستهلكة<strong>'+fmt(rows.length)+'</strong></div><div class="detail">الخرسانة المجهزة للآليات المعروضة<strong>'+fmt(totalLoads)+' m³</strong></div>';
  const body=$('atlasFuelAnalysisRows');if(body)body.innerHTML=rows.map(([v,g])=>{const delivered=deliveredByVehicle.get(v)||0,top=[...g.kinds.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';return '<tr><td><b>'+esc(v)+'</b></td><td>'+fmt(g.litres)+' لتر</td><td>'+fmt(g.count)+'</td><td>'+fmt(delivered)+' m³</td><td>'+(delivered>0?fmt(g.litres/delivered):'—')+'</td><td>'+esc(top)+'</td></tr>';}).join('')||'<tr><td colspan="6">لا توجد حركات صرف وقود للآليات في الفترة المحددة</td></tr>';
+ renderAtlasOdometer();
  const kb=$('atlasFuelAnalysisKinds');if(kb)kb.innerHTML=[...byKind.values()].sort((a,b)=>a.vehicle.localeCompare(b.vehicle,'ar')||b.litres-a.litres).map(x=>'<tr><td>'+esc(x.vehicle)+'</td><td>'+esc(x.kind)+'</td><td>'+fmt(x.litres)+'</td><td>'+fmt(x.count)+'</td></tr>').join('')||'<tr><td colspan="4">لا توجد بيانات</td></tr>';
+}
+function atlasOdometerRows(){if(!Array.isArray(data.vehicleOdometer))data.vehicleOdometer=[];return data.vehicleOdometer;}
+function renderAtlasOdometer(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const rows=atlasOdometerRows().slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.vehicle||'').localeCompare(String(b.vehicle||''),'ar'));
+ const sel=$('atlasOdoVehicle');
+ if(sel){const old=sel.value,names=(data.vehicles||[]).map(v=>String(v.name||'').trim()).filter(Boolean);sel.innerHTML='<option value="">اختر الآلية</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');if(names.includes(old))sel.value=old;}
+ if($('atlasOdoDate')&&!$('atlasOdoDate').value)$('atlasOdoDate').value=new Date().toISOString().slice(0,10);
+ const body=$('atlasOdoHistoryBody');
+ if(body)body.innerHTML=rows.slice().reverse().map(r=>'<tr><td>'+esc(r.date||'—')+'</td><td>'+esc(r.vehicle||'—')+'</td><td>'+fmt(r.reading)+'</td><td>'+esc(r.user||'—')+'</td><td>'+esc(r.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد قراءات مسجلة</td></tr>';
+ const from=$('atlasFuelFrom')?.value||'',to=$('atlasFuelTo')?.value||'',kind=$('atlasFuelKindFilter')?.value||'',vehicleFilter=$('atlasFuelVehicleFilter')?.value||'';
+ const byVehicle=new Map();rows.forEach(r=>{if(!byVehicle.has(r.vehicle))byVehicle.set(r.vehicle,[]);byVehicle.get(r.vehicle).push(r);});
+ const periods=[];
+ byVehicle.forEach((list,vehicle)=>{list.sort((a,b)=>String(a.date).localeCompare(String(b.date))||Number(a.reading)-Number(b.reading));for(let i=1;i<list.length;i++){
+  const prev=list[i-1],curr=list[i],distance=Number(curr.reading)-Number(prev.reading),fromDate=String(prev.date||'').slice(0,10),toDate=String(curr.date||'').slice(0,10);
+  if(vehicleFilter&&vehicle!==vehicleFilter)continue;
+  if(!toDate|| (from&&toDate<from)||(to&&toDate>to))continue;
+  const fuel=atlasFuelMovements().filter(m=>m.type==='out'&&String(m.vehicle||'').trim()===vehicle&&String(m.date||'').slice(0,10)>fromDate&&String(m.date||'').slice(0,10)<=toDate&&(!kind||m.fuelType===kind));
+  const litres=fuel.reduce((n,m)=>n+(Number(m.quantity)||0),0);
+  periods.push({vehicle,fromDate,toDate,prev:Number(prev.reading),curr:Number(curr.reading),distance,litres,rate:distance>0?litres/distance*100:null});
+ }});
+ periods.sort((a,b)=>b.toDate.localeCompare(a.toDate)||a.vehicle.localeCompare(b.vehicle,'ar'));
+ const totalKm=periods.reduce((n,p)=>n+(p.distance>0?p.distance:0),0),totalLitres=periods.reduce((n,p)=>n+p.litres,0),valid=periods.filter(p=>p.rate!==null&&p.distance>0),avg=totalKm>0?totalLitres/totalKm*100:null;
+ const totals=$('atlasOdoTotals');if(totals)totals.innerHTML='<div class="detail">الفترات المحسوبة<strong>'+fmt(valid.length)+'</strong></div><div class="detail">المسافة ضمن الفترات<strong>'+fmt(totalKm)+' كم</strong></div><div class="detail">الوقود المصروف<strong>'+fmt(totalLitres)+' لتر</strong></div><div class="detail">المعدل الإجمالي<strong>'+(avg===null?'بيانات غير كافية':fmt(avg)+' لتر / 100 كم')+'</strong></div>';
+ const out=$('atlasOdoAnalysisBody');if(out)out.innerHTML=periods.map(p=>{const invalid=p.distance<=0;const suspicious=p.rate!==null&&valid.length>=3&&avg>0&&p.rate>avg*1.3;return '<tr><td><b>'+esc(p.vehicle)+'</b></td><td>'+esc(p.fromDate)+' — '+fmt(p.prev)+'</td><td>'+esc(p.toDate)+' — '+fmt(p.curr)+'</td><td>'+fmt(p.distance)+'</td><td>'+fmt(p.litres)+'</td><td>'+(p.rate===null?'بيانات غير كافية':fmt(p.rate))+'</td><td style="color:'+(invalid||suspicious?'#b7791f':'#16834a')+'">'+(invalid?'قراءات تحتاج مراجعة':suspicious?'استهلاك أعلى من متوسط السجل — يحتاج مراجعة':'ضمن البيانات المسجلة')+'</td></tr>';}).join('')||'<tr><td colspan="7">لا توجد فترات مكتملة بين قراءتين ضمن الفلاتر الحالية</td></tr>';
+}
+async function saveAtlasOdometerReading(){
+ if(!['manager','accountant'].includes(currentRole)){toast('تسجيل قراءات العدادات للمدير والمحاسب فقط');return;}
+ const vehicle=$('atlasOdoVehicle')?.value||'',date=$('atlasOdoDate')?.value||'',reading=Number($('atlasOdoValue')?.value),notes=$('atlasOdoNotes')?.value.trim()||'';
+ if(!vehicle||!date||!Number.isFinite(reading)||reading<0){toast('أدخل الآلية والتاريخ وقراءة عداد صحيحة');return;}
+ const rows=atlasOdometerRows(),same=rows.filter(r=>String(r.vehicle)===vehicle).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(same.some(r=>String(r.date)===date)){toast('توجد قراءة مسجلة لهذه الآلية في التاريخ نفسه؛ لا يمكن تكرارها');return;}
+ const prior=same.filter(r=>String(r.date)<date).slice(-1)[0],next=same.find(r=>String(r.date)>date);
+ if(prior&&reading<Number(prior.reading)){toast('قراءة العداد أقل من القراءة السابقة ('+fmt(prior.reading)+' كم)');return;}
+ if(next&&reading>Number(next.reading)){toast('القراءة المدخلة تتجاوز قراءة لاحقة مسجلة ('+fmt(next.reading)+' كم)');return;}
+ const row={id:'odo_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),vehicle,date,reading,notes,user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
+ rows.push(row);renderAtlasOdometer();await save();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
+ if(window.atlasCentralSaveError){data.vehicleOdometer=rows.filter(x=>x.id!==row.id);renderAtlasOdometer();toast('تعذر تأكيد حفظ قراءة العداد سحابياً');return;}
+ if($('atlasOdoValue'))$('atlasOdoValue').value='';if($('atlasOdoNotes'))$('atlasOdoNotes').value='';
+ renderAtlasOdometer();toast('تم حفظ قراءة العداد سحابياً');
 }
 function exportAtlasFuelAnalysis(){
  if(!['manager','accountant'].includes(currentRole))return;
