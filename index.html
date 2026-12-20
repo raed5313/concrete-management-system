@@ -1961,7 +1961,7 @@ body{display:block!important}
  <div class="field"><label for="atlasLedgerTo">إلى تاريخ</label><input id="atlasLedgerTo" type="date" onchange="renderAtlasWalletStatement()"></div>
  <div class="actions"><button class="btn gold" type="button" onclick="exportAtlasWalletStatement()">تصدير الكشف CSV</button><button class="btn" type="button" onclick="printAtlasWalletStatement()">طباعة الكشف</button></div>
 </div>
-<div id="atlasLedgerSummary" class="details" style="margin:10px 0"></div>
+<div id="atlasWalletStatementSummary" class="details" style="margin:10px 0"></div>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>رقم الحركة</th><th>البيان / المرجع</th><th>نوع الحركة</th><th>وارد</th><th>صرف</th><th>الرصيد بعد الحركة</th></tr></thead><tbody id="atlasLedgerRows"></tbody></table></div>
 <div class="head" style="margin-top:16px;flex-wrap:wrap">
 <h3>الحسابات والمحافظ</h3>
@@ -3449,7 +3449,7 @@ function renderAtlasWalletStatement(){
  if(!select.value&&accounts.length)select.value=accounts.find(a=>a.account_type==='cash')?.id||accounts[0].id;
  const from=$('atlasLedgerFrom'),to=$('atlasLedgerTo'),today=new Date().toISOString().slice(0,10);
  if(from&&!from.value)from.value=today.slice(0,7)+'-01';if(to&&!to.value)to.value=today;
- const d=atlasWalletStatementData(),summary=$('atlasLedgerSummary'),body=$('atlasLedgerRows');
+ const d=atlasWalletStatementData(),summary=$('atlasWalletStatementSummary'),body=$('atlasLedgerRows');
  if(summary)summary.innerHTML=[['الرصيد الافتتاحي',d.opening],['إجمالي الوارد',d.incoming],['إجمالي الصرف',d.outgoing],['الرصيد الختامي',d.closing]].map(x=>'<div class="detail">'+x[0]+'<strong>'+fmt(x[1])+' د.ع</strong></div>').join('');
  if(body)body.innerHTML=d.rows.map(t=>'<tr><td>'+esc(String(t.created_at||'').replace('T',' ').slice(0,16))+'</td><td>'+esc(t.transaction_no||'—')+'</td><td>'+esc(t.description||'—')+(t.reference_no?'<small style="display:block">مرجع: '+esc(t.reference_no)+'</small>':'')+'</td><td>'+esc(t.side)+'</td><td>'+fmt(t.inValue)+'</td><td>'+fmt(t.outValue)+'</td><td><strong>'+fmt(t.balance)+' د.ع</strong></td></tr>').join('')||'<tr><td colspan="7">لا توجد حركات لهذا الحساب ضمن الفترة المحددة</td></tr>';
 }
