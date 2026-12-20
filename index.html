@@ -2030,7 +2030,14 @@ body{display:block!important}
  <div id="atlasCashboxRequestPanel">
 <div class="head" style="margin-top:14px;flex-wrap:wrap">
   <div><h3>طلبات الوارد والصرف للصندوق</h3><span class="muted">لا يتغير الرصيد إلا بعد تنفيذ الطلب من موظف الصندوق</span></div>
-  <button class="btn primary" type="button" onclick="openAtlasCashboxRequest()">＋ طلب وارد / صرف</button>
+  <button class="btn primary" type="button" onclick="openAtlasCashboxRequest()">＋ طلب وارد / صرف</button> <button id="atlasCashboxRequestExport" class="btn gold" type="button" onclick="exportAtlasCashboxRequests()">تصدير سجل الطلبات CSV</button>
+ </div>
+ <div class="details" style="align-items:end;margin:10px 0">
+  <div class="field"><label for="atlasCashReqSearch">بحث برقم الطلب أو البيان أو الموظف</label><input id="atlasCashReqSearch" placeholder="اكتب للبحث" oninput="renderAtlasCashboxRequests()"></div>
+  <div class="field"><label for="atlasCashReqDirection">نوع الطلب</label><select id="atlasCashReqDirection" onchange="renderAtlasCashboxRequests()"><option value="">كل الأنواع</option><option value="in">وارد للصندوق</option><option value="out">صرف من الصندوق</option></select></div>
+  <div class="field"><label for="atlasCashReqStatus">حالة الطلب</label><select id="atlasCashReqStatus" onchange="renderAtlasCashboxRequests()"><option value="">كل الحالات</option><option value="pending">بانتظار التنفيذ</option><option value="posted">تم التنفيذ</option><option value="rejected">مرفوض</option></select></div>
+  <div class="field"><label for="atlasCashReqFrom">من تاريخ</label><input id="atlasCashReqFrom" type="date" onchange="renderAtlasCashboxRequests()"></div>
+  <div class="field"><label for="atlasCashReqTo">إلى تاريخ</label><input id="atlasCashReqTo" type="date" onchange="renderAtlasCashboxRequests()"></div>
  </div>
  <div id="atlasCashboxRequestSummary" class="details" style="margin:8px 0"></div>
  <div class="tablewrap"><table style="min-width:850px">
@@ -3466,14 +3473,34 @@ async function postWalletLinkedTransaction(kind,amount,description,referenceType
 function atlasCashboxRequestStatus(status){
  return status==='posted'?'تم التنفيذ':status==='rejected'?'مرفوض':'بانتظار موظف الصندوق';
 }
+function atlasFilteredCashboxRequests(){
+ const search=($('atlasCashReqSearch')?.value||'').trim().toLocaleLowerCase();
+ const direction=$('atlasCashReqDirection')?.value||'';
+ const status=$('atlasCashReqStatus')?.value||'';
+ const from=$('atlasCashReqFrom')?.value||'';
+ const to=$('atlasCashReqTo')?.value||'';
+ return (data.cashboxRequests||[]).filter(x=>{
+  const day=String(x.created_at||'').slice(0,10);
+  if(direction&&x.direction!==direction)return false;
+  if(status&&x.status!==status)return false;
+  if(from&&day<from)return false;
+  if(to&&day>to)return false;
+  if(search){
+   const hay=[x.request_no,x.description,x.reference_no,x.created_by_name,x.executed_by_name].join(' ').toLocaleLowerCase();
+   if(!hay.includes(search))return false;
+  }
+  return true;
+ }).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+}
 function renderAtlasCashboxRequests(){
- const rows=(data.cashboxRequests||[]).slice().sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
+ const rows=atlasFilteredCashboxRequests();
  const summary=$('atlasCashboxRequestSummary');
  if(summary){
   const pending=rows.filter(x=>x.status==='pending'),posted=rows.filter(x=>x.status==='posted'),rejected=rows.filter(x=>x.status==='rejected');
   summary.innerHTML=[['طلبات معلّقة',fmt(pending.length)],['تم تنفيذها',fmt(posted.length)],['مرفوضة',fmt(rejected.length)],['إجمالي المعلّق',fmt(pending.reduce((n,x)=>n+Number(x.amount||0),0))+' د.ع']].map(x=>'<div class="detail">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
  }
  const body=$('atlasCashboxRequestRows');if(!body)return;
+ const exportButton=$('atlasCashboxRequestExport');if(exportButton)exportButton.style.display=['manager','accountant'].includes(currentRole)?'':'none';
  const accounts=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
  body.innerHTML=rows.map(x=>{
   const action=currentRole==='cashier'&&x.status==='pending'
@@ -3483,6 +3510,19 @@ function renderAtlasCashboxRequests(){
   const state=x.status==='posted'?'تم التنفيذ':x.status==='rejected'?'مرفوض':'بانتظار التنفيذ';
   return '<tr><td>'+fmt(x.request_no)+'</td><td>'+esc(reportLoadDateTime(x.created_at))+'</td><td>'+kind+'</td><td>'+esc(accounts[String(x.account_id)]||'—')+'</td><td>'+fmt(x.amount)+' د.ع</td><td>'+esc(x.description||'—')+(x.reference_no?'<small style="display:block">مرجع: '+esc(x.reference_no)+'</small>':'')+(x.rejection_reason?'<small style="display:block;color:#b42318">سبب الرفض: '+esc(x.rejection_reason)+'</small>':'')+'</td><td>'+esc(x.created_by_name||'—')+'</td><td>'+esc(x.executed_by_name||'—')+'</td><td>'+state+(action!=='—'?'<div class="actions" style="margin-top:6px">'+action+'</div>':'')+'</td></tr>';
  }).join('')||'<tr><td colspan="9">لا توجد طلبات وارد أو صرف مسجلة</td></tr>';
+}
+function exportAtlasCashboxRequests(){
+ if(!['manager','accountant'].includes(currentRole)){toast('تصدير سجل الطلبات متاح للمدير والمحاسب فقط');return;}
+ const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
+ const statuses={pending:'بانتظار التنفيذ',posted:'تم التنفيذ',rejected:'مرفوض'};
+ const directions={in:'وارد للصندوق',out:'صرف من الصندوق'};
+ const rows=atlasFilteredCashboxRequests();
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\\uFEFF'+[['رقم الطلب','تاريخ الطلب','النوع','حساب الصندوق','المبلغ بالدينار','البيان','رقم المرجع','سجل الطلب','نفّذ الطلب','تاريخ التنفيذ','الحالة','سبب الرفض'],
+ ...rows.map(x=>[x.request_no,x.created_at,directions[x.direction]||x.direction,names[String(x.account_id)]||'',x.amount,x.description,x.reference_no,x.created_by_name,x.executed_by_name,x.executed_at,statuses[x.status]||x.status,x.rejection_reason])].map(r=>r.map(cell).join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ATLAS-Cashbox-Requests-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('تم تصدير طلبات الصندوق حسب الفلاتر الحالية');
 }
 function openAtlasCashboxRequest(){
  if(!['manager','accountant'].includes(currentRole)){toast('تسجيل طلبات الصندوق متاح للمدير والمحاسب فقط');return;}
