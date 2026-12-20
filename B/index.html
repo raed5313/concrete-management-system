@@ -571,6 +571,99 @@ body.plant-role .side .nav{gap:2px!important}
 .app #ordersBody .atlas-load-row>.atlas-load-edit{color:#f5c65a!important}
 .app #ordersBody .atlas-load-row>.atlas-load-delete{color:#ff6675!important}
 
+
+/* ATLAS premium interface layer — visual-only, preserves existing workflows */
+:root{
+ --bg:#f2f6f4;--p:#ffffff;--line:#dce7e1;--cyan:#087f62;--gold:#b58a32;
+ --muted:#64756d;--white:#17251f;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:#17251f}
+.app{background:var(--bg);min-height:100vh}
+.side{
+ background:linear-gradient(180deg,#073d32 0%,#075443 55%,#06382f 100%);
+ border-left:1px solid #0a6b54;box-shadow:inset -1px 0 rgba(255,255,255,.08),8px 0 28px rgba(8,65,49,.12);
+ padding:16px 13px;
+}
+.brand{background:rgba(255,255,255,.97);border:1px solid rgba(255,255,255,.75);border-radius:16px;color:#17352b;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.brand h3{color:#123f32;font-weight:900;letter-spacing:.2px}
+.brand small{color:#087f62;font-weight:800}
+.user-info{background:rgba(2,31,25,.58);border:1px solid rgba(177,236,211,.22);border-radius:12px;color:#f2fff8}
+.user-info span{color:#b9f4d5}
+.nav{gap:7px;max-height:calc(100vh - 220px);padding:2px}
+.nav button{
+ background:rgba(255,255,255,.09);color:#e8fff4;border:1px solid rgba(205,255,229,.17);
+ border-radius:10px;padding:11px 12px;font-size:13px;font-weight:700;transition:background .18s,border-color .18s,transform .18s;
+}
+.nav button:hover{background:rgba(255,255,255,.17);border-color:rgba(202,255,227,.45);transform:translateX(-2px)}
+.nav button.active{background:#d9f7e8;color:#07513e;border-color:#a8e7c8;box-shadow:0 0 0 2px rgba(169,239,202,.12),0 5px 18px rgba(0,0,0,.12);font-weight:900}
+.main{padding:22px;min-width:0}
+.top{padding:12px 16px;background:#fff;border:1px solid #e0e9e4;border-radius:14px;box-shadow:0 3px 14px rgba(25,55,41,.045)}
+.panel,.stat,.brand{
+ background:#fff;border:1px solid #e0e9e4;border-radius:14px;
+ box-shadow:0 4px 18px rgba(27,63,46,.055);
+}
+.panel{padding:17px;margin-bottom:15px}
+.head{margin-bottom:12px}
+.head h3,.panel h3{color:#183b2d;font-weight:900}
+.stats{gap:12px}
+.stat{padding:16px}
+.stat strong{color:#087f62;font-size:22px;font-weight:900}
+.layout{gap:14px}
+.btn{
+ background:#eff8f3;color:#087653;border:1px solid #b9ddca;border-radius:9px;
+ padding:10px 13px;font-size:12px;font-weight:800;transition:filter .15s,transform .15s;
+}
+.btn:hover{filter:brightness(.97);transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#087b5b,#0c9a70);color:#fff;border-color:#087b5b;box-shadow:0 4px 12px rgba(8,123,91,.16)}
+.btn.gold{background:#fff8e8;color:#805b13;border-color:#ead7a7}
+.btn.danger{background:#fff0f0;color:#a72e39;border-color:#efc3c7}
+.tablewrap{border:1px solid #e3ebe6;border-radius:11px;background:#fff}
+table{min-width:560px}
+td,th{padding:10px 9px;border-bottom:1px solid #edf1ee;color:#263a30;font-size:12px}
+th{background:#f3f8f5;color:#176447;font-weight:900;white-space:nowrap}
+tbody tr:nth-child(even){background:#fafcfb}
+tbody tr:hover{background:#f0f8f3}
+.field label{color:#42584d;font-weight:800}
+.field input,.field select,.field textarea{
+ background:#fff;color:#17251f;border:1px solid #cfddd4;border-radius:9px;padding:11px;
+ box-shadow:inset 0 1px 2px rgba(18,54,36,.025);min-height:42px;
+}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#15966c;box-shadow:0 0 0 3px rgba(21,150,108,.12);outline:none}
+.detail{background:#f7fbf8;border:1px solid #e0ebe4;border-radius:11px;padding:13px}
+.detail span{color:#64766c}
+.detail strong{color:#087f62;font-weight:900}
+.muted,.sub{color:#687970}
+.loadbox{background:#f6faf7;border:1px solid #e1ebe4;border-radius:10px}
+.alert-box{background:#fff1f1;border:1px solid #edc4c7;color:#9d2c35}
+.side-logout-footer{background:transparent}
+.side-logout-footer button{box-shadow:0 4px 12px rgba(0,0,0,.12)}
+.modal{backdrop-filter:blur(5px)}
+.modal .panel{box-shadow:0 18px 60px rgba(0,0,0,.22)}
+.login-card{background:#fff;color:#17251f;border:1px solid #dce7e1;box-shadow:0 18px 55px rgba(0,0,0,.24)}
+.login-card h2{color:#087653}
+.login-card label{color:#52675c}
+.login-card input{background:#fff;color:#17251f;border-color:#cfddd4}
+.login-card button{background:linear-gradient(135deg,#087b5b,#0c9a70);min-height:46px}
+.toast{background:#143c30;border:1px solid #3a9872;color:#fff}
+@media(max-width:800px){
+ .side{border-left:0;border-bottom:1px solid #0a6b54;padding:9px}
+ .brand{padding:8px 12px;box-shadow:none}
+ .brand img{width:52px;height:52px}
+ .nav{padding:5px 1px 8px;gap:6px}
+ .nav button{min-height:42px;padding:9px 12px}
+ .main{padding:10px}
+ .top{padding:10px 12px}
+ .panel{padding:12px;border-radius:12px}
+ .stats{gap:8px}
+ .stat{padding:12px}
+ .formgrid,.details{gap:8px}
+}
+@media(min-width:801px){
+ .main>section{max-width:1600px;margin-inline:auto}
+ .nav button{min-height:42px}
+}
+
 #atlasBranchMarker{position:fixed;top:max(8px,env(safe-area-inset-top));right:8px;z-index:10001;background:#3a2c0b;color:#ffe08a;border:1px solid #d5a638;border-radius:999px;padding:6px 12px;font-size:11px;font-weight:900;letter-spacing:.3px;box-shadow:0 3px 12px #0008;pointer-events:none}
 </style>
 <style id="ATLAS-LOGO-CACHE-FIX">
