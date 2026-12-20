@@ -1831,6 +1831,8 @@ body{display:block!important}
  </div>
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
  <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div id="atlasLedgerDetails" class="atlas-ledger-details"><p>تفاصيل أوامر التجهيز والحمولات والقبوضات تظهر بعد اختيار العميل.</p></div></div>
+ <div class="atlas-followup-panel"><div class="atlas-followup-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة المتبقية من قيمة الكميات المجهزة فعلياً بعد القبوضات المرتبطة</small></div><span id="atlasReceivableCount">0 عميل</span></div><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض المرتبط</th><th>المستحق</th></tr></thead><tbody id="atlasReceivableRows"><tr><td colspan="4">لا توجد مستحقات حالياً</td></tr></tbody></table></div></div>
+ <div class="atlas-monthly-panel"><div class="atlas-followup-head"><div><b>الملخص المالي الشهري</b><small id="atlasMonthlyLabel">الشهر الحالي</small></div><span>حسب تواريخ الحمولات والسندات والمصروفات</span></div><div class="atlas-monthly-grid"><div><small>قيمة التجهيز خلال الشهر</small><strong id="atlasMonthSales">0</strong></div><div><small>القبوضات خلال الشهر</small><strong id="atlasMonthReceipts">0</strong></div><div><small>المصروفات خلال الشهر</small><strong id="atlasMonthExpenses">0</strong></div><div><small>صافي الحركة النقدية</small><strong id="atlasMonthNet">0</strong></div></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3812,6 +3814,26 @@ execSet('execReceived',fmt(totalRec));
 execSet('execRemaining',fmt(Math.max(0,totalSales-linkedRec)));
 execSet('execUnlinked',fmt(unlinkedRec));
 execSet('execExpenses',fmt(totalExp));
+const atlasMonthKey=new Date().toISOString().slice(0,7);
+const atlasInMonth=x=>String(x?.date||'').split('T')[0].slice(0,7)===atlasMonthKey;
+const atlasMonthSales=(data.orders||[]).reduce((sum,o)=>sum+atlasLoadsForOrder(o).filter(atlasInMonth).reduce((n,l)=>n+(Number(l.qty)||0),0)*(Number(o.price)||0),0);
+const atlasMonthReceipts=(data.receipts||[]).filter(atlasInMonth).reduce((n,r)=>n+(Number(r.amount)||0),0);
+const atlasMonthExpenses=(data.expenses||[]).filter(atlasInMonth).reduce((n,e)=>n+(Number(e.amount)||0),0);
+execSet('atlasMonthlyLabel',new Intl.DateTimeFormat('ar-IQ',{month:'long',year:'numeric'}).format(new Date()));
+execSet('atlasMonthSales',fmt(atlasMonthSales)+' د.ع');
+execSet('atlasMonthReceipts',fmt(atlasMonthReceipts)+' د.ع');
+execSet('atlasMonthExpenses',fmt(atlasMonthExpenses)+' د.ع');
+execSet('atlasMonthNet',fmt(atlasMonthReceipts-atlasMonthExpenses)+' د.ع');
+const atlasNames=[...new Set([...(data.customers||[]).map(c=>c.name),...(data.orders||[]).map(o=>o.customer)].filter(Boolean))];
+const atlasReceivables=atlasNames.map(name=>{
+ const customerOrders=(data.orders||[]).filter(o=>o.customer===name);
+ const deliveredValue=customerOrders.reduce((n,o)=>n+atlasOrderDeliveredQty(o)*(Number(o.price)||0),0);
+ const linkedPaid=(data.receipts||[]).filter(r=>r.customer===name&&atlasReceiptOrderMatch(r)).reduce((n,r)=>n+(Number(r.amount)||0),0);
+ return {name,deliveredValue,linkedPaid,remaining:deliveredValue-linkedPaid};
+}).filter(x=>x.remaining>0.009).sort((a,b)=>b.remaining-a.remaining);
+const receivableRows=$('atlasReceivableRows');
+if(receivableRows)receivableRows.innerHTML=atlasReceivables.length?atlasReceivables.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+fmt(x.deliveredValue)+' د.ع</td><td>'+fmt(x.linkedPaid)+' د.ع</td><td style="font-weight:900;color:#b42318">'+fmt(x.remaining)+' د.ع</td></tr>').join(''):'<tr><td colspan="4">لا توجد مستحقات حالياً</td></tr>';
+execSet('atlasReceivableCount',atlasReceivables.length+' عميل');
 execSet('execCompletionText',completionRate+'%');
 execSet('execCompleted',completedOrders);
 execSet('execTotalOrders',data.orders.length);
@@ -10340,4 +10362,20 @@ body:has(#mainApp) .main{padding-top:0!important}
     padding:10px 8px calc(24px + env(safe-area-inset-bottom))!important;
   }
 }
+
+#dashboard .atlas-followup-panel,#dashboard .atlas-monthly-panel{margin-top:13px;padding:14px;background:#fff;border:1px solid #dfe7ed;border-radius:13px;box-shadow:0 3px 12px rgba(20,45,65,.04)}
+#dashboard .atlas-followup-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+#dashboard .atlas-followup-head>div{display:flex;flex-direction:column;gap:4px}
+#dashboard .atlas-followup-head b{color:#183c54;font-size:14px}
+#dashboard .atlas-followup-head small,#dashboard .atlas-followup-head>span{color:#718096;font-size:10px}
+#dashboard .atlas-followup-head>span{background:#edf7f2;color:#18764e;padding:6px 9px;border-radius:20px;white-space:nowrap}
+#dashboard .atlas-followup-panel table{width:100%;border-collapse:collapse}
+#dashboard .atlas-followup-panel th,#dashboard .atlas-followup-panel td{padding:9px 7px;text-align:center;border-bottom:1px solid #edf1f4;font-size:11px}
+#dashboard .atlas-followup-panel th{background:#f5f8fa;color:#526273}
+#dashboard .atlas-monthly-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+#dashboard .atlas-monthly-grid>div{display:flex;flex-direction:column;gap:7px;padding:12px;background:#f6f9fb;border:1px solid #e5edf1;border-radius:10px;min-width:0}
+#dashboard .atlas-monthly-grid small{font-size:10px;color:#68798a}
+#dashboard .atlas-monthly-grid strong{font-size:clamp(12px,2vw,18px);color:#17634f;overflow-wrap:anywhere}
+#dashboard .atlas-monthly-grid>div:last-child strong{color:#245b8a}
+@media(max-width:650px){#dashboard .atlas-monthly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .atlas-followup-panel th,#dashboard .atlas-followup-panel td{font-size:10px;padding:7px 4px}#dashboard .atlas-followup-head{align-items:flex-start;flex-direction:column}}
 </style>
