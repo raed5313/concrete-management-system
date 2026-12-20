@@ -2083,7 +2083,7 @@ body{display:block!important}
 <div class="head" style="margin-top:16px;flex-wrap:wrap"><h3>تسجيل حركة في الصندوق</h3><div class="actions"><button class="btn primary" onclick="openWalletTransaction()">＋ تسجيل وارد / صرف / سحب</button></div></div><div id="walletAccounts" class="details"></div>
 <div class="head" style="margin-top:20px;flex-wrap:wrap"><h3>الأقساط الشهرية لديون العملاء</h3><span class="muted">جدولة الديون وتحصيل الدفعات ومتابعة المتأخرات</span></div>
 <div class="details" style="align-items:end">
- <div class="field"><label for="atlasInstCustomer">العميل</label><select id="atlasInstCustomer"><option value="">اختر العميل</option></select></div>
+ <div class="field"><label for="atlasInstCustomer">العميل</label><select id="atlasInstCustomer" onchange="renderAtlasCustomerInstallments()"><option value="">اختر العميل</option></select></div>
  <div class="field"><label for="atlasInstOrder">رقم أمر التجهيز (اختياري)</label><select id="atlasInstOrder"><option value="">دين عام للعميل</option></select></div>
  <div class="field"><label for="atlasInstDebt">إجمالي الدين (د.ع)</label><input id="atlasInstDebt" type="number" min="1" step="1" placeholder="إجمالي الدين"></div>
  <div class="field"><label for="atlasInstMonthly">قيمة القسط الشهري (د.ع)</label><input id="atlasInstMonthly" type="number" min="1" step="1" placeholder="قيمة القسط"></div>
