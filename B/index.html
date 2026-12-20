@@ -2274,7 +2274,7 @@ body{display:block!important}
   <div class="field"><label for="atlasDailySystemAuditNotes">ملاحظات الجرد</label><input id="atlasDailySystemAuditNotes" placeholder="ملاحظات أو فروقات تحتاج متابعة"></div>
   <div class="field full"><button type="button" class="btn primary" onclick="createDailySystemAudit()">＋ حفظ الجرد اليومي الشامل</button></div>
  </div>
- <div id="atlasDailySystemAuditPreview" class="details"></div>
+ <div id="atlasDailySystemAuditPreview" class="details"></div>\n <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"><button type="button" class="btn" onclick="exportAtlasDailySystemAudit()">تصدير الجرد CSV</button><button type="button" class="btn gold" onclick="printAtlasDailySystemAudit()">طباعة الجرد A4</button></div>
  <h3 style="margin-top:14px">لقطة أرصدة المخزن في تاريخ الجرد</h3><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الرصيد الدفتري في ذلك اليوم</th><th>الوحدة</th></tr></thead><tbody id="atlasDailySystemAuditInventory"></tbody></table></div>
  <h3 style="margin-top:14px">سجل الجرد اليومي الشامل</h3>
  <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الأوامر</th><th>الحمولات</th><th>الكمية م³</th><th>القبوضات</th><th>المصروفات</th><th>وارد الوقود</th><th>صرف الوقود</th><th>المستخدم</th><th>الملاحظات</th></tr></thead><tbody id="atlasDailySystemAuditHistory"></tbody></table></div>
@@ -5816,6 +5816,34 @@ function atlasDailySystemAuditSnapshot(day){
  const loads=rowsFor(data.loads),receipts=rowsFor(data.receipts),expenses=rowsFor(data.expenses),fuel=rowsFor(atlasFuelMovements());
  const inventory=(data.inventory||[]).map(i=>({id:String(i.id||i.name),name:i.name,unit:i.unit||'قطعة',book:atlasInventoryMovements().filter(m=>String(m.itemId||m.itemName)===String(i.id||i.name)&&rowDay(m)<=day).reduce((v,m)=>v+(m.type==='in'?1:-1)*Number(m.quantity||0),Number(i.current)||0)}));
  return {day,createdAt:new Date().toISOString(),counts,details,totals:{loadsQuantity:sum(loads,'qty','quantity'),receiptsValue:sum(receipts,'amount','paid'),expensesValue:sum(expenses,'amount','total'),fuelIn:fuel.filter(x=>x.type==='in').reduce((n,x)=>n+Number(x.quantity||0),0),fuelOut:fuel.filter(x=>x.type==='out').reduce((n,x)=>n+Number(x.quantity||0),0)},inventory};
+}
+function atlasGetDailySystemAuditRecord(){
+ if(!['manager','accountant'].includes(currentRole)){toast('تصدير الجرد اليومي متاح للمدير والمحاسب فقط');return null;}
+ const day=$('atlasDailySystemAuditDate')?.value||'';
+ if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)){toast('اختر تاريخ الجرد اليومي');return null;}
+ const saved=(data.monthlyAudits||[]).find(x=>x.auditType==='daily_system'&&x.day===day);
+ return saved||{day,createdAt:new Date().toISOString(),user:currentUserName||'مستخدم النظام',notes:$('atlasDailySystemAuditNotes')?.value.trim()||'معاينة غير محفوظة',snapshot:atlasDailySystemAuditSnapshot(day),previewOnly:true};
+}
+function exportAtlasDailySystemAudit(){
+ const record=atlasGetDailySystemAuditRecord();if(!record)return;
+ const snap=record.snapshot||{},counts=snap.counts||{},totals=snap.totals||{};
+ const rows=[['تقرير الجرد اليومي الشامل','القيمة'],['التاريخ',record.day],['حالة السجل',record.previewOnly?'معاينة غير محفوظة':'جرد محفوظ'],['المستخدم',record.user||''],['ملاحظات',record.notes||''],['',''],['المؤشر','العدد / القيمة'],
+ ...Object.entries(counts).map(([k,v])=>[k,v]),...Object.entries(totals).map(([k,v])=>[k,v]),['',''],['أرصدة المخزن بتاريخ الجرد',''],['الصنف','الرصيد الدفتري','الوحدة'],...(snap.inventory||[]).map(x=>[x.name,x.book,x.unit])];
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv='\\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ATLAS-Daily-System-Audit-'+record.day+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast(record.previewOnly?'تم تصدير معاينة الجرد إلى CSV':'تم تصدير سجل الجرد المحفوظ إلى CSV');
+}
+function printAtlasDailySystemAudit(){
+ const record=atlasGetDailySystemAuditRecord();if(!record)return;
+ const snap=record.snapshot||{},counts=snap.counts||{},totals=snap.totals||{};
+ const w=window.open('','_blank','width=1000,height=850');if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة');return;}
+ const metrics=[...Object.entries(counts),...Object.entries(totals)];
+ const metricRows=metrics.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(v)+'</td></tr>').join('');
+ const inventoryRows=(snap.inventory||[]).map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.book)+'</td><td>'+esc(x.unit)+'</td></tr>').join('')||'<tr><td colspan="3">لا توجد أصناف</td></tr>';
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>الجرد اليومي الشامل — أطلس</title><style>body{font-family:Tahoma,Arial;padding:22px;color:#172b22}h2,h3{text-align:center}p{line-height:1.8}.meta{display:flex;gap:18px;flex-wrap:wrap;border:1px solid #bbb;padding:10px}table{width:100%;border-collapse:collapse;margin:12px 0 22px}th,td{border:1px solid #888;padding:7px;text-align:center;font-size:11px}th{background:#edf5ef}section{break-inside:avoid}@media print{body{padding:8mm}}</style><h2>نظام أطلس للكونكريت</h2><h3>تقرير الجرد اليومي الشامل</h3><div class="meta"><span>التاريخ: '+esc(record.day)+'</span><span>الحالة: '+(record.previewOnly?'معاينة غير محفوظة':'سجل محفوظ')+'</span><span>المستخدم: '+esc(record.user||'—')+'</span></div><p>الملاحظات: '+esc(record.notes||'—')+'</p><section><h3>ملخص العمليات والمؤشرات</h3><table><thead><tr><th>المؤشر</th><th>العدد / القيمة</th></tr></thead><tbody>'+metricRows+'</tbody></table></section><section><h3>أرصدة المخزن بتاريخ الجرد</h3><table><thead><tr><th>الصنف</th><th>الرصيد الدفتري</th><th>الوحدة</th></tr></thead><tbody>'+inventoryRows+'</tbody></table></section><script>window.onload=()=>window.print()<\\/script></html>');
+ w.document.close();
 }
 async function createDailySystemAudit(){
  if(!['manager','accountant'].includes(currentRole)){toast('الجرد اليومي الشامل متاح للمدير والمحاسب فقط');return;}
