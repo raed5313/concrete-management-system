@@ -3365,7 +3365,7 @@ function renderAtlasCashboxAudits(){
 async function createAtlasCashboxAudit(){
  if(!['manager','accountant'].includes(currentRole)){toast('جرد الصندوق متاح للمدير والمحاسب فقط');return;}
  const day=$('atlasCashAuditDate')?.value||'',accountId=$('atlasCashAuditAccount')?.value||'',actualRaw=$('atlasCashAuditActual')?.value;
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)){toast('حدد تاريخ الجرد');return;}
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){toast('حدد تاريخ الجرد');return;}
  const account=(data.walletAccounts||[]).find(a=>String(a.id)===String(accountId)&&a.account_type==='cash'&&a.is_active);
  if(!account){toast('اختر حساب صندوق نقدي فعال');return;}
  if(actualRaw===''||actualRaw===null||actualRaw===undefined||!Number.isFinite(Number(actualRaw))||Number(actualRaw)<0){toast('أدخل قيمة النقد الفعلي بشكل صحيح');return;}
