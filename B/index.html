@@ -3443,9 +3443,19 @@ render();
 
 
 async function postWalletLinkedTransaction(kind,amount,description,referenceType,referenceId){
- const value=Number(amount||0);if(!Number.isFinite(value)||value<=0)return;
- const already=(data.walletTransactions||[]).some(t=>t.metadata&&t.metadata.reference_type===referenceType&&String(t.metadata.reference_id)===String(referenceId));
- if(already)return;
+ const value=Number(amount||0);if(!Number.isFinite(value)||value<=0)throw new Error('مبلغ الحركة غير صحيح');
+ const refId=String(referenceId);
+ const findExisting=async()=>{
+  const result=await supabaseClient.from('wallet_transactions').select('*').contains('metadata',{reference_type:referenceType,reference_id:refId}).maybeSingle();
+  if(result.error)throw result.error;
+  return result.data;
+ };
+ const cacheExisting=row=>{
+  if(row&&!(data.walletTransactions||[]).some(t=>String(t.id)===String(row.id)))data.walletTransactions.unshift(row);
+  return row;
+ };
+ const existing=await findExisting();
+ if(existing)return cacheExisting(existing);
  let account=(data.walletAccounts||[]).find(a=>a.account_type==='cash'&&a.is_active);
  if(!account){
   const {data:u,error:ue}=await supabaseClient.auth.getUser();if(ue)throw ue;
@@ -3453,18 +3463,25 @@ async function postWalletLinkedTransaction(kind,amount,description,referenceType
   if(error)throw error;account=a;data.walletAccounts.push(a);
  }
  const {data:u,error:ue}=await supabaseClient.auth.getUser();if(ue)throw ue;
- const payload={transaction_type:kind,amount:value,currency:'IQD',from_account_id:['expense','withdrawal'].includes(kind)?account.id:null,to_account_id:['income','deposit'].includes(kind)?account.id:null,description,reference_no:String(referenceId),metadata:{reference_type:referenceType,reference_id:String(referenceId)},created_by:u.user.id,status:'posted'};
+ const payload={transaction_type:kind,amount:value,currency:'IQD',from_account_id:['expense','withdrawal'].includes(kind)?account.id:null,to_account_id:['income','deposit'].includes(kind)?account.id:null,description,reference_no:refId,metadata:{reference_type:referenceType,reference_id:refId},created_by:u.user.id,status:'posted'};
  const {data:row,error}=await supabaseClient.from('wallet_transactions').insert(payload).select().single();
- if(error)throw error;data.walletTransactions.unshift(row);
+ if(error){
+  if(error.code==='23505'){
+   const duplicate=await findExisting();
+   if(duplicate)return cacheExisting(duplicate);
+  }
+  throw error;
+ }
+ cacheExisting(row);
  try{logAction(currentUserName,'حركة صندوق تلقائية',description+' — '+fmt(value)+' د.ع');await save();}catch(auditError){console.warn('تعذر حفظ تدقيق حركة الصندوق:',auditError);}
+ return row;
 }
-
 
 
 function atlasInstallmentPlanTotals(plan){
  const payments=Array.isArray(plan.payments)?plan.payments:[];
- const paid=payments.reduce((n,p)=>n+Number(p.amount||0),0);
- return {paid,remaining:Math.max(0,Number(plan.total_debt||0)-paid)};
+ const paid=payments.reduce((n,p)=>n+(p.status==='pending'?0:Number(p.amount||0)),0);
+ return {paid,remaining:Math.max(0,Number(plan.total_debt||0)-paid),pending:payments.filter(p=>p.status==='pending').length};
 }
 function renderAtlasCustomerInstallments(){
  const customer=$('atlasInstCustomer'),order=$('atlasInstOrder');
@@ -3539,22 +3556,44 @@ function showAtlasInstallmentSchedule(planId){
 }
 async function payAtlasCustomerInstallment(planId,number){
  if(!['manager','accountant'].includes(currentRole))return toast('هذه الصلاحية للمدير والمحاسب فقط');
- const p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId)),s=p?.schedule?.find(x=>Number(x.number)===Number(number));if(!p||!s)return;
- const due=Math.max(0,Number(s.amount||0)-Number(s.paid||0));if(!due)return;
- const raw=prompt('أدخل المبلغ المقبوض فعلياً للقسط — المتبقي '+fmt(due)+' د.ع',String(due));if(raw===null)return;
- const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>due)return toast('المبلغ غير صحيح أو أكبر من المتبقي للقسط');
- const date=prompt('تاريخ القبض (YYYY-MM-DD)',new Date().toISOString().slice(0,10));if(date===null)return;
- if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('صيغة التاريخ غير صحيحة');
- const paymentId=planId+'_'+number+'_'+Date.now();
+ let p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId));
+ let s=p?.schedule?.find(x=>Number(x.number)===Number(number));if(!p||!s)return;
+ let payment=(p.payments||[]).find(x=>Number(x.installment_number)===Number(number)&&x.status==='pending');
+ if(!payment){
+  const due=Math.max(0,Number(s.amount||0)-Number(s.paid||0));if(!due)return;
+  const raw=prompt('أدخل المبلغ المقبوض فعلياً للقسط — المتبقي '+fmt(due)+' د.ع',String(due));if(raw===null)return;
+  const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>due)return toast('المبلغ غير صحيح أو أكبر من المتبقي للقسط');
+  const date=prompt('تاريخ القبض (YYYY-MM-DD)',new Date().toISOString().slice(0,10));if(date===null)return;
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return toast('صيغة التاريخ غير صحيحة');
+  payment={id:planId+'_'+number+'_'+Date.now(),installment_number:Number(number),amount,date,received_by:currentUserName||'',status:'pending'};
+  p.payments=Array.isArray(p.payments)?p.payments:[];p.payments.push(payment);
+  s.payments=Array.isArray(s.payments)?s.payments:[];
+  s.payments.push({...payment});
+  try{
+   const pendingSaved=await atlasSaveInstallmentPlan(p);
+   const idx=data.customer_installments.findIndex(x=>String(x.id)===String(pendingSaved.id));
+   if(idx>=0)data.customer_installments[idx]=pendingSaved;else data.customer_installments.push(pendingSaved);
+   p=pendingSaved;s=p.schedule?.find(x=>Number(x.number)===Number(number));
+   payment=(p.payments||[]).find(x=>String(x.id)===String(payment.id));
+  }catch(e){console.error(e);return toast('تعذر حفظ طلب القبض قبل ترحيله: '+(e.message||''));}
+ }else{
+  toast('يجري استكمال دفعة معلقة بالمرجع السابق دون إنشاء حركة جديدة');
+ }
  try{
-  await postWalletLinkedTransaction('income',amount,'قسط عميل '+p.customer+' — القسط '+number,'customer_installment_payment',paymentId);
-  const payment={id:paymentId,amount,date,received_by:currentUserName||''};
-  s.payments=Array.isArray(s.payments)?s.payments:[];s.payments.push(payment);s.paid=Number((Number(s.paid||0)+amount).toFixed(2));
-  p.payments=Array.isArray(p.payments)?p.payments:[];p.payments.push({...payment,installment_number:number});
+  await postWalletLinkedTransaction('income',Number(payment.amount),'قسط عميل '+p.customer+' — القسط '+number,'customer_installment_payment',payment.id);
+  const current=(p.payments||[]).find(x=>String(x.id)===String(payment.id));
+  if(!current)throw new Error('تعذر العثور على سجل الدفعة المحفوظ');
+  if(current.status!=='posted'){
+   current.status='posted';current.posted_at=new Date().toISOString();
+   const schedulePayment=(s.payments||[]).find(x=>String(x.id)===String(payment.id));
+   if(schedulePayment){schedulePayment.status='posted';schedulePayment.posted_at=current.posted_at;}
+   s.paid=Number((Number(s.paid||0)+Number(payment.amount||0)).toFixed(2));
+  }
   if(atlasInstallmentPlanTotals(p).remaining<=0.001)p.status='completed';
-  const saved=await atlasSaveInstallmentPlan(p),idx=data.customer_installments.findIndex(x=>String(x.id)===String(p.id));data.customer_installments[idx]=saved;
-  renderAtlasCustomerInstallments();showAtlasInstallmentSchedule(saved.id);toast('تم تسجيل القبض وإضافته إلى الصندوق الموحد');
- }catch(e){console.error(e);toast('تعذر إكمال تسجيل القسط: '+(e.message||''));}
+  const saved=await atlasSaveInstallmentPlan(p),idx=data.customer_installments.findIndex(x=>String(x.id)===String(p.id));
+  if(idx>=0)data.customer_installments[idx]=saved;else data.customer_installments.push(saved);
+  renderAtlasCustomerInstallments();showAtlasInstallmentSchedule(saved.id);toast('تم تأكيد الدفعة في الصندوق وجدول الدين');
+ }catch(e){console.error(e);toast('الدفعة محفوظة كمعلقة؛ أعد الضغط على تسجيل قبض لاستكمالها دون تكرار حركة الصندوق. '+(e.message||''));}
 }
 function printAtlasInstallmentSchedule(planId){
  const p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId));if(!p)return;
