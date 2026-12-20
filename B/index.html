@@ -3554,7 +3554,15 @@ function showAtlasInstallmentSchedule(planId){
  const html='<div class="head"><div><h3>جدول أقساط '+esc(p.customer)+'</h3><small>أمر التجهيز: '+esc(p.order_no||'دين عام')+' — أول استحقاق: '+esc(p.first_due_date||'—')+'</small></div><div class="actions"><button class="btn" type="button" onclick="printAtlasInstallmentSchedule(\''+esc(p.id)+'\')">طباعة الكشف</button></div></div><div class="details atlas-installment-detail-summary"><div class="detail">إجمالي الدين<strong>'+fmt(p.total_debt)+' د.ع</strong></div><div class="detail">المقبوض<strong>'+fmt(totals.paid)+' د.ع</strong></div><div class="detail">المتبقي<strong>'+fmt(totals.remaining)+' د.ع</strong></div><div class="detail">الأقساط المتأخرة<strong>'+fmt(lateCount)+'</strong></div></div><h4>جدول الاستحقاقات</h4><div class="tablewrap"><table><thead><tr><th>القسط</th><th>الاستحقاق</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>'+body+'</tbody></table></div><h4 style="margin-top:18px">سجل المقبوضات المرتبطة بالأقساط</h4><div class="tablewrap"><table><thead><tr><th>رقم القسط</th><th>تاريخ القبض</th><th>المبلغ</th><th>حالة الترحيل</th><th>استلم بواسطة</th><th>مرجع الحركة</th></tr></thead><tbody>'+paymentRows+'</tbody></table></div>';
  if($('atlasInstSchedule'))$('atlasInstSchedule').innerHTML=html;
 }
+const atlasInstallmentPostingLocks=new Set();
 async function payAtlasCustomerInstallment(planId,number){
+ const key=String(planId)+':'+String(number);
+ if(atlasInstallmentPostingLocks.has(key))return toast('عملية قبض هذا القسط قيد التنفيذ، انتظر اكتمالها');
+ atlasInstallmentPostingLocks.add(key);
+ try{return await atlasPayCustomerInstallmentInternal(planId,number);}
+ finally{atlasInstallmentPostingLocks.delete(key);}
+}
+async function atlasPayCustomerInstallmentInternal(planId,number){
  if(!['manager','accountant'].includes(currentRole))return toast('هذه الصلاحية للمدير والمحاسب فقط');
  let p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId));
  let s=p?.schedule?.find(x=>Number(x.number)===Number(number));if(!p||!s)return;
