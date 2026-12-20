@@ -5659,7 +5659,7 @@ function renderAtlasDailyInventoryAudit(){
 }
 async function saveAtlasDailyInventoryAudit(){
  if(!['manager','accountant'].includes(currentRole)){toast('الجرد اليومي متاح للمدير والمحاسب فقط');return;}
- const day=$('atlasDailyAuditDate')?.value||'';if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(day)){toast('اختر تاريخ الجرد');return;}
+ const day=$('atlasDailyAuditDate')?.value||'';if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){toast('اختر تاريخ الجرد');return;}
  const items=Array.isArray(data.inventory)?data.inventory:[],inputs=Array.from(document.querySelectorAll('[data-atlas-daily-stock]'));
  if(!items.length){toast('لا توجد أصناف لإجراء الجرد');return;}
  if(inputs.length!==items.length||inputs.some(x=>x.value==='')){toast('أدخل الكمية الفعلية لجميع الأصناف قبل حفظ الجرد');return;}
