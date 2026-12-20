@@ -11655,3 +11655,43 @@ input:focus,select:focus,textarea:focus{border-color:var(--atlas-green);box-shad
  #loginScreen .atlas-login-card input{transition:none!important}
 }
 </style>
+
+
+<style id="atlas-restore-original-login-background-20261220">
+/* استعادة خلفية تسجيل الدخول الأصلية مع الإبقاء على بطاقة الدخول المطورة */
+#loginScreen.atlas-login{
+ position:fixed!important;
+ inset:0!important;
+ display:block!important;
+ overflow:hidden!important;
+ background:#091321 url("./atlas-login-bg.webp?v=3") center center/cover no-repeat!important;
+}
+#loginScreen.atlas-login>.atlas-login-visual{display:none!important}
+#loginScreen.atlas-login>.atlas-login-panel{
+ position:absolute!important;
+ z-index:2!important;
+ top:50%!important;
+ right:clamp(16px,5vw,72px)!important;
+ left:auto!important;
+ bottom:auto!important;
+ transform:translateY(-50%)!important;
+ width:min(460px,calc(100vw - 32px))!important;
+ min-height:0!important;
+ padding:clamp(12px,2vw,28px)!important;
+ background:rgba(5,12,25,.22)!important;
+ border:0!important;
+}
+#loginScreen.atlas-login .atlas-login-card{
+ width:100%!important;
+}
+@media(max-width:850px){
+ #loginScreen.atlas-login{background-position:center center!important}
+ #loginScreen.atlas-login>.atlas-login-panel{
+  top:50%!important;right:12px!important;left:12px!important;bottom:auto!important;
+  transform:translateY(-50%)!important;width:auto!important;
+  max-height:90svh!important;overflow-y:auto!important;
+  padding:10px!important;
+ }
+ #loginScreen.atlas-login .atlas-login-card{max-height:none!important}
+}
+</style>
