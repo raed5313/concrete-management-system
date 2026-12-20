@@ -4111,13 +4111,13 @@ if(alertsBox){
  const dayAge=value=>{const raw=String(value||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(raw))return null;const d=new Date(raw+'T00:00:00');return Number.isNaN(d.getTime())?null:Math.floor((alertToday-d)/86400000);};
  const openOrders=(data.orders||[]).filter(o=>!['مكتمل ومجهز','مقفل','مكتمل'].includes(String(o.status||'').trim()));
  const agedOrders=openOrders.filter(o=>{const age=dayAge(o.date);return age!==null&&age>=30;});
- if(agedOrders.length)alerts.push({kind:'warning',title:'أوامر تجهيز مفتوحة منذ 30 يوماً أو أكثر',detail:fmt(agedOrders.length)+' أمر — مؤشر متابعة حسب تاريخ الأمر، وليس تاريخ استحقاق تعاقدياً.'});
+ if(agedOrders.length)alerts.push({kind:'warning',title:'أوامر تجهيز مفتوحة منذ 30 يوماً أو أكثر',detail:fmt(agedOrders.length)+' أمر — مؤشر متابعة حسب تاريخ الأمر، وليس تاريخ استحقاق تعاقدياً.',target:'orders',action:'فتح أوامر التجهيز'});
  const lowItems=(data.inventory||[]).filter(item=>{const balance=typeof atlasInventoryBalance==='function'?atlasInventoryBalance(item):Number(item.current||0);return Number.isFinite(Number(item.min))&&balance<=Number(item.min);});
  const emptyItems=lowItems.filter(item=>(typeof atlasInventoryBalance==='function'?atlasInventoryBalance(item):Number(item.current||0))<=0);
- if(lowItems.length)alerts.push({kind:emptyItems.length?'danger':'warning',title:'مواد مخزنية عند الحد الأدنى أو أقل',detail:fmt(lowItems.length)+' مادة تحتاج مراجعة، منها '+fmt(emptyItems.length)+' مادة رصيدها صفر أو سالب.'});
+ if(lowItems.length)alerts.push({kind:emptyItems.length?'danger':'warning',title:'مواد مخزنية عند الحد الأدنى أو أقل',detail:fmt(lowItems.length)+' مادة تحتاج مراجعة، منها '+fmt(emptyItems.length)+' مادة رصيدها صفر أو سالب.',target:'inventory',action:'فتح المخزن'});
  let lateInstallments=0,lateInstallmentValue=0;
  (data.customer_installments||[]).forEach(plan=>(plan.schedule||[]).forEach(item=>{const left=Math.max(0,Number(item.amount||0)-Number(item.paid||0));if(String(item.due_date||'')<alertToday.toISOString().slice(0,10)&&left>0){lateInstallments++;lateInstallmentValue+=left;}}));
- if(lateInstallments)alerts.push({kind:'danger',title:'أقساط عملاء متأخرة',detail:fmt(lateInstallments)+' قسط — المتبقي '+fmt(lateInstallmentValue)+' د.ع.'});
+ if(lateInstallments)alerts.push({kind:'danger',title:'أقساط عملاء متأخرة',detail:fmt(lateInstallments)+' قسط — المتبقي '+fmt(lateInstallmentValue)+' د.ع.',target:'wallet',action:'فتح الصندوق والأقساط'});
  const agedReceivables=(data.orders||[]).reduce((acc,order)=>{
   const delivered=atlasOrderDeliveredQty(order),value=delivered*(Number(order.price)||0);
   const paid=(data.receipts||[]).filter(r=>r.customer===order.customer&&atlasReceiptOrderMatch(r)?.id===order.id).reduce((n,r)=>n+(Number(r.amount)||0),0);
@@ -4125,9 +4125,9 @@ if(alertsBox){
   if(value-paid>0.009&&age!==null&&age>=30)acc.add(String(order.customer||''));
   return acc;
  },new Set());
- if(agedReceivables.size)alerts.push({kind:'warning',title:'عملاء لديهم مستحقات من أوامر قديمة',detail:fmt(agedReceivables.size)+' عميل لديهم أوامر غير مسددة كلياً منذ 30 يوماً أو أكثر.'});
+ if(agedReceivables.size)alerts.push({kind:'warning',title:'عملاء لديهم مستحقات من أوامر قديمة',detail:fmt(agedReceivables.size)+' عميل لديهم أوامر غير مسددة كلياً منذ 30 يوماً أو أكثر.',target:'customers',action:'فتح حسابات العملاء'});
  const alertCount=$('atlasAlertCount');if(alertCount)alertCount.textContent=fmt(alerts.length)+' تنبيه';
- alertsBox.innerHTML=alerts.length?alerts.map(a=>'<div class="atlas-alert-item '+a.kind+'"><span class="atlas-alert-mark">'+(a.kind==='danger'?'!':'•')+'</span><div><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small></div></div>').join(''):'<div class="atlas-alert-empty">لا توجد تنبيهات وفق البيانات المسجلة حالياً.</div>';
+ alertsBox.innerHTML=alerts.length?alerts.map(a=>'<div class="atlas-alert-item '+a.kind+'"><span class="atlas-alert-mark">'+(a.kind==='danger'?'!':'•')+'</span><div class="atlas-alert-content"><b>'+esc(a.title)+'</b><small>'+esc(a.detail)+'</small>'+(a.target&&a.action?'<button type="button" class="btn" style="margin-top:8px;min-height:40px" onclick="navigate(\''+a.target+'\')">'+esc(a.action)+' ←</button>':'')+'</div></div>').join(''):'<div class="atlas-alert-empty">لا توجد تنبيهات وفق البيانات المسجلة حالياً.</div>';
 }
 const monthlyRows=$('atlasMonthlyRows');
 if(monthlyRows){
