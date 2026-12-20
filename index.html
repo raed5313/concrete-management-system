@@ -11695,3 +11695,32 @@ input:focus,select:focus,textarea:focus{border-color:var(--atlas-green);box-shad
  #loginScreen.atlas-login .atlas-login-card{max-height:none!important}
 }
 </style>
+
+
+<style id="atlas-sidebar-slightly-compact-20261220">
+/* تصغير القوائم الجانبية بدرجة بسيطة مع الحفاظ على وضوحها */
+#mainApp aside.side nav#nav>button,
+#mainApp aside.side nav#nav>a,
+#mainApp aside.side nav#nav .nav-item,
+.app .side .nav button{
+ font-size:13px!important;
+ min-height:45px!important;
+ padding-top:9px!important;
+ padding-bottom:9px!important;
+ line-height:1.35!important;
+}
+#mainApp aside.side nav#nav>button svg,
+#mainApp aside.side nav#nav>a svg,
+#mainApp aside.side nav#nav .nav-item svg{
+ width:17px!important;
+ height:17px!important;
+}
+@media(max-width:600px){
+ #mainApp aside.side nav#nav>button,
+ #mainApp aside.side nav#nav>a,
+ #mainApp aside.side nav#nav .nav-item{
+  font-size:13px!important;
+  min-height:43px!important;
+ }
+}
+</style>
