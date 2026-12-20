@@ -2080,7 +2080,7 @@ body{display:block!important}
 <div class="head" style="margin-top:18px"><h3>تفاصيل الصرف والدفعات</h3><span class="muted">دفعات الموردين والمصروفات والغرامات والمكافآت</span></div>
 <div class="tablewrap"><table style="min-width:560px"><thead><tr><th>نوع الحركة</th><th>الاسم</th><th>الوقت</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody id="walletDetailTransactions"></tbody></table></div>
 <div class="head" style="margin-top:18px"><h3>سجل الحركات المالية</h3></div>
-<div class="tablewrap"><table><thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>النوع</th><th>من حساب</th><th>إلى حساب</th><th>المبلغ</th><th>البيان</th><th>الحالة</th></tr></thead><tbody id="walletTransactions"></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>رقم الحركة</th><th>التاريخ</th><th>النوع</th><th>من حساب</th><th>إلى حساب</th><th>المبلغ</th><th>البيان</th><th>سجل الطلب</th><th>نفّذها</th><th>الحالة</th></tr></thead><tbody id="walletTransactions"></tbody></table></div>
 <p class="muted" style="margin-top:12px">الحساب المصرفي وMastercard ظاهران كحسابات داخلية تجريبية لحين إتمام الربط مع مزود دفع مرخّص. لا تُدخل أرقام بطاقات أو كلمات مرور أو رموز تحقق هنا.</p>
 </div>
 </section>
@@ -3678,7 +3678,7 @@ function atlasFilteredWalletTransactions(){
  const from=String($('atlasWalletFrom')?.value||''),to=String($('atlasWalletTo')?.value||'');
  return (data.walletTransactions||[]).filter(t=>{
   const day=String(t.created_at||'').slice(0,10);
-  const hay=[t.transaction_no,t.description,t.reference_no,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.status,t.transaction_type].join(' ').toLocaleLowerCase('ar');
+  const hay=[t.transaction_no,t.description,t.reference_no,t.metadata?.requested_by_name,t.metadata?.executed_by_name,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.status,t.transaction_type].join(' ').toLocaleLowerCase('ar');
   const hasAccount=!accountId||String(t.from_account_id||'')===accountId||String(t.to_account_id||'')===accountId;
   return hasAccount&&(!q||hay.includes(q))&&(!type||t.transaction_type===type)&&(!from||day>=from)&&(!to||day<=to);
  }).sort((a,b)=>String(b.created_at||'').localeCompare(String(a.created_at||'')));
@@ -3714,7 +3714,7 @@ function renderWalletArchive(){
   ['التسويات',fmt(amountByType('adjustment'))+' د.ع'],
   ['غير المرحلة',fmt(pending.length)]
  ].map(x=>'<div class="detail">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
- body.innerHTML=rows.length?rows.map(t=>'<tr><td>'+esc(t.transaction_no)+'</td><td>'+esc(reportLoadDateTime(t.created_at))+'</td><td>'+esc(types[t.transaction_type]||t.transaction_type)+'</td><td>'+esc(names[String(t.from_account_id)]||'—')+'</td><td>'+esc(names[String(t.to_account_id)]||'—')+'</td><td>'+fmt(t.amount)+' د.ع</td><td>'+esc(t.description)+(t.reference_no?'<small style="display:block;color:#71818b">مرجع: '+esc(t.reference_no)+'</small>':'')+'</td><td>'+esc(t.status==='posted'?'مرحّلة':t.status)+'</td></tr>').join(''):'<tr><td colspan="8">لا توجد حركات مطابقة لخيارات البحث</td></tr>';
+ body.innerHTML=rows.length?rows.map(t=>'<tr><td>'+esc(t.transaction_no)+'</td><td>'+esc(reportLoadDateTime(t.created_at))+'</td><td>'+esc(types[t.transaction_type]||t.transaction_type)+'</td><td>'+esc(names[String(t.from_account_id)]||'—')+'</td><td>'+esc(names[String(t.to_account_id)]||'—')+'</td><td>'+fmt(t.amount)+' د.ع</td><td>'+esc(t.description)+(t.reference_no?'<small style="display:block;color:#71818b">مرجع: '+esc(t.reference_no)+'</small>':'')+'</td><td>'+esc(t.metadata?.requested_by_name||'—')+'</td><td>'+esc(t.metadata?.executed_by_name||'—')+'</td><td>'+esc(t.status==='posted'?'مرحّلة':t.status)+'</td></tr>').join(''):'<tr><td colspan="10">لا توجد حركات مطابقة لخيارات البحث</td></tr>';
 }
 function exportAtlasWalletArchive(){
  if(!['manager','accountant'].includes(currentRole)){toast('الأرشيف المالي متاح للمدير والمحاسب فقط');return;}
@@ -3722,7 +3722,7 @@ function exportAtlasWalletArchive(){
  const types={income:'وارد / إيراد',expense:'صرف / مصروف',deposit:'إيداع',withdrawal:'سحب',transfer:'تحويل',adjustment:'تسوية'};
  const rows=atlasFilteredWalletTransactions();
  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv='\uFEFF'+[['رقم الحركة','التاريخ','النوع','من حساب','إلى حساب','المبلغ بالدينار','البيان','الرقم المرجعي','الحالة'],...rows.map(t=>[t.transaction_no,t.created_at,types[t.transaction_type]||t.transaction_type,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.amount,t.description,t.reference_no,t.status])].map(r=>r.map(cell).join(',')).join('\r\n');
+ const csv='\uFEFF'+[['رقم الحركة','التاريخ','النوع','من حساب','إلى حساب','المبلغ بالدينار','البيان','الرقم المرجعي','سجل الطلب','نفذها','الحالة'],...rows.map(t=>[t.transaction_no,t.created_at,types[t.transaction_type]||t.transaction_type,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.amount,t.description,t.reference_no,t.metadata?.requested_by_name||'',t.metadata?.executed_by_name||'',t.status])].map(r=>r.map(cell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='ATLAS-Financial-Archive-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  toast('تم تجهيز أرشيف الحركات المالية المحدد');
