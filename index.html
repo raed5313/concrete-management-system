@@ -1940,6 +1940,11 @@ body{display:block!important}
   <div class="field"><label for="atlasCashAuditNotes">ملاحظات / سبب الفرق</label><input id="atlasCashAuditNotes" placeholder="اختياري"></div>
  </div>
  <p class="muted" style="margin:8px 0">سيحسب النظام الرصيد الدفتري حتى التاريخ المحدد ويقارنه بالنقد الذي تم عده. حفظ الجرد لا ينشئ قيداً محاسبياً ولا يغيّر أرصدة الحسابات.</p>
+ <div class="details" style="align-items:end;margin-top:12px">
+  <div class="field"><label for="atlasCashAuditMonth">تقرير الجرد حسب الشهر</label><input id="atlasCashAuditMonth" type="month" onchange="renderAtlasCashboxAudits()"></div>
+  <div class="field"><label>ملخص الشهر المحدد</label><div id="atlasCashAuditMonthSummary" class="muted">اختر شهراً لعرض الملخص</div></div>
+  <div class="actions"><button class="btn gold" type="button" onclick="exportAtlasCashAuditReport()">تصدير تقرير الجرد CSV</button><button class="btn" type="button" onclick="printAtlasCashAuditReport()">طباعة تقرير الجرد</button></div>
+ </div>
  <div class="tablewrap"><table><thead><tr><th>تاريخ الإغلاق</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody id="atlasCashAuditRows"></tbody></table></div>
 </div>
 <div class="head" style="margin-top:18px;flex-wrap:wrap"><h3>أرشيف الحركات المالية</h3><button class="btn gold" onclick="exportAtlasWalletArchive()">تصدير الأرشيف CSV</button></div>
@@ -3359,8 +3364,35 @@ function renderAtlasCashboxAudits(){
   select.innerHTML='<option value="">اختر حساباً نقدياً</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');
   if(accounts.some(a=>String(a.id)===prior))select.value=prior;
  }
+ const rows=atlasFilteredCashboxAudits(),totals=atlasCashAuditTotals(rows);
  const body=$('atlasCashAuditRows');
- if(body)body.innerHTML=(data.cashboxAudits||[]).slice().sort((a,b)=>String(b.day||'').localeCompare(String(a.day||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).map(a=>'<tr><td>'+esc(a.day)+'</td><td>'+esc(a.accountName)+'</td><td>'+fmt(a.expected)+' د.ع</td><td>'+fmt(a.actual)+' د.ع</td><td style="color:'+(Number(a.difference)<0?'#c0392b':Number(a.difference)>0?'#16834a':'inherit')+'">'+fmt(a.difference)+' د.ع</td><td>'+esc(a.user||'—')+'</td><td>'+esc(a.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد عمليات جرد نقدي محفوظة</td></tr>';
+ if(body)body.innerHTML=rows.map(a=>'<tr><td>'+esc(a.day)+'</td><td>'+esc(a.accountName)+'</td><td>'+fmt(a.expected)+' د.ع</td><td>'+fmt(a.actual)+' د.ع</td><td style="color:'+(Number(a.difference)<0?'#c0392b':Number(a.difference)>0?'#16834a':'inherit')+'">'+fmt(a.difference)+' د.ع</td><td>'+esc(a.user||'—')+'</td><td>'+esc(a.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد عمليات جرد نقدي محفوظة لهذه الفترة</td></tr>';
+ const summary=$('atlasCashAuditMonthSummary');
+ if(summary)summary.textContent='عدد الجرد: '+fmt(totals.count)+' | الدفتري: '+fmt(totals.expected)+' د.ع | الفعلي: '+fmt(totals.actual)+' د.ع | الفرق: '+fmt(totals.difference)+' د.ع';
+}
+function atlasFilteredCashboxAudits(){
+ const month=String($('atlasCashAuditMonth')?.value||'');
+ return (data.cashboxAudits||[]).filter(a=>!month||String(a.day||'').slice(0,7)===month)
+  .slice().sort((a,b)=>String(b.day||'').localeCompare(String(a.day||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||'')));
+}
+function atlasCashAuditTotals(rows){
+ return rows.reduce((s,a)=>({expected:s.expected+Number(a.expected||0),actual:s.actual+Number(a.actual||0),difference:s.difference+Number(a.difference||0),count:s.count+1}),{expected:0,actual:0,difference:0,count:0});
+}
+function exportAtlasCashAuditReport(){
+ const rows=atlasFilteredCashboxAudits(),totals=atlasCashAuditTotals(rows);
+ const csv=[['التاريخ','حساب الصندوق','الرصيد الدفتري','النقد الفعلي','الفرق','المستخدم','ملاحظات'],
+ ...rows.map(a=>[a.day,a.accountName,a.expected,a.actual,a.difference,a.user,a.notes]),
+ ['الإجمالي','',totals.expected,totals.actual,totals.difference,'','']].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='atlas-cash-audit-'+($('atlasCashAuditMonth')?.value||'all')+'.csv';a.click();URL.revokeObjectURL(url);
+}
+function printAtlasCashAuditReport(){
+ const rows=atlasFilteredCashboxAudits(),totals=atlasCashAuditTotals(rows),month=$('atlasCashAuditMonth')?.value||'كل الفترات';
+ const body=rows.map((a,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(a.day)+'</td><td>'+esc(a.accountName)+'</td><td>'+fmt(a.expected)+'</td><td>'+fmt(a.actual)+'</td><td>'+fmt(a.difference)+'</td><td>'+esc(a.user||'—')+'</td><td>'+esc(a.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="8">لا توجد سجلات جرد</td></tr>';
+ let w=null;try{w=window.open('','_blank');}catch(e){}
+ if(!w){toast('تعذر فتح صفحة الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جرد الصندوق - ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#eee}.sum{margin:12px 0;font-weight:bold}</style></head><body><h2>اطلس للكونكريت — تقرير جرد الصندوق</h2><p>الفترة: '+esc(month)+' | عدد عمليات الجرد: '+totals.count+'</p><p class="sum">إجمالي الرصيد الدفتري: '+fmt(totals.expected)+' د.ع | النقد الفعلي: '+fmt(totals.actual)+' د.ع | صافي الفرق: '+fmt(totals.difference)+' د.ع</p><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody>'+body+'</tbody></table><script>window.onload=()=>window.print()<\\/script></body></html>');
+ w.document.close();
 }
 async function createAtlasCashboxAudit(){
  if(!['manager','accountant'].includes(currentRole)){toast('جرد الصندوق متاح للمدير والمحاسب فقط');return;}
