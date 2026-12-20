@@ -1831,7 +1831,7 @@ body{display:block!important}
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
  <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div id="atlasLedgerDetails" class="atlas-ledger-details"><p>تفاصيل أوامر التجهيز والحمولات والقبوضات تظهر بعد اختيار العميل.</p></div></div>
  <div class="atlas-followup-panel"><div class="atlas-followup-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة المتبقية من قيمة الكميات المجهزة فعلياً بعد القبوضات المرتبطة</small></div><span id="atlasReceivableCount">0 عميل</span></div><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض المرتبط</th><th>المستحق</th></tr></thead><tbody id="atlasReceivableRows"><tr><td colspan="4">لا توجد مستحقات حالياً</td></tr></tbody></table></div></div>
- <div class="atlas-monthly-panel"><div class="atlas-followup-head"><div><b>الملخص المالي الشهري</b><small id="atlasMonthlyLabel">الشهر الحالي</small></div><span>حسب تواريخ الحمولات والسندات والمصروفات</span></div><div class="atlas-monthly-grid"><div><small>قيمة التجهيز خلال الشهر</small><strong id="atlasMonthSales">0</strong></div><div><small>القبوضات خلال الشهر</small><strong id="atlasMonthReceipts">0</strong></div><div><small>المصروفات خلال الشهر</small><strong id="atlasMonthExpenses">0</strong></div><div><small>صافي الحركة النقدية</small><strong id="atlasMonthNet">0</strong></div></div></div>
+ <div class="atlas-monthly-panel"><div class="atlas-followup-head"><div><b>الملخص المالي الشهري</b><small id="atlasMonthlyLabel">الشهر الحالي</small></div><label class="atlas-month-picker-label" for="atlasMonthlyPeriod">اختيار الشهر <input id="atlasMonthlyPeriod" type="month" onchange="render()"></label></div><div class="atlas-monthly-grid"><div><small>قيمة التجهيز خلال الشهر</small><strong id="atlasMonthSales">0</strong></div><div><small>القبوضات خلال الشهر</small><strong id="atlasMonthReceipts">0</strong></div><div><small>قبوضات غير مرتبطة</small><strong id="atlasMonthUnlinked">0</strong></div><div><small>المصروفات خلال الشهر</small><strong id="atlasMonthExpenses">0</strong></div><div><small>صافي الحركة النقدية</small><strong id="atlasMonthNet">0</strong></div></div></div>
 </div>
 <div class="layout">
 <div class="panel">
@@ -3821,14 +3821,21 @@ execSet('execReceived',fmt(totalRec));
 execSet('execRemaining',fmt(Math.max(0,totalSales-linkedRec)));
 execSet('execUnlinked',fmt(unlinkedRec));
 execSet('execExpenses',fmt(totalExp));
-const atlasMonthKey=new Date().toISOString().slice(0,7);
+const atlasPeriod=$('atlasMonthlyPeriod');
+const atlasNow=new Date();
+const atlasDefaultMonth=atlasNow.getFullYear()+'-'+String(atlasNow.getMonth()+1).padStart(2,'0');
+if(atlasPeriod&&!atlasPeriod.value)atlasPeriod.value=atlasDefaultMonth;
+const atlasMonthKey=atlasPeriod?.value||atlasDefaultMonth;
 const atlasInMonth=x=>String(x?.date||'').split('T')[0].slice(0,7)===atlasMonthKey;
 const atlasMonthSales=(data.orders||[]).reduce((sum,o)=>sum+atlasLoadsForOrder(o).filter(atlasInMonth).reduce((n,l)=>n+(Number(l.qty)||0),0)*(Number(o.price)||0),0);
 const atlasMonthReceipts=(data.receipts||[]).filter(atlasInMonth).reduce((n,r)=>n+(Number(r.amount)||0),0);
+const atlasMonthUnlinked=(data.receipts||[]).filter(r=>atlasInMonth(r)&&!atlasReceiptOrderMatch(r)).reduce((n,r)=>n+(Number(r.amount)||0),0);
 const atlasMonthExpenses=(data.expenses||[]).filter(atlasInMonth).reduce((n,e)=>n+(Number(e.amount)||0),0);
-execSet('atlasMonthlyLabel',new Intl.DateTimeFormat('ar-IQ',{month:'long',year:'numeric'}).format(new Date()));
+const atlasMonthDate=new Date(atlasMonthKey+'-01T12:00:00');
+execSet('atlasMonthlyLabel',Number.isNaN(atlasMonthDate.getTime())?'الفترة المختارة':new Intl.DateTimeFormat('ar-IQ',{month:'long',year:'numeric'}).format(atlasMonthDate));
 execSet('atlasMonthSales',fmt(atlasMonthSales)+' د.ع');
 execSet('atlasMonthReceipts',fmt(atlasMonthReceipts)+' د.ع');
+execSet('atlasMonthUnlinked',fmt(atlasMonthUnlinked)+' د.ع');
 execSet('atlasMonthExpenses',fmt(atlasMonthExpenses)+' د.ع');
 execSet('atlasMonthNet',fmt(atlasMonthReceipts-atlasMonthExpenses)+' د.ع');
 const atlasNames=[...new Set([...(data.customers||[]).map(c=>c.name),...(data.orders||[]).map(o=>o.customer)].filter(Boolean))];
@@ -10385,4 +10392,4 @@ body:has(#mainApp) .main{padding-top:0!important}
 #dashboard .atlas-monthly-grid strong{font-size:clamp(12px,2vw,18px);color:#17634f;overflow-wrap:anywhere}
 #dashboard .atlas-monthly-grid>div:last-child strong{color:#245b8a}
 @media(max-width:650px){#dashboard .atlas-monthly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .atlas-followup-panel th,#dashboard .atlas-followup-panel td{font-size:10px;padding:7px 4px}#dashboard .atlas-followup-head{align-items:flex-start;flex-direction:column}}
-</style>
+#dashboard .atlas-month-picker-label{display:flex;align-items:center;gap:8px;color:#526273;font-size:11px;font-weight:700}#dashboard .atlas-month-picker-label input{width:auto;min-width:145px;padding:7px 9px;border:1px solid #d8e2e8;border-radius:8px;background:#fff;color:#183c54}#dashboard .atlas-monthly-grid{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:650px){#dashboard .atlas-monthly-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dashboard .atlas-monthly-panel .atlas-followup-head{flex-direction:row;align-items:center;flex-wrap:wrap}}</style>
