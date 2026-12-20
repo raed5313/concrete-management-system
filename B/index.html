@@ -10729,7 +10729,11 @@ html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b641
  }
  function scan(root){
   if(!root||root.nodeType!==1&&root!==document)return;
-  const selectors='.detail strong,.atlas-executive-card strong,.atlas-progress-card strong,.atlas-followup-panel strong,td';
+  const executive=root.matches?.('#dashboard .atlas-executive-panel')?root:root.querySelector?.('#dashboard .atlas-executive-panel');
+  const executiveValues=executive?[...executive.querySelectorAll('strong')]:[];
+  if(root.matches?.('#dashboard .atlas-executive-panel strong'))executiveValues.push(root);
+  executiveValues.forEach(el=>{el.classList.remove('atlas-money-in','atlas-money-out','atlas-money-withdraw','atlas-money-salary','atlas-money-debt','atlas-money-balance','atlas-money-discount','atlas-money-sales');el.removeAttribute('data-atlas-money-color');});
+  const selectors='.detail strong,.atlas-followup-panel strong,td';
   const list=[];
   if(root.matches?.(selectors))list.push(root);
   root.querySelectorAll?.(selectors).forEach(x=>list.push(x));
