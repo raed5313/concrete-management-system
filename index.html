@@ -2039,6 +2039,20 @@ body{display:block!important}
 <section id="fuel" class="hidden"><div class="panel"><div class="head"><h3>إدارة الوقود والگاز</h3></div><div class="details" id="atlasFuelTotals"><div class="detail">إجمالي الوارد<strong id="fuelInTotal">0 لتر</strong></div><div class="detail">إجمالي المصروف<strong id="fuelOutTotal">0 لتر</strong></div><div class="detail">الرصيد المتبقي<strong id="fuelBalanceTotal">0 لتر</strong></div></div>
 <div class="panel" style="margin:12px 0;padding:14px;background:#f0faf4;color:#17212b;border:1px solid #b9dfc8"><h3 style="margin-top:0;color:#16834a">＋ وارد الوقود / شراء كمية</h3><div class="formgrid"><div class="field"><label>التاريخ</label><input id="fuelInDate" type="date"></div><div class="field"><label>نوع الوقود</label><select id="fuelInKind"><option>كاز</option><option>گاز</option><option>ديزل</option><option>بنزين</option><option>أخرى</option></select></div><div class="field"><label>الكمية الواردة (لتر)</label><input id="fuelInQty" type="number" min="0.01" step="0.01" placeholder="مثلاً 1000"></div><div class="field"><label>المحل / المجهّز</label><input id="fuelInParty" placeholder="اسم المحل أو المجهّز"></div><div class="field"><label>رقم الوصل</label><input id="fuelInRef" placeholder="رقم وصل الشراء"></div><div class="field full"><label>ملاحظات الوارد</label><textarea id="fuelInNotes" rows="2"></textarea></div></div><button type="button" class="btn primary" style="margin-top:10px" onclick="saveFuelMovement('in')">حفظ الوارد</button></div>
 <div class="panel" style="margin:12px 0;padding:14px;background:#fff7f7;color:#17212b;border:1px solid #efc4c4"><h3 style="margin-top:0;color:#c62828">− صرف الوقود إلى الآليات</h3><div class="formgrid"><div class="field"><label>التاريخ</label><input id="fuelOutDate" type="date"></div><div class="field"><label>نوع الوقود</label><select id="fuelOutKind"><option>كاز</option><option>گاز</option><option>ديزل</option><option>بنزين</option><option>أخرى</option></select></div><div class="field"><label>الكمية المصروفة (لتر)</label><input id="fuelOutQty" type="number" min="0.01" step="0.01"></div><div class="field"><label>الآلية</label><select id="fuelOutVehicle"><option value="">اختر الآلية</option></select></div><div class="field"><label>اسم السائق</label><select id="fuelOutDriver"><option value="">اختر السائق</option></select></div><div class="field"><label>رقم مستند الصرف</label><input id="fuelOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>ملاحظات الصرف</label><textarea id="fuelOutNotes" rows="2"></textarea></div></div><button type="button" class="btn primary" style="margin-top:10px" onclick="saveFuelMovement('out')">حفظ الصرف</button></div>
+<div class="panel" style="margin:16px 0;padding:14px;background:#f7fbf8;color:#17212b;border:1px solid #c8dfd0">
+<div class="head"><h3 style="color:#16834a">تحليل استهلاك الوقود حسب الآلية</h3><button class="btn gold" type="button" onclick="exportAtlasFuelAnalysis()">تصدير CSV</button></div>
+<div class="formgrid">
+<div class="field"><label>الفترة</label><select id="atlasFuelPeriod" onchange="applyAtlasFuelPeriod()"><option value="month">الشهر الحالي</option><option value="year">السنة الحالية</option><option value="custom">فترة مخصصة</option></select></div>
+<div class="field"><label>من تاريخ</label><input id="atlasFuelFrom" type="date" onchange="renderAtlasFuelAnalysis()"></div>
+<div class="field"><label>إلى تاريخ</label><input id="atlasFuelTo" type="date" onchange="renderAtlasFuelAnalysis()"></div>
+<div class="field"><label>نوع الوقود</label><select id="atlasFuelKindFilter" onchange="renderAtlasFuelAnalysis()"><option value="">كل الأنواع</option><option>كاز</option><option>گاز</option><option>ديزل</option><option>بنزين</option><option>أخرى</option></select></div>
+<div class="field"><label>الآلية</label><select id="atlasFuelVehicleFilter" onchange="renderAtlasFuelAnalysis()"><option value="">كل الآليات</option></select></div>
+</div>
+<div id="atlasFuelAnalysisTotals" class="details" style="margin:12px 0"></div>
+<div class="tablewrap"><table><thead><tr><th>الآلية</th><th>الوقود المصروف</th><th>عدد حركات الصرف</th><th>الحمولات المجهزة m³</th><th>لتر / m³</th><th>أكثر نوع وقود</th></tr></thead><tbody id="atlasFuelAnalysisRows"></tbody></table></div>
+<p class="muted" style="line-height:1.8">معدل لتر/م³ هو كمية الوقود المصروفة للآلية مقسومة على كمية الخرسانة المسجلة لها خلال الفترة نفسها، وليس معدل استهلاك لكل كيلومتر. لا تتوفر حالياً قراءة عداد المسافة أو كلفة فعلية لكل لتر ضمن حركة الصرف، لذلك لا تُعرض أرقام تقديرية لهما.</p>
+<div class="tablewrap"><table><thead><tr><th>الآلية</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>عدد الحركات</th></tr></thead><tbody id="atlasFuelAnalysisKinds"></tbody></table></div>
+</div>
 <h3>الأرصدة حسب نوع الوقود</h3><div class="tablewrap"><table><thead><tr><th>نوع الوقود</th><th>إجمالي الوارد</th><th>إجمالي الصرف</th><th>المتبقي</th></tr></thead><tbody id="fuelBalancesBody"></tbody></table></div>
 <h3 style="margin-top:20px;color:#16834a">سجل وارد الوقود فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>المحل / المجهّز</th><th>رقم الوصل</th><th>ملاحظات</th></tr></thead><tbody id="fuelInBody"></tbody></table></div>
 <h3 style="margin-top:20px;color:#c62828">سجل صرف الوقود فقط</h3><div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع الوقود</th><th>الكمية (لتر)</th><th>الآلية</th><th>السائق</th><th>مستند الصرف</th><th>ملاحظات</th></tr></thead><tbody id="fuelOutBody"></tbody></table></div>
@@ -5609,6 +5623,7 @@ try{
 function atlasFuelMovements(){if(!Array.isArray(data.fuelMovements))data.fuelMovements=[];return data.fuelMovements;}
 function atlasFuelBalance(kind){return atlasFuelMovements().reduce((n,m)=>n+(m.fuelType===kind?(m.type==='in'?1:-1)*Number(m.quantity||0):0),0);}
 function renderFuelLedger(){
+ if(['manager','accountant'].includes(currentRole))renderAtlasFuelAnalysis();
  const moves=atlasFuelMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
  const vehicle=$('fuelOutVehicle'),driver=$('fuelOutDriver');
  if(vehicle){const old=vehicle.value;vehicle.innerHTML='<option value="">اختر الآلية</option>'+(data.vehicles||[]).map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>').join('');if((data.vehicles||[]).some(v=>v.name===old))vehicle.value=old;}
@@ -5621,6 +5636,40 @@ function renderFuelLedger(){
  if($('fuelInBody'))$('fuelInBody').innerHTML=moves.filter(m=>m.type==='in').map(m=>row(m,['date','fuelType','quantity','party','reference','notes'])).join('')||'<tr><td colspan="6">لا توجد حركات وارد</td></tr>';
  if($('fuelOutBody'))$('fuelOutBody').innerHTML=moves.filter(m=>m.type==='out').map(m=>row(m,['date','fuelType','quantity','vehicle','driver','reference','notes'])).join('')||'<tr><td colspan="7">لا توجد حركات صرف</td></tr>';
 }
+function applyAtlasFuelPeriod(){
+ const mode=$('atlasFuelPeriod')?.value||'month',now=new Date(),pad=n=>String(n).padStart(2,'0'),from=$('atlasFuelFrom'),to=$('atlasFuelTo');
+ if(!from||!to)return;
+ if(mode==='month'){from.value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-01';to.value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(new Date(now.getFullYear(),now.getMonth()+1,0).getDate());}
+ else if(mode==='year'){from.value=now.getFullYear()+'-01-01';to.value=now.getFullYear()+'-12-31';}
+ renderAtlasFuelAnalysis();
+}
+function renderAtlasFuelAnalysis(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const from=$('atlasFuelFrom')?.value||'',to=$('atlasFuelTo')?.value||'',kind=$('atlasFuelKindFilter')?.value||'',selected=$('atlasFuelVehicleFilter')?.value||'';
+ const moves=atlasFuelMovements(),vehicles=data.vehicles||[],sel=$('atlasFuelVehicleFilter');
+ if(sel){const old=sel.value;const names=vehicles.map(v=>String(v.name||'').trim()).filter(Boolean);if(sel.options.length!==names.length+1||[...sel.options].some((o,i)=>i>0&&o.value!==names[i-1])){sel.innerHTML='<option value="">كل الآليات</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');sel.value=old;}}
+ if(from&&to&&from>to){$('atlasFuelAnalysisTotals').innerHTML='<div class="detail">تنبيه<strong>تحقق من ترتيب التاريخ</strong></div>';return;}
+ const inPeriod=d=>{const x=String(d||'').slice(0,10);return !!x&&(!from||x>=from)&&(!to||x<=to);};
+ const filtered=moves.filter(m=>m.type==='out'&&inPeriod(m.date)&&(!kind||m.fuelType===kind)&&(!selected||String(m.vehicle||'')===selected)&&String(m.vehicle||'').trim());
+ const byVehicle=new Map(),byKind=new Map();
+ filtered.forEach(m=>{const v=String(m.vehicle).trim(),k=String(m.fuelType||'غير محدد');if(!byVehicle.has(v))byVehicle.set(v,{litres:0,count:0,kinds:new Map()});const g=byVehicle.get(v);const q=Number(m.quantity)||0;g.litres+=q;g.count++;g.kinds.set(k,(g.kinds.get(k)||0)+q);const key=v+'|||'+k;if(!byKind.has(key))byKind.set(key,{vehicle:v,kind:k,litres:0,count:0});byKind.get(key).litres+=q;byKind.get(key).count++;});
+ const loads=(data.loads||[]).filter(l=>inPeriod(l.date)&&(!selected||String(l.vehicle||'').trim()===selected));
+ const deliveredByVehicle=new Map();loads.forEach(l=>{const v=String(l.vehicle||'').trim();if(v)deliveredByVehicle.set(v,(deliveredByVehicle.get(v)||0)+(Number(l.qty)||0));});
+ const rows=[...byVehicle.entries()].sort((a,b)=>b[1].litres-a[1].litres),totalLitres=filtered.reduce((n,m)=>n+(Number(m.quantity)||0),0),totalLoads=rows.reduce((n,[v])=>n+(deliveredByVehicle.get(v)||0),0);
+ const set=(id,value)=>{if($(id))$(id).textContent=value;};
+ set('atlasFuelAnalysisTotals','');
+ const totals=$('atlasFuelAnalysisTotals');if(totals)totals.innerHTML='<div class="detail">إجمالي الوقود المصروف<strong>'+fmt(totalLitres)+' لتر</strong></div><div class="detail">عدد حركات الصرف<strong>'+fmt(filtered.length)+'</strong></div><div class="detail">الآليات المستهلكة<strong>'+fmt(rows.length)+'</strong></div><div class="detail">الخرسانة المجهزة للآليات المعروضة<strong>'+fmt(totalLoads)+' m³</strong></div>';
+ const body=$('atlasFuelAnalysisRows');if(body)body.innerHTML=rows.map(([v,g])=>{const delivered=deliveredByVehicle.get(v)||0,top=[...g.kinds.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0]||'—';return '<tr><td><b>'+esc(v)+'</b></td><td>'+fmt(g.litres)+' لتر</td><td>'+fmt(g.count)+'</td><td>'+fmt(delivered)+' m³</td><td>'+(delivered>0?fmt(g.litres/delivered):'—')+'</td><td>'+esc(top)+'</td></tr>';}).join('')||'<tr><td colspan="6">لا توجد حركات صرف وقود للآليات في الفترة المحددة</td></tr>';
+ const kb=$('atlasFuelAnalysisKinds');if(kb)kb.innerHTML=[...byKind.values()].sort((a,b)=>a.vehicle.localeCompare(b.vehicle,'ar')||b.litres-a.litres).map(x=>'<tr><td>'+esc(x.vehicle)+'</td><td>'+esc(x.kind)+'</td><td>'+fmt(x.litres)+'</td><td>'+fmt(x.count)+'</td></tr>').join('')||'<tr><td colspan="4">لا توجد بيانات</td></tr>';
+}
+function exportAtlasFuelAnalysis(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const from=$('atlasFuelFrom')?.value||'',to=$('atlasFuelTo')?.value||'',kind=$('atlasFuelKindFilter')?.value||'',selected=$('atlasFuelVehicleFilter')?.value||'';
+ const rows=atlasFuelMovements().filter(m=>m.type==='out'&&String(m.vehicle||'').trim()&&(!from||String(m.date||'').slice(0,10)>=from)&&(!to||String(m.date||'').slice(0,10)<=to)&&(!kind||m.fuelType===kind)&&(!selected||String(m.vehicle)===selected));
+ const csv=[['التاريخ','الآلية','نوع الوقود','الكمية لتر','السائق','رقم المستند','الملاحظات'],...rows.map(m=>[m.date,m.vehicle,m.fuelType,m.quantity,m.driver,m.reference,m.notes])].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+ const blob=new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ATLAS-Fuel-Consumption-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
 async function saveFuelMovement(type){
  if(!['manager','accountant'].includes(currentRole)){toast('صلاحية إدارة الوقود للمدير والمحاسب فقط');return;}
  type=type==='out'?'out':'in';const prefix=type==='in'?'fuelIn':'fuelOut',quantity=Number($(prefix+'Qty')?.value),fuelType=$(prefix+'Kind')?.value,date=$(prefix+'Date')?.value,vehicle=$(prefix+'Vehicle')?.value||'',driver=$(prefix+'Driver')?.value||'';
