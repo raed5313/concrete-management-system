@@ -3729,30 +3729,23 @@ function renderWalletDetails(){
    const shownDate=date||(parsed&&!Number.isNaN(parsed.getTime())?parsed.toISOString().slice(0,10):'—');
    entries.push({kind,name:name||'—',time,amount:value,date:shownDate,detail:detail||'',sort:parsed&&!Number.isNaN(parsed.getTime())?parsed.getTime():0});
   };
-  (data.supplier_payments||[]).forEach(x=>add('دفعة مورد',x.supplier,x.amount,x.date,x.created_at,x.method||x.notes||''));
-  (data.expenses||[]).forEach(x=>add('مصروف',x.title||x.notes,x.amount,x.date,x.created_at,x.notes||''));
-  (data.fines||[]).forEach(x=>add('غرامة موظف',x.employee,x.amount,x.date,x.created_at,x.reason||x.notes||''));
-  (data.bonuses||[]).forEach(x=>add('مكافأة موظف',x.employee,x.amount,x.date,x.created_at,x.reason||x.notes||''));
-  (data.advances||[]).forEach(x=>add('سلفة موظف',x.employee,x.amount,x.date,x.created_at,'المتبقي: '+fmt(x.remaining??(Number(x.amount||0)-Number(x.deducted||0)))+' د.ع'));
-  (data.payroll||[]).forEach(x=>add('راتب موظف',x.employee,x.paid,x.date,x.created_at,'شهر الراتب: '+(x.month||'—')));
+  (data.supplier_payments||[]).forEach(x=>add('دفعة مورد — صرف نقدي',x.supplier,x.amount,x.date,x.created_at,x.method||x.notes||''));
+  (data.expenses||[]).forEach(x=>add('مصروف تشغيلي — صرف نقدي',x.title||x.notes,x.amount,x.date,x.created_at,x.notes||''));
+  (data.fines||[]).forEach(x=>add('غرامة / استقطاع موظف — غير نقدي',x.employee,x.amount,x.date,x.created_at,(x.reason||x.notes||'')+' — لا يغيّر النقد الفعلي حتى يتم تحصيله'));
+  (data.bonuses||[]).forEach(x=>add('مكافأة موظف — صرف نقدي',x.employee,x.amount,x.date,x.created_at,x.reason||x.notes||''));
+  (data.advances||[]).forEach(x=>add('سلفة موظف — صرف نقدي',x.employee,x.amount,x.date,x.created_at,'المتبقي: '+fmt(x.remaining??(Number(x.amount||0)-Number(x.deducted||0)))+' د.ع'));
+  (data.payroll||[]).forEach(x=>add('راتب موظف — صرف نقدي',x.employee,x.paid,x.date,x.created_at,'شهر الراتب: '+(x.month||'—')));
   (data.invoices||[]).forEach(x=>{add('فاتورة مبيعات',x.customer,x.total,x.date,x.created_at,'رقم الفاتورة: '+(x.no||'—')+' — المدفوع: '+fmt(x.paid||0)+' — المتبقي: '+fmt(x.remaining??(Number(x.total||0)-Number(x.paid||0)-Number(x.discount||0))));if(Number(x.discount||0)>0)add('خصم فاتورة — تخفيض غير نقدي',x.customer,x.discount,x.date,x.created_at,'خصم على الفاتورة رقم '+(x.no||'—')+' — لا يغيّر النقد الفعلي للصندوق');});
   (data.receipts||[]).forEach(x=>add('سند قبض',x.customer,x.amount,x.date,x.created_at,'رقم السند: '+(x.no||'—')+(x.method?' — '+x.method:'')+(x.notes?' — '+x.notes:'')));
-  (data.purchases||[]).forEach(x=>add('مشتريات',x.supplier||x.item,x.total||Number(x.quantity||0)*Number(x.unit_price||0),x.date,x.created_at,(x.supplier?'المادة: '+(x.item||'—')+' — ':'')+'الكمية: '+(x.quantity??'—')));
+  (data.purchases||[]).forEach(x=>add('مشتريات — صرف نقدي',x.supplier||x.item,x.total||Number(x.quantity||0)*Number(x.unit_price||0),x.date,x.created_at,(x.supplier?'المادة: '+(x.item||'—')+' — ':'')+'الكمية: '+(x.quantity??'—')));
+  (data.fuel||[]).forEach(x=>add('وقود / كاز — صرف نقدي',x.vehicle||x.driver,x.total,x.date,x.created_at,x.fuel_type||x.notes||''));
+  (data.maintenance||[]).forEach(x=>add('صيانة وإصلاح — صرف نقدي',x.asset,x.cost,x.date,x.created_at,x.fault||x.repair||''));
+  (data.spare_parts||[]).forEach(x=>add('قطع غيار — صرف نقدي',x.vehicle||x.name,Number(x.quantity||0)*Number(x.unit_price||0),x.date,x.created_at,x.name||x.notes||''));
   entries.sort((a,b)=>b.sort-a.sort);
   body.innerHTML=entries.length?entries.map(x=>'<tr><td><strong>'+esc(x.kind)+'</strong>'+(x.detail?'<small style="display:block;color:#71818b">'+esc(x.detail)+'</small>':'')+'</td><td>'+esc(x.name)+'</td><td>'+esc(reportLoadDateTime(x.time))+'</td><td><strong>'+fmt(x.amount)+' د.ع</strong></td><td>'+esc(x.date)+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد حركات مالية مسجلة بعد</td></tr>';
 }
 function openWalletAccount(){
- if(!['manager','accountant'].includes(currentRole))return;
- openForm('إضافة حساب للمحفظة',[
-  {name:'name',label:'اسم الحساب',required:true},
-  {name:'account_type',label:'نوع الحساب',options:['نقدي','مصرفي','Mastercard','أخرى'],required:true},
-  {name:'currency',label:'العملة',value:'IQD',required:true}
- ],async v=>{
-  const {data:u,error:ue}=await supabaseClient.auth.getUser();if(ue)throw ue;
-  const accountType={'نقدي':'cash','مصرفي':'bank','Mastercard':'mastercard','أخرى':'other'}[v.account_type];
-  const {data:row,error}=await supabaseClient.from('wallet_accounts').insert({name:v.name.trim(),account_type:accountType,currency:v.currency||'IQD',connection_status:accountType==='cash'?'internal':'pending',created_by:u.user.id}).select().single();
-  if(error)throw error;data.walletAccounts.push(row);logAction(currentUserName,'إضافة حساب محفظة',row.name);await save();renderWallet();closeModal();toast('تمت إضافة الحساب');
- });
+ toast('الصندوق النقدي موحد في النظام؛ إنشاء محافظ أو حسابات منفصلة متوقف.');
 }
 function openWalletTransaction(){
  if(!['manager','accountant'].includes(currentRole))return;
@@ -4485,7 +4478,7 @@ function openOperationalForm(type,id){
    if(walletAmount>0 && ['fuel','purchases','maintenance','spare_parts','payroll','advances','supplier_payments','bonuses'].includes(type)){
     const walletKind=type==='advances'?'withdrawal':'expense';
     try{await postWalletLinkedTransaction(walletKind,walletAmount,'مصروف '+operationalConfig[type].title+' — '+(payload.vehicle||payload.asset||payload.employee||payload.item||''),'operational_'+type,saved.id);}
-    catch(walletError){console.error(walletError);toast('تم حفظ السجل، لكن تعذرت إضافته للمحفظة: '+(walletError.message||''));}
+    catch(walletError){console.error(walletError);toast('تم حفظ السجل، لكن تعذرت إضافته للصندوق: '+(walletError.message||''));}
    }
    logAction(currentUserName,old?'تعديل':'إضافة',operationalConfig[type].title);
    render();closeModal();toast('تم حفظ السجل مركزياً ومشاركته مع الحسابات المخوّلة');
