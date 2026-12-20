@@ -2082,6 +2082,19 @@ body{display:block!important}
 <div id="atlasWalletStatementSummary" class="details" style="margin:10px 0"></div>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>رقم الحركة</th><th>البيان / المرجع</th><th>نوع الحركة</th><th>وارد</th><th>صرف</th><th>الرصيد بعد الحركة</th></tr></thead><tbody id="atlasLedgerRows"></tbody></table></div>
 <div class="head" style="margin-top:16px;flex-wrap:wrap"><h3>تسجيل حركة في الصندوق</h3><div class="actions"><button class="btn primary" onclick="openWalletTransaction()">＋ تسجيل وارد / صرف / سحب</button></div></div><div id="walletAccounts" class="details"></div>
+<div class="head" style="margin-top:20px;flex-wrap:wrap"><h3>الأقساط الشهرية لديون العملاء</h3><span class="muted">جدولة الديون وتحصيل الدفعات ومتابعة المتأخرات</span></div>
+<div class="details" style="align-items:end">
+ <div class="field"><label for="atlasInstCustomer">العميل</label><select id="atlasInstCustomer" onchange="renderAtlasCustomerInstallments()"><option value="">اختر العميل</option></select></div>
+ <div class="field"><label for="atlasInstOrder">رقم أمر التجهيز (اختياري)</label><select id="atlasInstOrder"><option value="">دين عام للعميل</option></select></div>
+ <div class="field"><label for="atlasInstDebt">إجمالي الدين (د.ع)</label><input id="atlasInstDebt" type="number" min="1" step="1" placeholder="إجمالي الدين"></div>
+ <div class="field"><label for="atlasInstMonthly">قيمة القسط الشهري (د.ع)</label><input id="atlasInstMonthly" type="number" min="1" step="1" placeholder="قيمة القسط"></div>
+ <div class="field"><label for="atlasInstFirstDate">تاريخ أول استحقاق</label><input id="atlasInstFirstDate" type="date"></div>
+ <div class="field"><label for="atlasInstNotes">ملاحظات / اتفاق العميل</label><input id="atlasInstNotes" placeholder="اختياري"></div>
+ <div class="actions"><button class="btn primary" type="button" onclick="createAtlasCustomerInstallmentPlan()">إنشاء جدول الأقساط</button></div>
+</div>
+<div id="atlasInstSummary" class="details" style="margin:12px 0"></div>
+<div class="tablewrap"><table style="min-width:760px"><thead><tr><th>العميل</th><th>أمر التجهيز</th><th>الدين الأصلي</th><th>المقبوض</th><th>المتبقي</th><th>الأقساط المتأخرة</th><th>الدفعات</th><th>الإجراء</th></tr></thead><tbody id="atlasInstRows"></tbody></table></div>
+<div id="atlasInstSchedule" style="margin-top:12px"></div>
 <div class="head" style="margin-top:18px"><h3>سجل جميع المبالغ والالتزامات</h3><span class="muted">المقبوضات والمصروفات والسحوبات والسلف والرواتب والمكافآت والغرامات والخصومات والمشتريات والدفعات</span></div>
 <div class="tablewrap"><table style="min-width:560px"><thead><tr><th>نوع الحركة</th><th>الاسم</th><th>الوقت</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody id="walletDetailTransactions"></tbody></table></div>
 <div class="head" style="margin-top:18px"><h3>دفتر الصندوق النقدي — جميع الحركات الفعلية</h3></div>
@@ -2840,7 +2853,7 @@ data.mixes = mixesResult.data || [];
       if (companyError) throw companyError;
       if (operationalResult.error) throw operationalResult.error;
       if (auditResult.error) throw auditResult.error;
-      ['fuel','purchases','suppliers','supplier_payments','maintenance','spare_parts','attendance','payroll','advances','bonuses','fines','inventory_items','concrete_returns'].forEach(k => data[k] = []);
+      ['fuel','purchases','suppliers','supplier_payments','maintenance','spare_parts','attendance','payroll','advances','bonuses','fines','inventory_items','concrete_returns','customer_installments'].forEach(k => data[k] = []);
       (operationalResult.data || []).forEach(row => {
         if (data[row.record_type]) data[row.record_type].push({id:row.id,...(row.payload||{}),created_at:row.created_at,updated_at:row.updated_at});
       });
@@ -3444,6 +3457,103 @@ async function postWalletLinkedTransaction(kind,amount,description,referenceType
  try{logAction(currentUserName,'حركة صندوق تلقائية',description+' — '+fmt(value)+' د.ع');await save();}catch(auditError){console.warn('تعذر حفظ تدقيق حركة الصندوق:',auditError);}
 }
 
+
+
+function atlasInstallmentPlanTotals(plan){
+ const payments=Array.isArray(plan.payments)?plan.payments:[];
+ const paid=payments.reduce((n,p)=>n+Number(p.amount||0),0);
+ return {paid,remaining:Math.max(0,Number(plan.total_debt||0)-paid)};
+}
+function renderAtlasCustomerInstallments(){
+ const customer=$('atlasInstCustomer'),order=$('atlasInstOrder');
+ if(customer){
+  const prior=customer.value;
+  const names=[...new Set([...(data.customers||[]).map(x=>x.name),...(data.orders||[]).map(x=>x.customer)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+  customer.innerHTML='<option value="">اختر العميل</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+  if(names.includes(prior))customer.value=prior;
+ }
+ if(order){
+  const prior=order.value,selected=customer?.value||'';
+  const rows=(data.orders||[]).filter(x=>!selected||x.customer===selected);
+  order.innerHTML='<option value="">دين عام للعميل</option>'+rows.map(x=>'<option value="'+esc(x.no)+'">أمر '+esc(x.no)+' — '+esc(x.customer||'')+'</option>').join('');
+  if(rows.some(x=>String(x.no)===prior))order.value=prior;
+ }
+ const plans=(data.customer_installments||[]).slice().sort((a,b)=>String(a.first_due_date||'').localeCompare(String(b.first_due_date||'')));
+ const today=new Date().toISOString().slice(0,10);
+ let totalDebt=0,totalPaid=0,totalRemaining=0,lateCount=0;
+ const rows=plans.map(p=>{
+  const totals=atlasInstallmentPlanTotals(p);totalDebt+=Number(p.total_debt||0);totalPaid+=totals.paid;totalRemaining+=totals.remaining;
+  const late=(p.schedule||[]).filter(s=>String(s.due_date||'')<today&&Number(s.paid||0)<Number(s.amount||0)).length;lateCount+=late;
+  return '<tr><td>'+esc(p.customer||'')+'</td><td>'+esc(p.order_no||'—')+'</td><td>'+fmt(p.total_debt)+' د.ع</td><td>'+fmt(totals.paid)+' د.ع</td><td><strong>'+fmt(totals.remaining)+' د.ع</strong></td><td>'+late+'</td><td>'+((p.schedule||[]).length)+'</td><td><button class="btn" type="button" onclick="showAtlasInstallmentSchedule(\''+esc(p.id)+'\')">عرض الدفعات</button></td></tr>';
+ }).join('');
+ if($('atlasInstSummary'))$('atlasInstSummary').innerHTML=[['إجمالي الديون المجدولة',totalDebt],['المقبوض من الأقساط',totalPaid],['المتبقي',totalRemaining],['الأقساط المتأخرة',lateCount]].map(x=>'<div class="detail">'+x[0]+'<strong>'+fmt(x[1])+(typeof x[1]==='number'&&x[0]!=='الأقساط المتأخرة'?' د.ع':'')+'</strong></div>').join('');
+ if($('atlasInstRows'))$('atlasInstRows').innerHTML=rows||'<tr><td colspan="8">لا توجد خطط أقساط مسجلة</td></tr>';
+}
+async function atlasSaveInstallmentPlan(plan){
+ const {data:auth,error:authError}=await supabaseClient.auth.getUser();if(authError)throw authError;
+ const uid=auth.user?.id;if(!uid)throw new Error('انتهت جلسة الدخول');
+ let result;
+ if(plan.id)result=await supabaseClient.from('company_operational_records').update({payload:plan,updated_by:uid,updated_at:new Date().toISOString()}).eq('id',plan.id).eq('record_type','customer_installments').select().single();
+ else result=await supabaseClient.from('company_operational_records').insert({record_type:'customer_installments',payload:plan,created_by:uid,updated_by:uid}).select().single();
+ if(result.error)throw result.error;
+ return {id:result.data.id,...(result.data.payload||{}),created_at:result.data.created_at,updated_at:result.data.updated_at};
+}
+async function createAtlasCustomerInstallmentPlan(){
+ if(!['manager','accountant'].includes(currentRole))return toast('هذه الصلاحية للمدير والمحاسب فقط');
+ const customer=$('atlasInstCustomer')?.value||'',orderNo=$('atlasInstOrder')?.value||'';
+ const debt=Number($('atlasInstDebt')?.value||0),monthly=Number($('atlasInstMonthly')?.value||0),first=$('atlasInstFirstDate')?.value||'';
+ if(!customer)return toast('اختر العميل أولاً');
+ if(!Number.isFinite(debt)||debt<=0||!Number.isFinite(monthly)||monthly<=0)return toast('أدخل إجمالي الدين وقيمة القسط بشكل صحيح');
+ if(!first)return toast('حدد تاريخ أول استحقاق');
+ if(orderNo&&!((data.orders||[]).some(o=>String(o.no)===String(orderNo)&&o.customer===customer)))return toast('أمر التجهيز لا يطابق العميل المحدد');
+ const schedule=[];let remaining=debt,index=0;const base=new Date(first+'T12:00:00');
+ while(remaining>0.0001&&index<600){
+  const due=new Date(base.getFullYear(),base.getMonth()+index,Math.min(base.getDate(),new Date(base.getFullYear(),base.getMonth()+index+1,0).getDate()),12);
+  const amount=Number(Math.min(monthly,remaining).toFixed(2));
+  schedule.push({number:index+1,due_date:due.getFullYear()+'-'+String(due.getMonth()+1).padStart(2,'0')+'-'+String(due.getDate()).padStart(2,'0'),amount,paid:0,payments:[]});
+  remaining=Number((remaining-amount).toFixed(2));index++;
+ }
+ try{
+  const saved=await atlasSaveInstallmentPlan({customer,order_no:orderNo,total_debt:debt,monthly_amount:monthly,first_due_date:first,notes:$('atlasInstNotes')?.value||'',schedule,payments:[],created_by_name:currentUserName||'',status:'active'});
+  data.customer_installments=[...(data.customer_installments||[]),saved];renderAtlasCustomerInstallments();
+  ['atlasInstDebt','atlasInstMonthly','atlasInstNotes'].forEach(id=>{if($(id))$(id).value='';});
+  toast('تم إنشاء جدول الأقساط الشهري للعميل');
+ }catch(e){console.error(e);toast('تعذر إنشاء جدول الأقساط: '+(e.message||''));}
+}
+function showAtlasInstallmentSchedule(planId){
+ const p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId));if(!p)return;
+ const body=(p.schedule||[]).map(s=>{
+  const left=Math.max(0,Number(s.amount||0)-Number(s.paid||0)),status=left<=0?'مدفوع':Number(s.paid||0)>0?'مدفوع جزئياً':s.due_date<new Date().toISOString().slice(0,10)?'متأخر':'مستحق';
+  return '<tr><td>'+s.number+'</td><td>'+esc(s.due_date)+'</td><td>'+fmt(s.amount)+' د.ع</td><td>'+fmt(s.paid)+' د.ع</td><td>'+fmt(left)+' د.ع</td><td>'+status+'</td><td>'+(left>0?'<button class="btn primary" type="button" onclick="payAtlasCustomerInstallment(\''+esc(p.id)+'\','+Number(s.number)+')">تسجيل قبض</button>':'—')+'</td></tr>';
+ }).join('');
+ const html='<div class="head"><h3>جدول أقساط '+esc(p.customer)+'</h3><button class="btn" type="button" onclick="printAtlasInstallmentSchedule(\''+esc(p.id)+'\')">طباعة الجدول</button></div><div class="tablewrap"><table><thead><tr><th>القسط</th><th>الاستحقاق</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th><th>الإجراء</th></tr></thead><tbody>'+body+'</tbody></table></div>';
+ if($('atlasInstSchedule'))$('atlasInstSchedule').innerHTML=html;
+}
+async function payAtlasCustomerInstallment(planId,number){
+ if(!['manager','accountant'].includes(currentRole))return toast('هذه الصلاحية للمدير والمحاسب فقط');
+ const p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId)),s=p?.schedule?.find(x=>Number(x.number)===Number(number));if(!p||!s)return;
+ const due=Math.max(0,Number(s.amount||0)-Number(s.paid||0));if(!due)return;
+ const raw=prompt('أدخل المبلغ المقبوض فعلياً للقسط — المتبقي '+fmt(due)+' د.ع',String(due));if(raw===null)return;
+ const amount=Number(raw);if(!Number.isFinite(amount)||amount<=0||amount>due)return toast('المبلغ غير صحيح أو أكبر من المتبقي للقسط');
+ const date=prompt('تاريخ القبض (YYYY-MM-DD)',new Date().toISOString().slice(0,10));if(date===null)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast('صيغة التاريخ غير صحيحة');
+ const paymentId=planId+'_'+number+'_'+Date.now();
+ try{
+  await postWalletLinkedTransaction('income',amount,'قسط عميل '+p.customer+' — القسط '+number,'customer_installment_payment',paymentId);
+  const payment={id:paymentId,amount,date,received_by:currentUserName||''};
+  s.payments=Array.isArray(s.payments)?s.payments:[];s.payments.push(payment);s.paid=Number((Number(s.paid||0)+amount).toFixed(2));
+  p.payments=Array.isArray(p.payments)?p.payments:[];p.payments.push({...payment,installment_number:number});
+  if(atlasInstallmentPlanTotals(p).remaining<=0.001)p.status='completed';
+  const saved=await atlasSaveInstallmentPlan(p),idx=data.customer_installments.findIndex(x=>String(x.id)===String(p.id));data.customer_installments[idx]=saved;
+  renderAtlasCustomerInstallments();showAtlasInstallmentSchedule(saved.id);toast('تم تسجيل القبض وإضافته إلى الصندوق الموحد');
+ }catch(e){console.error(e);toast('تعذر إكمال تسجيل القسط: '+(e.message||''));}
+}
+function printAtlasInstallmentSchedule(planId){
+ const p=(data.customer_installments||[]).find(x=>String(x.id)===String(planId));if(!p)return;
+ const rows=(p.schedule||[]).map(s=>'<tr><td>'+s.number+'</td><td>'+esc(s.due_date)+'</td><td>'+fmt(s.amount)+'</td><td>'+fmt(s.paid)+'</td><td>'+fmt(Math.max(0,Number(s.amount||0)-Number(s.paid||0)))+'</td></tr>').join('');
+ const w=window.open('','_blank','width=900,height=800');if(!w)return toast('اسمح بالنوافذ المنبثقة للطباعة');
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>جدول أقساط العميل</title><style>body{font-family:Tahoma,Arial;padding:24px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:18px}th,td{border:1px solid #777;padding:9px;text-align:center}th{background:#eee}</style><h2>جدول الأقساط الشهرية — '+esc(p.customer)+'</h2><p>رقم أمر التجهيز: '+esc(p.order_no||'دين عام')+' | إجمالي الدين: '+fmt(p.total_debt)+' د.ع</p><table><thead><tr><th>القسط</th><th>الاستحقاق</th><th>المطلوب</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.print()<\/script></html>');w.document.close();
+}
 
 function atlasCashboxRequestStatus(status){
  return status==='posted'?'تم التنفيذ':status==='rejected'?'مرفوض':'بانتظار التنفيذ';
@@ -4199,6 +4309,7 @@ return `<tr>
 if(Object.keys(operationalConfig).some(type=>atlasPageActive(type))) renderOperationalTables(isManager || isAccountant);
 if(atlasPageActive('concrete_returns')) renderConcreteReturns();
 if(atlasPageActive('wallet')) renderWallet();
+if(atlasPageActive('wallet')) renderAtlasCustomerInstallments();
 [
 ['drivers','driversBody',['name','phone','note']],
 ['vehicles','vehiclesBody',['name','capacity','kind']],
