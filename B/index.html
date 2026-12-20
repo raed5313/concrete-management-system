@@ -9908,3 +9908,12 @@ html[data-atlas-theme] body #mainApp #reports>.panel{
   font-weight:1000!important;
 }
 </style>
+
+
+<style id="atlas-remove-top-system-toolbar-20261220">
+/* إزالة الشريط العلوي من واجهة النظام وإلغاء المساحة المحجوزة له */
+#mainApp .atlas-quickbar,
+#mainApp #atlasQuickbar{display:none!important}
+body:has(#mainApp) ,
+body:has(#mainApp) .main{padding-top:0!important}
+</style>
