@@ -3453,6 +3453,7 @@ function renderWorkshop(){
  if(!['manager','accountant'].includes(currentRole))return;
  const sel=$('workshopVehicle'),body=$('workshopBody'),totals=$('workshopTotals'),summaryBody=$('workshopSummaryBody');
  if(!sel||!body||!totals)return;
+ if(!$('workshopFrom')?.value||!$('workshopTo')?.value)applyWorkshopPeriod();
  const selected=sel.value,from=$('workshopFrom')?.value||'',to=$('workshopTo')?.value||'';
  if(from&&to&&from>to){totals.innerHTML='<div class="detail">تنبيه<strong>تحقق من ترتيب التاريخ</strong></div>';body.innerHTML='';if(summaryBody)summaryBody.innerHTML='';return;}
  const vehicles=data.vehicles||[];
