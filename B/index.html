@@ -2709,6 +2709,29 @@ async function initSystem(){
       const isAuthFailure = result => !!(result && result.error &&
         (Number(result.error.status) === 401 ||
          /jwt|token.*(expired|invalid)|unauthorized|invalid.*claim/i.test(String(result.error.message || '') + ' ' + String(result.error.code || ''))));
+      if(currentRole==='cashier'){
+        const loadCashboxSnapshot=()=>Promise.all([
+          supabaseClient.from('wallet_accounts').select('*').eq('account_type','cash').eq('is_active',true).order('created_at'),
+          supabaseClient.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(500),
+          supabaseClient.from('cashbox_requests').select('*').order('created_at',{ascending:false}).limit(500)
+        ]);
+        let cashboxResults=await loadCashboxSnapshot();
+        if(cashboxResults.some(isAuthFailure)){
+          const {data:refreshed,error:refreshError}=await supabaseClient.auth.refreshSession();
+          if(refreshError||!refreshed?.session)throw new Error('انتهت صلاحية جلسة موظف الصندوق؛ سجّل الدخول مجدداً.');
+          cashboxResults=await loadCashboxSnapshot();
+          if(cashboxResults.some(isAuthFailure))throw new Error('تعذر تجديد صلاحية بيانات الصندوق.');
+        }
+        const [cashAccounts,cashTransactions,cashRequests]=cashboxResults;
+        if(cashAccounts.error)throw new Error('حسابات الصندوق: '+cashAccounts.error.message);
+        if(cashTransactions.error)throw new Error('حركات الصندوق: '+cashTransactions.error.message);
+        if(cashRequests.error)throw new Error('طلبات الصندوق: '+cashRequests.error.message);
+        data.walletAccounts=cashAccounts.data||[];
+        data.walletTransactions=cashTransactions.data||[];
+        data.cashboxRequests=cashRequests.data||[];
+        render();
+        return;
+      }
       let cloudResults = await loadCloudSnapshot();
       if (cloudResults.some(isAuthFailure)) {
         const { data: refreshedSession, error: refreshError } = await supabaseClient.auth.refreshSession();
@@ -2721,7 +2744,7 @@ async function initSystem(){
         }
       }
       let [ordersResult, loadsResult, customersResult, driversResult, vehiclesResult, mixesResult] = cloudResults;
-      let walletAccountsResult, walletTransactionsResult, companyResult, operationalResult, auditResult;
+      let walletAccountsResult, walletTransactionsResult, cashboxRequestsResult, companyResult, operationalResult, auditResult;
 
       if(ordersResult.error) throw new Error('أوامر التجهيز: ' + (ordersResult.error.message || ordersResult.error.code || 'تعذر الاستعلام'));
       if(loadsResult.error) throw new Error('الحمولات: ' + (loadsResult.error.message || loadsResult.error.code || 'تعذر الاستعلام'));
