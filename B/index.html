@@ -2466,7 +2466,7 @@ const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
 const roleManifest = roleManifestFiles[roleEntry];
 const manifestLink = document.querySelector('link[rel="manifest"]');
 if (manifestLink && roleManifest) manifestLink.href = roleManifest;
-const atlasRoleTitles = { manager:ATLAS_BRANCH_ID === 'B' ? 'ATLAS مدير B' : 'ATLAS مدير A', plant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS معمل B' : 'ATLAS معمل A', accountant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS محاسب B' : 'ATLAS محاسب A' };
+const atlasRoleTitles = { manager:ATLAS_BRANCH_ID === 'B' ? 'ATLAS مدير B' : 'ATLAS مدير A', plant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS معمل B' : 'ATLAS معمل A', accountant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS محاسب B' : 'ATLAS محاسب A', cashier:ATLAS_BRANCH_ID === 'B' ? 'ATLAS صندوق B' : 'ATLAS صندوق A' };
 if (roleEntry && atlasRoleTitles[roleEntry]) {
   const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if (appleTitle) appleTitle.content = atlasRoleTitles[roleEntry];
@@ -2814,9 +2814,9 @@ data.mixes = mixesResult.data || [];
         supabaseClient.from('wallet_accounts').select('*').order('created_at'),
         supabaseClient.from('wallet_transactions').select('*').order('created_at',{ascending:false}).limit(500),
         supabaseClient.from('cashbox_requests').select('*').order('created_at',{ascending:false}).limit(500),
-        supabaseClient.from('company_app_data').select('payload').eq('branch_id', ATLAS_BRANCH_ID).eq('id', true).maybeSingle(),
-        supabaseClient.from('company_operational_records').select('*').order('created_at'),
-        supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(500)
+        currentRole==='cashier' ? Promise.resolve({data:null,error:null}) : supabaseClient.from('company_app_data').select('payload').eq('branch_id', ATLAS_BRANCH_ID).eq('id', true).maybeSingle(),
+        currentRole==='cashier' ? Promise.resolve({data:[],error:null}) : supabaseClient.from('company_operational_records').select('*').order('created_at'),
+        currentRole==='cashier' ? Promise.resolve({data:[],error:null}) : supabaseClient.from('audit_logs').select('*').order('created_at',{ascending:false}).limit(500)
       ]);
       let secondaryResults = await loadSecondaryCloudData();
       if (secondaryResults.some(isAuthFailure)) {
@@ -2851,7 +2851,7 @@ data.mixes = mixesResult.data || [];
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
-      } else {
+      } else if (currentRole!=='cashier') {
         throw new Error('سجل البيانات المركزية غير مهيأ في قاعدة البيانات');
       }
       const legacyAudit = Array.isArray(data.audit) ? data.audit : [];
@@ -2918,7 +2918,7 @@ data.mixes = mixesResult.data || [];
 
   // تحميل أولي واحد، ثم مزامنة احتياطية متباعدة؛ التحديث الفوري يتولى التغييرات المعتادة.
   void syncCloudData();
-  void syncSharedLoadsToOtherBranch();
+  if(currentRole!=='cashier')void syncSharedLoadsToOtherBranch();
   if(window.atlasSharedSyncTimerA)clearInterval(window.atlasSharedSyncTimerA);
   window.atlasSharedSyncTimerA=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncSharedLoadsToOtherBranch();
@@ -3485,7 +3485,7 @@ function openAtlasCashboxRequest(){
   const {data:u,error:ue}=await supabaseClient.auth.getUser();if(ue)throw ue;
   const payload={account_id:accountId,direction:v.direction==='وارد للصندوق'?'in':'out',amount,
    description:v.description.trim(),reference_no:v.reference_no?.trim()||null,
-   created_by:u.user.id,created_by_name:currentUserName||'المحاسب',status:'pending'};
+   status:'pending'};
   const {data:row,error}=await supabaseClient.from('cashbox_requests').insert(payload).select().single();
   if(error)throw error;
   data.cashboxRequests.unshift(row);
