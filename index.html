@@ -5623,7 +5623,7 @@ try{
 function atlasFuelMovements(){if(!Array.isArray(data.fuelMovements))data.fuelMovements=[];return data.fuelMovements;}
 function atlasFuelBalance(kind){return atlasFuelMovements().reduce((n,m)=>n+(m.fuelType===kind?(m.type==='in'?1:-1)*Number(m.quantity||0):0),0);}
 function renderFuelLedger(){
- if(['manager','accountant'].includes(currentRole))renderAtlasFuelAnalysis();
+ if(['manager','accountant'].includes(currentRole)){if(!$('atlasFuelFrom')?.value||!$('atlasFuelTo')?.value)applyAtlasFuelPeriod();else renderAtlasFuelAnalysis();}
  const moves=atlasFuelMovements().slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
  const vehicle=$('fuelOutVehicle'),driver=$('fuelOutDriver');
  if(vehicle){const old=vehicle.value;vehicle.innerHTML='<option value="">اختر الآلية</option>'+(data.vehicles||[]).map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>').join('');if((data.vehicles||[]).some(v=>v.name===old))vehicle.value=old;}
