@@ -3488,7 +3488,7 @@ function openAtlasCashboxRequest(){
   const {data:u,error:ue}=await supabaseClient.auth.getUser();if(ue)throw ue;
   const payload={account_id:accountId,direction:v.direction==='وارد للصندوق'?'in':'out',amount,
    description:v.description.trim(),reference_no:v.reference_no?.trim()||null,
-   created_by:u.user.id,status:'pending'};
+   created_by:u.user.id,created_by_name:currentUserName||u.user.email||'مستخدم النظام',status:'pending'};
   const {data:row,error}=await supabaseClient.from('cashbox_requests').insert(payload).select().single();
   if(error)throw error;
   data.cashboxRequests.unshift(row);
