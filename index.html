@@ -1943,7 +1943,7 @@ body{display:block!important}
 <div class="panel" style="margin:12px 0;padding:14px;background:#f0faf4;color:#17212b;border:1px solid #b9dfc8"><h3 style="margin-top:0;color:#16834a">＋ وارد المخزن — شراء / استلام</h3><div class="formgrid">
 <div class="field"><label>اسم المادة — كتابة يدوية</label><input id="invInItem" list="atlasInventoryItemNames" placeholder="مثال: عدة، قطعة غيار، أداة احتياطية"></div><datalist id="atlasInventoryItemNames"></datalist><div class="field"><label>الكمية الواردة</label><input id="invInQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>الوحدة</label><input id="invInUnit" placeholder="قطعة، عدة، طقم، لتر..."></div><div class="field"><label>التاريخ</label><input id="invInDate" type="date"></div><div class="field"><label>المحل / المجهّز</label><input id="invInParty" placeholder="اسم المحل أو المورد"></div><div class="field"><label>رقم الوصل</label><input id="invInRef" placeholder="رقم وصل الشراء أو الاستلام"></div><div class="field"><label>سعر الوحدة</label><input id="invInUnitPrice" type="number" min="0" step="0.01"></div><div class="field"><label>المجموع الكلي</label><input id="invInTotal" type="number" min="0" step="0.01"></div><div class="field full"><label>تفاصيل الوصل والملاحظات</label><textarea id="invInNotes" rows="2" placeholder="تفاصيل إضافية كما وردت في الوصل"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('in')">حفظ الوارد</button></div>
 <div class="panel" style="margin:12px 0;padding:14px;background:#fff7f7;color:#17212b;border:1px solid #efc4c4"><h3 style="margin-top:0;color:#c62828">− صرف من المخزن</h3><div class="formgrid">
-<div class="field"><label>الصنف</label><select id="invOutItem"><option value="">اختر الصنف</option></select></div><div class="field"><label>الكمية المصروفة</label><input id="invOutQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>التاريخ</label><input id="invOutDate" type="date"></div><div class="field"><label>الجهة / المستلم</label><input id="invOutParty" placeholder="اسم المستلم أو القسم أو الآلية"></div><div class="field"><label>رقم مستند الصرف</label><input id="invOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>سبب الصرف وملاحظاته</label><textarea id="invOutNotes" rows="2"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('out')">حفظ الصرف</button></div>
+<div class="field"><label>الصنف</label><select id="invOutItem"><option value="">اختر الصنف</option></select></div><div class="field"><label>الكمية المصروفة</label><input id="invOutQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>التاريخ</label><input id="invOutDate" type="date"></div><div class="field"><label>الجهة / المستلم</label><input id="invOutParty" placeholder="اسم المستلم أو القسم أو الآلية"></div><div class="field"><label for="invOutMaintenance">ربط الصرف بسجل صيانة (اختياري)</label><select id="invOutMaintenance" onchange="atlasSelectMaintenanceForIssue()"><option value="">صرف عام / غير مرتبط بصيانة</option></select></div><div class="field"><label>رقم مستند الصرف</label><input id="invOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>سبب الصرف وملاحظاته</label><textarea id="invOutNotes" rows="2"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('out')">حفظ الصرف</button></div>
 <h3>أرصدة المخزن الحالية</h3><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>الإجراءات</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
 <div class="panel" id="atlasInventoryUsageReport" style="margin-top:18px;padding:14px">
 <div class="head"><div><h3 style="margin:0">تقرير استهلاك المواد وقطع الغيار</h3><small>يعتمد على حركات الصرف المسجلة فقط، ولا يستنتج كلفة غير محفوظة</small></div><button type="button" class="btn" onclick="exportAtlasInventoryUsage()">تصدير تقرير الاستهلاك</button></div>
@@ -1951,7 +1951,7 @@ body{display:block!important}
 <div class="field"><label for="atlasUsageFrom">من تاريخ</label><input id="atlasUsageFrom" type="date" onchange="renderInventoryLedger()"></div>
 <div class="field"><label for="atlasUsageTo">إلى تاريخ</label><input id="atlasUsageTo" type="date" onchange="renderInventoryLedger()"></div>
 <div class="field"><label for="atlasUsageItem">الصنف</label><select id="atlasUsageItem" onchange="renderInventoryLedger()"><option value="">كل الأصناف</option></select></div>
-<div class="field"><label for="atlasUsageSearch">بحث بالجهة أو الآلية أو رقم المستند</label><input id="atlasUsageSearch" type="search" placeholder="اكتب اسم المستلم أو الآلية أو المرجع" oninput="renderInventoryLedger()"></div>
+<div class="field"><label for="atlasUsageSearch">بحث بالجهة أو الآلية أو رقم المستند</label><input id="atlasUsageSearch" type="search" placeholder="اكتب اسم المستلم أو الآلية أو المرجع" oninput="renderInventoryLedger()"></div><div class="field"><label for="atlasUsageVehicle">تصفية حسب الآلية</label><select id="atlasUsageVehicle" onchange="renderInventoryLedger()"><option value="">كل الآليات والجهات</option></select></div>
 </div>
 <div class="details" style="margin:12px 0">
 <div class="detail">إجمالي حركات الصرف<strong id="atlasUsageMovements">0</strong></div>
@@ -1959,7 +1959,7 @@ body{display:block!important}
 <div class="detail">إجمالي الكميات المصروفة<strong id="atlasUsageQuantity">0</strong></div>
 <div class="detail">عدد الجهات المستلمة<strong id="atlasUsageParties">0</strong></div>
 </div>
-<h4>الاستهلاك حسب الصنف</h4>
+<h4>الاستهلاك حسب الآلية / سجل الصيانة</h4><div class="tablewrap"><table><thead><tr><th>الآلية / الجهة</th><th>عدد حركات الصرف</th><th>إجمالي الكمية</th><th>حركات مرتبطة بصيانة</th><th>حركات صرف عام</th></tr></thead><tbody id="atlasUsageVehicleRows"></tbody></table></div><h4>الاستهلاك حسب الصنف</h4>
 <div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>عدد مرات الصرف</th><th>إجمالي الكمية</th><th>متوسط الكمية للحركة</th></tr></thead><tbody id="atlasUsageSummaryRows"></tbody></table></div>
 <h4 style="margin-top:18px">تفاصيل الصرف والجهات المستلمة</h4>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>المستلم / الآلية</th><th>رقم المرجع</th><th>سبب الصرف</th><th>المستخدم</th></tr></thead><tbody id="atlasUsageDetailRows"></tbody></table></div>
@@ -5617,7 +5617,8 @@ async function saveFuelMovement(type){
  const row={id:'fm_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),type,fuelType,quantity,date,vehicle:type==='out'?vehicle:'',driver:type==='out'?driver:'',party:type==='in'?$('fuelInParty')?.value.trim()||'':'',reference:$(prefix+'Ref')?.value.trim()||'',notes:$(prefix+'Notes')?.value.trim()||'',user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
  const rows=atlasFuelMovements();rows.unshift(row);renderFuelLedger();await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
  if(window.atlasCentralSaveError){data.fuelMovements=rows.filter(x=>x.id!==row.id);renderFuelLedger();toast('تعذر تأكيد حفظ حركة الوقود سحابياً');return;}
- ['Qty','Party','Ref','Notes'].forEach(suffix=>{if($(prefix+suffix))$(prefix+suffix).value='';});renderFuelLedger();toast(type==='in'?'تم تسجيل وارد الوقود وتحديث الرصيد':'تم تسجيل صرف الوقود وتحديث الرصيد');
+ ['Qty','Party','Ref','Notes'].forEach(suffix=>{if($(prefix+suffix))$(prefix+suffix).value='';});
+ if(type==='out'&&$('invOutMaintenance'))$('invOutMaintenance').value='';renderFuelLedger();toast(type==='in'?'تم تسجيل وارد الوقود وتحديث الرصيد':'تم تسجيل صرف الوقود وتحديث الرصيد');
 }
 function atlasMonthlyAuditSnapshot(month){
  const inMonth=rows=>(rows||[]).filter(x=>String(x.date||x.created_at||x.createdAt||'').slice(0,7)===month);
@@ -5699,20 +5700,38 @@ function renderInventoryLedger(){
  renderAtlasInventoryUsageReport(moves);
 }
 
+function atlasSelectMaintenanceForIssue(){
+ const id=String($('invOutMaintenance')?.value||'');
+ const record=(data.maintenance||[]).find(x=>String(x.id)===id);
+ if(!record)return;
+ const vehicle=String(record.vehicle||record.asset||'').trim();
+ if($('invOutParty'))$('invOutParty').value=vehicle||'';
+ const description=[record.fault,record.repair].filter(Boolean).join(' — ');
+ if($('invOutNotes')&&!String($('invOutNotes').value||'').trim())$('invOutNotes').value=description;
+ if($('invOutRef')&&!String($('invOutRef').value||'').trim())$('invOutRef').value='صيانة '+String(record.date||'')+' '+vehicle;
+}
 function atlasFilteredInventoryUsage(moves=atlasInventoryMovements()){
- const from=$('atlasUsageFrom')?.value||'',to=$('atlasUsageTo')?.value||'',item=$('atlasUsageItem')?.value||'',q=String($('atlasUsageSearch')?.value||'').trim().toLocaleLowerCase('ar');
- return moves.filter(m=>{if(m.type!=='out')return false;const d=String(m.date||'').slice(0,10);if(from&&d<from)return false;if(to&&d>to)return false;if(item&&String(m.itemId||m.itemName)!==item)return false;if(q&&!['party','reference','notes','user','itemName'].some(k=>String(m[k]??'').toLocaleLowerCase('ar').includes(q)))return false;return true;}).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+ const from=$('atlasUsageFrom')?.value||'',to=$('atlasUsageTo')?.value||'',item=$('atlasUsageItem')?.value||'',vehicle=$('atlasUsageVehicle')?.value||'',q=String($('atlasUsageSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ return moves.filter(m=>{if(m.type!=='out')return false;const d=String(m.date||'').slice(0,10);if(from&&d<from)return false;if(to&&d>to)return false;if(item&&String(m.itemId||m.itemName)!==item)return false;if(vehicle&&String(m.maintenanceVehicle||m.party||'')!==vehicle)return false;if(q&&!['party','reference','notes','user','itemName','maintenanceFault'].some(k=>String(m[k]??'').toLocaleLowerCase('ar').includes(q)))return false;return true;}).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
 }
 function renderAtlasInventoryUsageReport(moves=atlasInventoryMovements()){
  if(!['manager','accountant'].includes(currentRole))return;
- const select=$('atlasUsageItem');if(select){const prev=select.value,items=data.inventory||[];select.innerHTML='<option value="">كل الأصناف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===prev))select.value=prev;}
- const rows=atlasFilteredInventoryUsage(moves),groups=new Map();
- rows.forEach(m=>{const key=String(m.itemId||m.itemName);if(!groups.has(key))groups.set(key,{name:m.itemName||'—',unit:m.unit||'',count:0,qty:0});const g=groups.get(key);g.count++;g.qty+=Number(m.quantity)||0;});
- const summary=[...groups.values()].sort((a,b)=>b.qty-a.qty),parties=new Set(rows.map(m=>String(m.party||'').trim()).filter(Boolean));
+ const fill=(id,options,placeholder)=>{const el=$(id);if(!el)return;const prev=el.value;el.innerHTML='<option value="">'+placeholder+'</option>'+options.map(o=>'<option value="'+esc(o.value)+'">'+esc(o.label)+'</option>').join('');if(options.some(o=>String(o.value)===prev))el.value=prev;};
+ fill('atlasUsageItem',(data.inventory||[]).map(i=>({value:i.id||i.name,label:i.name})),'كل الأصناف');
+ const vehicleNames=[...new Set([...(data.vehicles||[]).map(v=>String(v.name||'').trim()),...moves.filter(m=>m.type==='out').map(m=>String(m.maintenanceVehicle||m.party||'').trim())].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
+ fill('atlasUsageVehicle',vehicleNames.map(v=>({value:v,label:v})),'كل الآليات والجهات');
+ const maintenanceOptions=(data.maintenance||[]).filter(x=>x.id).map(x=>{const v=String(x.vehicle||x.asset||'غير محدد').trim();return {value:x.id,label:String(x.date||'بدون تاريخ')+' — '+v+' — '+String(x.fault||'صيانة')};}).sort((a,b)=>b.label.localeCompare(a.label,'ar'));
+ fill('invOutMaintenance',maintenanceOptions,'صرف عام / غير مرتبط بصيانة');
+ const rows=atlasFilteredInventoryUsage(moves),groups=new Map(),vehicles=new Map();
+ rows.forEach(m=>{const key=String(m.itemId||m.itemName);if(!groups.has(key))groups.set(key,{name:m.itemName||'—',unit:m.unit||'',count:0,qty:0});const g=groups.get(key);g.count++;g.qty+=Number(m.quantity)||0;
+ const v=String(m.maintenanceVehicle||m.party||'صرف عام / غير محدد').trim()||'صرف عام / غير محدد';if(!vehicles.has(v))vehicles.set(v,{count:0,qty:0,linked:0,general:0});const vg=vehicles.get(v);vg.count++;vg.qty+=Number(m.quantity)||0;if(m.maintenanceId)vg.linked++;else vg.general++;
+ });
+ const summary=[...groups.values()].sort((a,b)=>b.qty-a.qty),vehicleSummary=[...vehicles.entries()].sort((a,b)=>b[1].qty-a[1].qty),parties=new Set(rows.map(m=>String(m.party||'').trim()).filter(Boolean));
  const set=(id,v)=>{if($(id))$(id).textContent=v;};
  set('atlasUsageMovements',fmt(rows.length));set('atlasUsageKinds',fmt(summary.length));set('atlasUsageQuantity',fmt(rows.reduce((n,m)=>n+(Number(m.quantity)||0),0)));set('atlasUsageParties',fmt(parties.size));
  const body=$('atlasUsageSummaryRows');if(body)body.innerHTML=summary.map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+esc(g.unit||'—')+'</td><td>'+fmt(g.count)+'</td><td><b>'+fmt(g.qty)+'</b></td><td>'+fmt(g.count?g.qty/g.count:0)+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد حركات صرف ضمن الفترة المحددة</td></tr>';
- const detail=$('atlasUsageDetailRows');if(detail)detail.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+' '+esc(m.unit||'')+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد تفاصيل صرف</td></tr>';
+ const vb=$('atlasUsageVehicleRows');if(vb)vb.innerHTML=vehicleSummary.map(([name,g])=>'<tr><td>'+esc(name)+'</td><td>'+fmt(g.count)+'</td><td><b>'+fmt(g.qty)+'</b></td><td>'+fmt(g.linked)+'</td><td>'+fmt(g.general)+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد حركات صرف</td></tr>';
+ const detail=$('atlasUsageDetailRows');if(detail)detail.innerHTML=rows.map(m=>{const maintenance=(data.maintenance||[]).find(x=>m.maintenanceId&&String(x.id)===String(m.maintenanceId));const link=maintenance?'صيانة: '+String(maintenance.fault||'')+' — '+String(maintenance.repair||''):m.maintenanceId?'سجل صيانة مرتبط':'صرف عام / غير محدد';return '<tr><td>'+esc(m.date||'—')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+' '+esc(m.unit||'')+'</td><td>'+esc(m.maintenanceVehicle||m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(link+' '+(m.notes||''))+'</td><td>'+esc(m.user||'—')+'</td></tr>';}).join('')||'<tr><td colspan="7">لا توجد تفاصيل صرف</td></tr>';
 }
 function exportAtlasInventoryUsage(){
  if(!['manager','accountant'].includes(currentRole))return toast('تصدير تقرير الاستهلاك متاح للمدير والمحاسب فقط');
@@ -5782,6 +5801,18 @@ async function saveInventoryMovement(type){
  const unitPrice=type==='in'?Number($('invInUnitPrice')?.value||0):0;
  const total=type==='in'?Number($('invInTotal')?.value||quantity*unitPrice):0;
  const movement={id:'im_'+Date.now()+'_'+Math.random().toString(36).slice(2,8),itemId:item.id||item.name,itemName,type,quantity,unit:item.unit||'',unitPrice,total,date,party:$(prefix+'Party')?.value.trim()||'',reference:$(prefix+'Ref')?.value.trim()||'',notes:$(prefix+'Notes')?.value.trim()||'',user:currentUserName||'مستخدم النظام',createdAt:Date.now()};
+ if(type==='out'){
+  const maintenanceId=String($('invOutMaintenance')?.value||'');
+  const maintenance=(data.maintenance||[]).find(x=>maintenanceId&&String(x.id)===maintenanceId);
+  if(maintenance){
+   movement.maintenanceId=String(maintenance.id);
+   movement.maintenanceVehicle=String(maintenance.vehicle||maintenance.asset||'').trim();
+   movement.maintenanceFault=String(maintenance.fault||'');
+   movement.maintenanceDate=String(maintenance.date||'');
+   if(!movement.party)movement.party=movement.maintenanceVehicle;
+   if(!movement.reference)movement.reference='صيانة '+movement.maintenanceDate+' '+movement.maintenanceVehicle;
+  }
+ }
  const rows=atlasInventoryMovements();rows.unshift(movement);logAction(currentUserName||'مستخدم النظام',type==='in'?'وارد مخزني':'صرف مخزني',item.name+' — '+quantity+' '+(item.unit||''));renderInventoryLedger();render();
  await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
  if(window.atlasCentralSaveError){data.inventoryMovements=rows.filter(x=>x.id!==movement.id);renderInventoryLedger();render();toast('تعذر تأكيد حفظ حركة المخزن سحابياً');return;}
