@@ -4889,19 +4889,28 @@ else toast('تم القفل محلياً، لكن تعذرت مزامنته إل
 async function reopenOrder(no, orderId){
  if(currentRole!=='manager'){toast('إعادة فتح أمر التجهيز من صلاحية المدير فقط');return;}
  const o=data.orders.find(x=>String(x.id)===String(orderId));
- if(!o){toast('تعذر تحديد أمر التجهيز');return;}
+ if(!o){toast('تعذر تحديد أمر التجهيز؛ حدّث الصفحة وحاول مجدداً');return;}
  if(!['مكتمل ومجهز','مقفل','مكتمل'].includes(String(o.status||'').trim())){toast('الأمر مفتوح بالفعل');return;}
- if(!confirm('هل تريد إعادة فتح أمر التجهيز رقم '+no+'؟ ستتمكن المعامل من تسجيل حمولات جديدة.'))return;
+ if(!confirm('هل تريد إعادة فتح أمر التجهيز رقم '+no+'؟ ستبقى الحمولات السابقة محفوظة ويمكن تسجيل حمولات جديدة.'))return;
  const oldStatus=o.status,oldActual=o.actualQty,oldNote=o.lockNote;
  try{
-  const {error}=await supabaseClient.from('concrete_orders')
-   .update({status:'قيد العمل',actual_qty:null,lock_note:null})
-   .eq('id',String(o.id));
-  if(error)throw error;
+  const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
+  if(sessionError)throw sessionError;
+  const token=sessionData?.session?.access_token;
+  if(!token)throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
+  const response=await fetch(SUPABASE_URL+'/functions/v1/atlas-branch-transfer',{
+   method:'POST',
+   headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+   body:JSON.stringify({action:'reopen_order',order_id:String(o.id)})
+  });
+  const result=await response.json();
+  if(!response.ok||!result.success)throw new Error(result.error||'رفض الخادم إعادة فتح الأمر');
   o.status='قيد العمل';o.actualQty=0;o.lockNote='';
-  logAction(currentUserName,'إعادة فتح أمر تجهيز', 'الأمر: '+no);
-  await save();render();
-  toast('تمت إعادة فتح الأمر محلياً. إذا كان مشتركاً يجب إعادة فتحه في المعمل الآخر أيضاً.');
+  logAction(currentUserName,'إعادة فتح أمر تجهيز','الأمر: '+no);
+  try{await save();}catch(auditError){console.warn('ATLAS reopen audit save:',auditError);}
+  render();
+  const synced=!!(result.updated_other_branch&&result.remote?.success&&!result.remote?.skipped);
+  toast(synced?'تمت إعادة فتح الأمر في المعملين بنجاح':'تمت إعادة فتح أمر التجهيز بنجاح');
  }catch(err){
   o.status=oldStatus;o.actualQty=oldActual;o.lockNote=oldNote;
   console.error('ATLAS reopen order:',err);
