@@ -2028,7 +2028,8 @@ body{display:block!important}
  <div class="head"><h3>الصندوق / القاصّة النقدية</h3><span class="muted">حركة الصندوق والرصيد الفعلي المسجل</span></div>
  <div class="details" id="atlasCashboxSummary"></div>
  <div id="atlasCashboxReconciliation" class="details" style="margin-top:10px"></div>
- <div class="head" style="margin-top:14px;flex-wrap:wrap">
+ <div id="atlasCashboxRequestPanel">
+<div class="head" style="margin-top:14px;flex-wrap:wrap">
   <div><h3>طلبات الوارد والصرف للصندوق</h3><span class="muted">لا يتغير الرصيد إلا بعد تنفيذ الطلب من موظف الصندوق</span></div>
   <button class="btn primary" type="button" onclick="openAtlasCashboxRequest()">＋ طلب وارد / صرف</button>
  </div>
@@ -2037,6 +2038,7 @@ body{display:block!important}
   <thead><tr><th>رقم الطلب</th><th>التاريخ</th><th>النوع</th><th>حساب الصندوق</th><th>المبلغ</th><th>البيان / المرجع</th><th>سجل الطلب</th><th>نفّذ العملية</th><th>الحالة</th></tr></thead>
   <tbody id="atlasCashboxRequestRows"></tbody>
  </table></div>
+ </div>
 
  <p class="muted" style="margin:8px 0 0">لتسجيل رصيد بداية الصندوق استخدم حركة مالية من نوع «إيداع» واختر حساب الصندوق، واكتب في البيان «رصيد افتتاحي».</p>
  <div class="head" style="margin-top:14px;flex-wrap:wrap"><h3>الجرد النقدي وإغلاق اليوم</h3><button class="btn primary" type="button" onclick="createAtlasCashboxAudit()">حفظ جرد الصندوق</button></div>
@@ -2456,7 +2458,7 @@ if(document.body){
 }
 
 // هوية مستقلة لكل نسخة مثبتة حسب الفرع والدور.
-const roleEntryNames = { plant:'المعمل', accountant:'المحاسب', manager:'المدير' };
+const roleEntryNames = { plant:'المعمل', accountant:'المحاسب', manager:'المدير', cashier:'موظف الصندوق' };
 const roleEntryBranchName = ATLAS_BRANCH_ID === 'B' ? 'B' : 'A';
 const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
   ? { manager:'./manifest.manager-b.webmanifest', plant:'./manifest.plant-b.webmanifest', accountant:'./manifest.accountant-b.webmanifest' }
@@ -2508,7 +2510,7 @@ async function activateUserSession(user) {
   }
 
   const authenticatedRole = profile.app_role === 'operator' ? 'plant' : profile.app_role;
-  if (roleEntry && ['plant','accountant','manager'].includes(roleEntry) && authenticatedRole !== roleEntry) {
+  if (roleEntry && ['plant','accountant','manager','cashier'].includes(roleEntry) && authenticatedRole !== roleEntry) {
     await supabaseClient.auth.signOut({ scope: 'local' });
     throw new Error('هذا الرابط مخصص لحساب ' + (roleEntryNames[roleEntry] || '') + '. استخدم حسابه الصحيح.');
   }
@@ -2632,6 +2634,10 @@ plant: [
 ['orders','📋 أوامر التجهيز'],
 ['concrete_returns','رواجع الكونكريت'],
 ['reports','📊 التقارير']
+],
+
+cashier: [
+['wallet','الصندوق النقدي']
 ],
 
 accountant: [
@@ -2966,7 +2972,7 @@ data.mixes = mixesResult.data || [];
     },50);
   };
   let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-' + ATLAS_BRANCH_ID.toLowerCase() + '-' + currentRole);
-  const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","audit_logs","user_profiles","atlas_change_history"];
+  const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","cashbox_requests","audit_logs","user_profiles","atlas_change_history"];
   atlasRealtimeTables.forEach(table=>{
     atlasRealtimeChannel=atlasRealtimeChannel.on('postgres_changes',
       {event:'*',schema:'public',table},
@@ -2987,7 +2993,7 @@ data.mixes = mixesResult.data || [];
 const ATLAS_BACKUP_TABLES = [
  'customers','drivers','vehicles','concrete_orders','loads','user_profiles',
  'company_app_data','company_operational_records','concrete_order_mix_recipes',
- 'audit_logs','concrete_mix_recipes','wallet_accounts','wallet_transactions',
+ 'audit_logs','concrete_mix_recipes','wallet_accounts','wallet_transactions','cashbox_requests',
  'atlas_change_history','atlas_backup_snapshots'
 ];
 async function collectAtlasBackup(){
@@ -3526,6 +3532,25 @@ function walletBalances(){
 }
 function renderWallet(){
  if(!$('walletAccounts'))return;
+ if(currentRole==='cashier'){
+  const section=$('wallet'),outer=section?.querySelector(':scope > .panel'),cashPanel=outer?.querySelector(':scope > .panel');
+  if(outer){
+   Array.from(outer.children).forEach(el=>{el.style.display=el===cashPanel?'':'none';});
+  }
+  if(cashPanel){
+   Array.from(cashPanel.children).forEach((el,i)=>{el.style.display=(i===0||el.id==='atlasCashboxSummary'||el.id==='atlasCashboxRequestPanel')?'':'none';});
+  }
+  const requestPanel=$('atlasCashboxRequestPanel');
+  const requestButton=requestPanel?.querySelector('button[onclick*="openAtlasCashboxRequest"]');
+  if(requestButton)requestButton.style.display='none';
+  const accounts=(data.walletAccounts||[]).filter(a=>a.account_type==='cash'&&a.is_active);
+  const balances=walletBalances();
+  const cashBalance=accounts.reduce((n,a)=>n+Number(balances[a.id]||0),0);
+  const summary=$('atlasCashboxSummary');
+  if(summary)summary.innerHTML=[['رصيد الصندوق الحالي',fmt(cashBalance)+' د.ع'],['عدد حسابات الصندوق',fmt(accounts.length)]].map(x=>'<div class="detail">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
+  renderAtlasCashboxRequests();
+  return;
+ }
  const accounts=data.walletAccounts||[], txs=data.walletTransactions||[], balances=walletBalances();
  const total=Object.values(balances).reduce((a,b)=>a+b,0);
  const income=txs.filter(t=>t.transaction_type==='income'&&t.status==='posted').reduce((n,t)=>n+Number(t.amount||0),0);
