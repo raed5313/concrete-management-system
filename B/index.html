@@ -1956,6 +1956,7 @@ body{display:block!important}
  <div class="field"><label for="atlasWalletFrom">من تاريخ</label><input id="atlasWalletFrom" type="date" onchange="renderWalletArchive()"></div>
  <div class="field"><label for="atlasWalletTo">إلى تاريخ</label><input id="atlasWalletTo" type="date" onchange="renderWalletArchive()"></div>
 </div>
+<div id="atlasWalletArchiveSummary" class="details" style="margin:10px 0"></div>
 <div class="head" style="margin-top:18px;flex-wrap:wrap"><h3>كشف حساب الصندوق / الحساب</h3><span class="muted">رصيد افتتاحي + وارد + صرف + تحويلات + رصيد ختامي</span></div>
 <div class="details" style="align-items:end">
  <div class="field"><label for="atlasLedgerAccount">الحساب</label><select id="atlasLedgerAccount" onchange="renderAtlasWalletStatement()"><option value="">اختر الحساب</option></select></div>
@@ -3499,6 +3500,10 @@ function renderWalletArchive(){
  const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
  const types={income:'وارد / إيراد',expense:'صرف / مصروف',deposit:'إيداع للصندوق',withdrawal:'سحب من الصندوق',transfer:'تحويل بين الحسابات',adjustment:'تسوية'};
  const rows=atlasFilteredWalletTransactions();
+ const posted=rows.filter(t=>t.status==='posted'),pending=rows.filter(t=>t.status!=='posted');
+ const incoming=posted.filter(t=>t.to_account_id).reduce((n,t)=>n+Number(t.amount||0),0),outgoing=posted.filter(t=>t.from_account_id).reduce((n,t)=>n+Number(t.amount||0),0);
+ const totalAmount=posted.reduce((n,t)=>n+Number(t.amount||0),0),summary=$('atlasWalletArchiveSummary');
+ if(summary)summary.innerHTML=[['عدد الحركات المطابقة',fmt(rows.length)],['الحركات المرحلة',fmt(posted.length)],['الوارد للحسابات',fmt(incoming)+' د.ع'],['الصرف من الحسابات',fmt(outgoing)+' د.ع'],['إجمالي مبالغ الحركات المرحلة',fmt(totalAmount)+' د.ع'],['غير المرحلة',fmt(pending.length)]].map(x=>'<div class="detail">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
  body.innerHTML=rows.length?rows.map(t=>'<tr><td>'+esc(t.transaction_no)+'</td><td>'+esc(reportLoadDateTime(t.created_at))+'</td><td>'+esc(types[t.transaction_type]||t.transaction_type)+'</td><td>'+esc(names[String(t.from_account_id)]||'—')+'</td><td>'+esc(names[String(t.to_account_id)]||'—')+'</td><td>'+fmt(t.amount)+' د.ع</td><td>'+esc(t.description)+(t.reference_no?'<small style="display:block;color:#71818b">مرجع: '+esc(t.reference_no)+'</small>':'')+'</td><td>'+esc(t.status==='posted'?'مرحّلة':t.status)+'</td></tr>').join(''):'<tr><td colspan="8">لا توجد حركات مطابقة لخيارات البحث</td></tr>';
 }
 function exportAtlasWalletArchive(){
