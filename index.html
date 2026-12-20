@@ -1945,6 +1945,25 @@ body{display:block!important}
 <div class="panel" style="margin:12px 0;padding:14px;background:#fff7f7;color:#17212b;border:1px solid #efc4c4"><h3 style="margin-top:0;color:#c62828">− صرف من المخزن</h3><div class="formgrid">
 <div class="field"><label>الصنف</label><select id="invOutItem"><option value="">اختر الصنف</option></select></div><div class="field"><label>الكمية المصروفة</label><input id="invOutQty" type="number" min="0.001" step="0.001"></div><div class="field"><label>التاريخ</label><input id="invOutDate" type="date"></div><div class="field"><label>الجهة / المستلم</label><input id="invOutParty" placeholder="اسم المستلم أو القسم أو الآلية"></div><div class="field"><label>رقم مستند الصرف</label><input id="invOutRef" placeholder="رقم مستند الصرف"></div><div class="field full"><label>سبب الصرف وملاحظاته</label><textarea id="invOutNotes" rows="2"></textarea></div></div><button class="btn primary" style="margin-top:10px" onclick="saveInventoryMovement('out')">حفظ الصرف</button></div>
 <h3>أرصدة المخزن الحالية</h3><div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>الرصيد الحالي</th><th>الحد الأدنى</th><th>الإجراءات</th></tr></thead><tbody id="inventoryBody"></tbody></table></div>
+<div class="panel" id="atlasInventoryUsageReport" style="margin-top:18px;padding:14px">
+<div class="head"><div><h3 style="margin:0">تقرير استهلاك المواد وقطع الغيار</h3><small>يعتمد على حركات الصرف المسجلة فقط، ولا يستنتج كلفة غير محفوظة</small></div><button type="button" class="btn" onclick="exportAtlasInventoryUsage()">تصدير تقرير الاستهلاك</button></div>
+<div class="formgrid" style="margin-top:12px">
+<div class="field"><label for="atlasUsageFrom">من تاريخ</label><input id="atlasUsageFrom" type="date" onchange="renderInventoryLedger()"></div>
+<div class="field"><label for="atlasUsageTo">إلى تاريخ</label><input id="atlasUsageTo" type="date" onchange="renderInventoryLedger()"></div>
+<div class="field"><label for="atlasUsageItem">الصنف</label><select id="atlasUsageItem" onchange="renderInventoryLedger()"><option value="">كل الأصناف</option></select></div>
+<div class="field"><label for="atlasUsageSearch">بحث بالجهة أو الآلية أو رقم المستند</label><input id="atlasUsageSearch" type="search" placeholder="اكتب اسم المستلم أو الآلية أو المرجع" oninput="renderInventoryLedger()"></div>
+</div>
+<div class="details" style="margin:12px 0">
+<div class="detail">إجمالي حركات الصرف<strong id="atlasUsageMovements">0</strong></div>
+<div class="detail">عدد الأصناف المصروفة<strong id="atlasUsageKinds">0</strong></div>
+<div class="detail">إجمالي الكميات المصروفة<strong id="atlasUsageQuantity">0</strong></div>
+<div class="detail">عدد الجهات المستلمة<strong id="atlasUsageParties">0</strong></div>
+</div>
+<h4>الاستهلاك حسب الصنف</h4>
+<div class="tablewrap"><table><thead><tr><th>الصنف</th><th>الوحدة</th><th>عدد مرات الصرف</th><th>إجمالي الكمية</th><th>متوسط الكمية للحركة</th></tr></thead><tbody id="atlasUsageSummaryRows"></tbody></table></div>
+<h4 style="margin-top:18px">تفاصيل الصرف والجهات المستلمة</h4>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>المستلم / الآلية</th><th>رقم المرجع</th><th>سبب الصرف</th><th>المستخدم</th></tr></thead><tbody id="atlasUsageDetailRows"></tbody></table></div>
+</div>
 <div class="panel atlas-inventory-archive" style="margin-top:18px;padding:14px">
 <div class="head"><div><h3 style="margin:0">أرشيف حركات المخزن</h3><small>بحث موحد في الوارد والصرف حسب الفترة والصنف ونوع الحركة</small></div><div class="actions"><button type="button" class="btn" onclick="exportAtlasInventoryArchive()">تصدير CSV</button><button type="button" class="btn" onclick="printAtlasInventoryArchive()">طباعة الكشف</button></div></div>
 <div class="formgrid" style="margin-top:12px">
@@ -5677,6 +5696,29 @@ function renderInventoryLedger(){
  if($('inventoryInBody'))$('inventoryInBody').innerHTML=moves.filter(m=>m.type==='in').map(m=>'<tr>'+['date','itemName','quantity','unit','unitPrice','total','party','reference','notes','user'].map(k=>'<td>'+esc(m[k]??'—')+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="10">لا توجد حركات وارد</td></tr>';
  if($('inventoryOutBody'))$('inventoryOutBody').innerHTML=rows(moves.filter(m=>m.type==='out'),['date','itemName','quantity','party','reference','notes','user'],'لا توجد حركات صرف');
  renderAtlasInventoryMovementArchive(moves);
+ renderAtlasInventoryUsageReport(moves);
+}
+
+function atlasFilteredInventoryUsage(moves=atlasInventoryMovements()){
+ const from=$('atlasUsageFrom')?.value||'',to=$('atlasUsageTo')?.value||'',item=$('atlasUsageItem')?.value||'',q=String($('atlasUsageSearch')?.value||'').trim().toLocaleLowerCase('ar');
+ return moves.filter(m=>{if(m.type!=='out')return false;const d=String(m.date||'').slice(0,10);if(from&&d<from)return false;if(to&&d>to)return false;if(item&&String(m.itemId||m.itemName)!==item)return false;if(q&&!['party','reference','notes','user','itemName'].some(k=>String(m[k]??'').toLocaleLowerCase('ar').includes(q)))return false;return true;}).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||Number(b.createdAt||0)-Number(a.createdAt||0));
+}
+function renderAtlasInventoryUsageReport(moves=atlasInventoryMovements()){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const select=$('atlasUsageItem');if(select){const prev=select.value,items=data.inventory||[];select.innerHTML='<option value="">كل الأصناف</option>'+items.map(i=>'<option value="'+esc(i.id||i.name)+'">'+esc(i.name)+'</option>').join('');if(items.some(i=>String(i.id||i.name)===prev))select.value=prev;}
+ const rows=atlasFilteredInventoryUsage(moves),groups=new Map();
+ rows.forEach(m=>{const key=String(m.itemId||m.itemName);if(!groups.has(key))groups.set(key,{name:m.itemName||'—',unit:m.unit||'',count:0,qty:0});const g=groups.get(key);g.count++;g.qty+=Number(m.quantity)||0;});
+ const summary=[...groups.values()].sort((a,b)=>b.qty-a.qty),parties=new Set(rows.map(m=>String(m.party||'').trim()).filter(Boolean));
+ const set=(id,v)=>{if($(id))$(id).textContent=v;};
+ set('atlasUsageMovements',fmt(rows.length));set('atlasUsageKinds',fmt(summary.length));set('atlasUsageQuantity',fmt(rows.reduce((n,m)=>n+(Number(m.quantity)||0),0)));set('atlasUsageParties',fmt(parties.size));
+ const body=$('atlasUsageSummaryRows');if(body)body.innerHTML=summary.map(g=>'<tr><td>'+esc(g.name)+'</td><td>'+esc(g.unit||'—')+'</td><td>'+fmt(g.count)+'</td><td><b>'+fmt(g.qty)+'</b></td><td>'+fmt(g.count?g.qty/g.count:0)+'</td></tr>').join('')||'<tr><td colspan="5">لا توجد حركات صرف ضمن الفترة المحددة</td></tr>';
+ const detail=$('atlasUsageDetailRows');if(detail)detail.innerHTML=rows.map(m=>'<tr><td>'+esc(m.date||'—')+'</td><td>'+esc(m.itemName||'—')+'</td><td>'+fmt(m.quantity)+' '+esc(m.unit||'')+'</td><td>'+esc(m.party||'—')+'</td><td>'+esc(m.reference||'—')+'</td><td>'+esc(m.notes||'—')+'</td><td>'+esc(m.user||'—')+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد تفاصيل صرف</td></tr>';
+}
+function exportAtlasInventoryUsage(){
+ if(!['manager','accountant'].includes(currentRole))return toast('تصدير تقرير الاستهلاك متاح للمدير والمحاسب فقط');
+ const rows=atlasFilteredInventoryUsage(),cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const csv=String.fromCharCode(0xFEFF)+[['التاريخ','الصنف','الكمية','الوحدة','المستلم / الآلية','رقم المرجع','سبب الصرف','المستخدم'],...rows.map(m=>[m.date,m.itemName,m.quantity,m.unit,m.party,m.reference,m.notes,m.user])].map(r=>r.map(cell).join(',')).join(String.fromCharCode(13,10));
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ATLAS-Inventory-Usage-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('تم تصدير تقرير الاستهلاك');
 }
 function atlasFilteredInventoryMovements(moves=atlasInventoryMovements()){
  const from=$('atlasInvArchiveFrom')?.value||'',to=$('atlasInvArchiveTo')?.value||'',type=$('atlasInvArchiveType')?.value||'',item=$('atlasInvArchiveItem')?.value||'',q=String($('atlasInvArchiveSearch')?.value||'').trim().toLocaleLowerCase('ar');
