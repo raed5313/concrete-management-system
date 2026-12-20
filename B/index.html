@@ -1933,6 +1933,15 @@ body{display:block!important}
  <div class="head"><h3>الصندوق / القاصّة النقدية</h3><span class="muted">حركة الصندوق والرصيد الفعلي المسجل</span></div>
  <div class="details" id="atlasCashboxSummary"></div>
  <p class="muted" style="margin:8px 0 0">لتسجيل رصيد بداية الصندوق استخدم حركة مالية من نوع «إيداع» واختر حساب الصندوق، واكتب في البيان «رصيد افتتاحي».</p>
+ <div class="head" style="margin-top:14px;flex-wrap:wrap"><h3>الجرد النقدي وإغلاق اليوم</h3><button class="btn primary" type="button" onclick="createAtlasCashboxAudit()">حفظ جرد الصندوق</button></div>
+ <div class="details" style="align-items:end">
+  <div class="field"><label for="atlasCashAuditDate">تاريخ الجرد / الإغلاق</label><input id="atlasCashAuditDate" type="date"></div>
+  <div class="field"><label for="atlasCashAuditAccount">حساب الصندوق</label><select id="atlasCashAuditAccount"><option value="">اختر حساباً نقدياً</option></select></div>
+  <div class="field"><label for="atlasCashAuditActual">النقد الفعلي الموجود (د.ع)</label><input id="atlasCashAuditActual" type="number" min="0" step="1" placeholder="أدخل المبلغ بعد العد"></div>
+  <div class="field"><label for="atlasCashAuditNotes">ملاحظات / سبب الفرق</label><input id="atlasCashAuditNotes" placeholder="اختياري"></div>
+ </div>
+ <p class="muted" style="margin:8px 0">سيحسب النظام الرصيد الدفتري حتى التاريخ المحدد ويقارنه بالنقد الذي تم عده. حفظ الجرد لا ينشئ قيداً محاسبياً ولا يغيّر أرصدة الحسابات.</p>
+ <div class="tablewrap"><table><thead><tr><th>تاريخ الإغلاق</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody id="atlasCashAuditRows"></tbody></table></div>
 </div>
 <div class="head" style="margin-top:18px;flex-wrap:wrap"><h3>أرشيف الحركات المالية</h3><button class="btn gold" onclick="exportAtlasWalletArchive()">تصدير الأرشيف CSV</button></div>
 <div class="details" style="align-items:end">
@@ -2195,7 +2204,7 @@ const normalizedLoginAccounts = Object.fromEntries(
 
 const blank=()=>({
 orders:[],loads:[],customers:[],drivers:[],vehicles:[],
-inventory:[],inventoryMovements:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],fuelMovements:[],monthlyAudits:[],purchases:[],maintenance:[],spare_parts:[],concrete_returns:[],walletAccounts:[],walletTransactions:[],
+inventory:[],inventoryMovements:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],fuelMovements:[],monthlyAudits:[],cashboxAudits:[],purchases:[],maintenance:[],spare_parts:[],concrete_returns:[],walletAccounts:[],walletTransactions:[],
 nextOrder:ATLAS_BRANCH_ID === 'B' ? 1 : 744,nextLoad:1,nextInvNo:101,nextRecNo:501,lastSeenOrder:0
 });
 
@@ -2227,7 +2236,7 @@ function saveAtlasUiCache(){
 }
 loadData();
 
-['orders','loads','customers','drivers','vehicles','inventory','inventoryMovements','fuelMovements','monthlyAudits','invoices','receipts','expenses','employees','audit'].forEach(k=>{
+['orders','loads','customers','drivers','vehicles','inventory','inventoryMovements','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit'].forEach(k=>{
 if(!Array.isArray(data[k]))data[k]=[];
 });
 
@@ -2707,7 +2716,7 @@ data.mixes = mixesResult.data || [];
       });
       if (companyRow && companyRow.payload) {
         const shared = companyRow.payload;
-        ['inventory','inventoryMovements','fuelMovements','monthlyAudits','invoices','receipts','expenses','employees','audit']
+        ['inventory','inventoryMovements','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit']
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
@@ -3209,7 +3218,7 @@ async function save(){
           const userId = authData?.session?.user?.id;
           if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
           const payload = {
-            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], fuelMovements:data.fuelMovements||[], monthlyAudits:data.monthlyAudits||[], invoices:data.invoices, receipts:data.receipts,
+            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], fuelMovements:data.fuelMovements||[], monthlyAudits:data.monthlyAudits||[], cashboxAudits:data.cashboxAudits||[], invoices:data.invoices, receipts:data.receipts,
             expenses:data.expenses, employees:data.employees, audit:data.audit,
             nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
           };
@@ -3331,6 +3340,7 @@ function renderWallet(){
  const cashAccounts=accounts.filter(a=>a.account_type==='cash'&&a.is_active);
  const cashIds=new Set(cashAccounts.map(a=>String(a.id)));
  const todayKey=new Date().toISOString().slice(0,10);
+ if($('atlasCashAuditDate')&&!$('atlasCashAuditDate').value)$('atlasCashAuditDate').value=todayKey;
  const cashToday=txs.filter(t=>t.status==='posted'&&String(t.created_at||'').slice(0,10)===todayKey&&((t.to_account_id&&cashIds.has(String(t.to_account_id)))||(t.from_account_id&&cashIds.has(String(t.from_account_id)))));
  const cashIn=cashToday.filter(t=>t.to_account_id&&cashIds.has(String(t.to_account_id))).reduce((n,t)=>n+Number(t.amount||0),0);
  const cashOut=cashToday.filter(t=>t.from_account_id&&cashIds.has(String(t.from_account_id))).reduce((n,t)=>n+Number(t.amount||0),0);
@@ -3338,7 +3348,46 @@ function renderWallet(){
  const cashBox=$('atlasCashboxSummary');
  if(cashBox)cashBox.innerHTML=[['رصيد الصندوق الحالي',fmt(cashBalance)+' د.ع'],['وارد الصندوق اليوم',fmt(cashIn)+' د.ع'],['صرف الصندوق اليوم',fmt(cashOut)+' د.ع'],['صافي حركة اليوم',fmt(cashIn-cashOut)+' د.ع'],['عدد حسابات الصندوق',fmt(cashAccounts.length)]].map(x=>'<div class="detail">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
  renderWalletArchive();
+ renderAtlasCashboxAudits();
  renderWalletDetails();
+}
+function atlasCashboxExpectedBalance(accountId,day){
+ return (data.walletTransactions||[]).filter(t=>t.status==='posted'&&String(t.created_at||'').slice(0,10)<=day).reduce((sum,t)=>{
+  const n=Number(t.amount||0);
+  if(String(t.to_account_id||'')===String(accountId))sum+=n;
+  if(String(t.from_account_id||'')===String(accountId))sum-=n;
+  return sum;
+ },0);
+}
+function renderAtlasCashboxAudits(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const accounts=(data.walletAccounts||[]).filter(a=>a.account_type==='cash'&&a.is_active);
+ const select=$('atlasCashAuditAccount');
+ if(select){
+  const prior=select.value;
+  select.innerHTML='<option value="">اختر حساباً نقدياً</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');
+  if(accounts.some(a=>String(a.id)===prior))select.value=prior;
+ }
+ const body=$('atlasCashAuditRows');
+ if(body)body.innerHTML=(data.cashboxAudits||[]).slice().sort((a,b)=>String(b.day||'').localeCompare(String(a.day||''))||String(b.createdAt||'').localeCompare(String(a.createdAt||''))).map(a=>'<tr><td>'+esc(a.day)+'</td><td>'+esc(a.accountName)+'</td><td>'+fmt(a.expected)+' د.ع</td><td>'+fmt(a.actual)+' د.ع</td><td style="color:'+(Number(a.difference)<0?'#c0392b':Number(a.difference)>0?'#16834a':'inherit')+'">'+fmt(a.difference)+' د.ع</td><td>'+esc(a.user||'—')+'</td><td>'+esc(a.notes||'—')+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد عمليات جرد نقدي محفوظة</td></tr>';
+}
+async function createAtlasCashboxAudit(){
+ if(!['manager','accountant'].includes(currentRole)){toast('جرد الصندوق متاح للمدير والمحاسب فقط');return;}
+ const day=$('atlasCashAuditDate')?.value||'',accountId=$('atlasCashAuditAccount')?.value||'',actualRaw=$('atlasCashAuditActual')?.value;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(day)){toast('حدد تاريخ الجرد');return;}
+ const account=(data.walletAccounts||[]).find(a=>String(a.id)===String(accountId)&&a.account_type==='cash'&&a.is_active);
+ if(!account){toast('اختر حساب صندوق نقدي فعال');return;}
+ if(actualRaw===''||actualRaw===null||actualRaw===undefined||!Number.isFinite(Number(actualRaw))||Number(actualRaw)<0){toast('أدخل قيمة النقد الفعلي بشكل صحيح');return;}
+ const expected=Number(atlasCashboxExpectedBalance(accountId,day).toFixed(2)),actual=Number(Number(actualRaw).toFixed(2));
+ const row={id:'cash_audit_'+Date.now(),day,accountId:String(account.id),accountName:account.name,expected,actual,difference:Number((actual-expected).toFixed(2)),notes:$('atlasCashAuditNotes')?.value.trim()||'',user:currentUserName||'مستخدم النظام',createdAt:new Date().toISOString()};
+ if(!Array.isArray(data.cashboxAudits))data.cashboxAudits=[];
+ data.cashboxAudits.unshift(row);
+ await save();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;
+ if(window.atlasCentralSaveError){data.cashboxAudits=data.cashboxAudits.filter(x=>x.id!==row.id);toast('تعذر حفظ جرد الصندوق في قاعدة البيانات');return;}
+ if($('atlasCashAuditActual'))$('atlasCashAuditActual').value='';
+ if($('atlasCashAuditNotes'))$('atlasCashAuditNotes').value='';
+ renderAtlasCashboxAudits();
+ toast(row.difference===0?'تم حفظ الجرد: الرصيد مطابق':'تم حفظ الجرد مع تسجيل فرق '+fmt(row.difference)+' د.ع');
 }
 function atlasFilteredWalletTransactions(){
  const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
