@@ -2052,9 +2052,14 @@ body{display:block!important}
 <div class="panel">
 <div class="head"><h3>الورشة — ملف الآلية ومصاريفها</h3><button class="btn gold" onclick="printVehicleCostReport()">طباعة تقرير تكلفة الآليات</button></div>
 <div class="formgrid" style="padding:12px">
+<div class="field"><label>الفترة</label><select id="workshopPeriod" onchange="applyWorkshopPeriod()"><option value="month">الشهر الحالي</option><option value="year">السنة الحالية</option><option value="custom">فترة مخصصة</option></select></div>
+<div class="field"><label>من تاريخ</label><input id="workshopFrom" type="date" onchange="renderWorkshop()"></div>
+<div class="field"><label>إلى تاريخ</label><input id="workshopTo" type="date" onchange="renderWorkshop()"></div>
 <div class="field"><label>اختر الآلية</label><select id="workshopVehicle" onchange="renderWorkshop()"><option value="">كل الآليات</option></select></div>
 </div>
 <div id="workshopTotals" class="details"></div>
+<div class="tablewrap"><table><thead><tr><th>الآلية</th><th>الوقود</th><th>الصيانة المسجلة</th><th>قطع الغيار من سجل القطع</th><th>مصروفات آلية</th><th>الإجمالي المباشر</th><th>عدد السجلات</th></tr></thead><tbody id="workshopSummaryBody"></tbody></table></div>
+<p class="muted" style="line-height:1.8">يعرض التقرير المصروفات الموثقة المرتبطة صراحةً بالآلية. مشتريات الشركة العامة لا تُنسب إلى آلية تلقائياً. كلفة الصيانة وقطع الغيار معروضة منفصلة لتجنب احتساب القطع مرتين إذا كانت كلفة الصيانة تشملها. صرف المخزن المرتبط بالصيانة لا يدخل في الإجمالي المالي لعدم وجود سعر صرف موثوق محفوظ لكل حركة.</p>
 <div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>نوع السجل</th><th>الآلية</th><th>التفاصيل / السائق / الأمر</th><th>الكمية</th><th>الكلفة</th></tr></thead><tbody id="workshopBody"></tbody></table></div>
 </div>
 </section>
@@ -3437,33 +3442,41 @@ return a.length?a.map(fn).join(''):
 `<tr><td colspan="${n}" style="text-align:center;color:#93a7b3;padding:18px">لا توجد بيانات متاحة</td></tr>`;
 }
 
-function renderWorkshop(){
- const sel=$('workshopVehicle'),body=$('workshopBody'),totals=$('workshopTotals');
- if(!sel||!body||!totals)return;
- const selected=sel.value;
- const vehicles=data.vehicles||[];
- const current=selected?vehicles.filter(v=>String(v.name)===selected):vehicles;
- if(sel.options.length!==vehicles.length+1 || [...sel.options].some((o,i)=>i>0&&o.value!==String(vehicles[i-1].name))){
-  sel.innerHTML='<option value="">كل الآليات</option>'+vehicles.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>').join('');
-  sel.value=selected;
- }
- const records=[];
- const add=(type,label,vehicle,detail,qty,cost,date)=>{if(!selected||String(vehicle||'')===selected)records.push({type:label,vehicle:vehicle||'—',detail:detail||'—',qty:qty??'',cost:Number(cost)||0,date:date||''});};
- const normalizeVehicle=v=>String(v||'').trim().toLowerCase().replace(/[\sـ-]/g,'');
- const belongs=x=>{
-   const name=x.vehicle||x.asset||'';
-   const vehicle=(data.vehicles||[]).find(v=>(x.vehicle_id&&String(v.id)===String(x.vehicle_id))||normalizeVehicle(v.name)===normalizeVehicle(name));
-   return vehicle?String(vehicle.name):String(name||'');
- };
- (data.fuel||[]).forEach(x=>add('fuel','وقود / گاز',belongs(x),x.fuel_type,x.quantity,x.total||Number(x.quantity||0)*Number(x.unit_price||0),x.date));
- (data.maintenance||[]).forEach(x=>add('maintenance','صيانة',belongs(x),x.fault+' — '+(x.repair||''),'',x.cost,x.date));
- (data.purchases||[]).forEach(x=>add('purchases','مشتريات',belongs(x),x.item,x.quantity,x.total||Number(x.quantity||0)*Number(x.unit_price||0),x.date));
- (data.spare_parts||[]).forEach(x=>add('spare_parts','قطعة غيار',belongs(x),x.name+' '+(x.part_no||''),x.quantity,Number(x.quantity||0)*Number(x.unit_price||0),x.date));
- (data.expenses||[]).filter(x=>x.vehicle||x.vehicle_id).forEach(x=>add('expenses','مصروف آلية',belongs(x),x.title||x.notes,'',x.amount,x.date));
- const total=records.reduce((n,x)=>n+x.cost,0);
- totals.innerHTML='<div class="detail">عدد السجلات<strong>'+records.length+'</strong></div><div class="detail">إجمالي الوقود والصيانة والقطع<strong>'+fmt(total)+' د.ع</strong></div>';
- body.innerHTML=records.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>'<tr><td>'+esc(x.date||'—')+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.vehicle)+'</td><td>'+esc(x.detail)+'</td><td>'+esc(x.qty)+'</td><td>'+fmt(x.cost)+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد سجلات مرتبطة بالآليات المختارة بعد.</td></tr>';
+function applyWorkshopPeriod(){
+ const mode=$('workshopPeriod')?.value||'month',now=new Date(),pad=n=>String(n).padStart(2,'0');
+ const from=$('workshopFrom'),to=$('workshopTo');if(!from||!to)return;
+ if(mode==='month'){from.value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-01';to.value=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(new Date(now.getFullYear(),now.getMonth()+1,0).getDate());}
+ else if(mode==='year'){from.value=now.getFullYear()+'-01-01';to.value=now.getFullYear()+'-12-31';}
+ renderWorkshop();
 }
+function renderWorkshop(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const sel=$('workshopVehicle'),body=$('workshopBody'),totals=$('workshopTotals'),summaryBody=$('workshopSummaryBody');
+ if(!sel||!body||!totals)return;
+ const selected=sel.value,from=$('workshopFrom')?.value||'',to=$('workshopTo')?.value||'';
+ if(from&&to&&from>to){totals.innerHTML='<div class="detail">تنبيه<strong>تحقق من ترتيب التاريخ</strong></div>';body.innerHTML='';if(summaryBody)summaryBody.innerHTML='';return;}
+ const vehicles=data.vehicles||[];
+ if(sel.options.length!==vehicles.length+1||[...sel.options].some((o,i)=>i>0&&o.value!==String(vehicles[i-1].name))){
+  sel.innerHTML='<option value="">كل الآليات</option>'+vehicles.map(v=>'<option value="'+esc(v.name)+'">'+esc(v.name)+'</option>').join('');sel.value=selected;
+ }
+ const norm=v=>String(v||'').trim().toLowerCase().replace(/[\sـ-]/g,'');
+ const resolve=x=>{const name=x.vehicle||x.asset||'';const v=vehicles.find(v=>(x.vehicle_id&&String(v.id)===String(x.vehicle_id))||norm(v.name)===norm(name));return v?String(v.name):'';};
+ const inPeriod=date=>{const d=String(date||'').slice(0,10);return !!d&&(!from||d>=from)&&(!to||d<=to);};
+ const records=[];
+ const add=(x,type,detail,qty,cost)=>{const vehicle=resolve(x);if(!vehicle||!inPeriod(x.date)||(selected&&vehicle!==selected))return;records.push({type,vehicle,detail:detail||'—',qty:qty??'',cost:Number(cost)||0,date:x.date||'—'});};
+ (data.fuel||[]).forEach(x=>add(x,'وقود / كاز',x.fuel_type||x.notes,x.quantity,x.total!=null&&x.total!==''?x.total:Number(x.quantity||0)*Number(x.unit_price||0)));
+ (data.maintenance||[]).forEach(x=>add(x,'صيانة مسجلة',(x.fault||'')+' '+(x.repair||''),'',x.cost));
+ (data.spare_parts||[]).forEach(x=>add(x,'قطع غيار مسجلة',(x.name||'')+' '+(x.part_no||''),x.quantity,Number(x.quantity||0)*Number(x.unit_price||0)));
+ (data.expenses||[]).filter(x=>x.vehicle||x.vehicle_id).forEach(x=>add(x,'مصروف آلية',x.title||x.notes,'',x.amount));
+ const groups=new Map();records.forEach(r=>{if(!groups.has(r.vehicle))groups.set(r.vehicle,{fuel:0,maintenance:0,parts:0,expenses:0,total:0,count:0});const g=groups.get(r.vehicle);const k=r.type==='وقود / كاز'?'fuel':r.type==='صيانة مسجلة'?'maintenance':r.type==='قطع غيار مسجلة'?'parts':'expenses';g[k]+=r.cost;g.count++;});
+ groups.forEach(g=>g.total=g.fuel+g.maintenance+g.parts+g.expenses);
+ const summary=[...groups.entries()].sort((a,b)=>b[1].total-a[1].total);
+ const total=records.reduce((n,r)=>n+r.cost,0),sumBy=k=>summary.reduce((n,x)=>n+x[1][k],0);
+ totals.innerHTML='<div class="detail">عدد الحركات<strong>'+fmt(records.length)+'</strong></div><div class="detail">الوقود<strong>'+fmt(sumBy('fuel'))+' د.ع</strong></div><div class="detail">الصيانة المسجلة<strong>'+fmt(sumBy('maintenance'))+' د.ع</strong></div><div class="detail">قطع الغيار<strong>'+fmt(sumBy('parts'))+' د.ع</strong></div><div class="detail">مصروفات الآليات<strong>'+fmt(sumBy('expenses'))+' د.ع</strong></div><div class="detail">الإجمالي المباشر الموثق<strong>'+fmt(total)+' د.ع</strong></div>';
+ if(summaryBody)summaryBody.innerHTML=summary.map(([name,g])=>'<tr><td><b>'+esc(name)+'</b></td><td>'+fmt(g.fuel)+'</td><td>'+fmt(g.maintenance)+'</td><td>'+fmt(g.parts)+'</td><td>'+fmt(g.expenses)+'</td><td><b>'+fmt(g.total)+'</b></td><td>'+fmt(g.count)+'</td></tr>').join('')||'<tr><td colspan="7">لا توجد تكاليف موثقة مرتبطة بآليات خلال الفترة المحددة</td></tr>';
+ body.innerHTML=records.sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.vehicle)+'</td><td>'+esc(x.detail)+'</td><td>'+esc(x.qty)+'</td><td>'+fmt(x.cost)+'</td></tr>').join('')||'<tr><td colspan="6">لا توجد سجلات مرتبطة بالآليات المختارة خلال الفترة.</td></tr>';
+}
+
 function setAtlasMonthRange(fromId,toId,force=false){
  const fromEl=$(fromId),toEl=$(toId);
  if(!fromEl||!toEl)return;
@@ -7571,7 +7584,7 @@ function printFilteredOrdersReport(){
 }
 
 function printVehicleCostReport(){
- const from=$('reportFrom')?.value||'',to=$('reportTo')?.value||'';
+ const from=$('workshopFrom')?.value||'',to=$('workshopTo')?.value||'';
  if(from&&to&&from>to){toast('تاريخ البداية يجب أن يسبق النهاية');return;}
  const selected=$('workshopVehicle')?.value||'';
  const inPeriod=date=>{const d=String(date||'').slice(0,10);return (!from||d>=from)&&(!to||d<=to);};
@@ -7581,7 +7594,7 @@ function printVehicleCostReport(){
  const add=(x,type,detail,qty,cost)=>{if(!inPeriod(x.date))return;const vehicle=resolve(x);if(vehicle&&vehicles.some(v=>String(v.name)===vehicle))entries.push({vehicle,type,detail:detail||'—',date:x.date||'—',qty:qty??'',cost:Number(cost)||0});};
  (data.fuel||[]).forEach(x=>add(x,'وقود / گاز',x.fuel_type,x.quantity,x.total||Number(x.quantity||0)*Number(x.unit_price||0)));
  (data.maintenance||[]).forEach(x=>add(x,'صيانة وإصلاح',(x.fault||'')+' '+(x.repair||''),'',x.cost));
- (data.purchases||[]).forEach(x=>add(x,'مشتريات',x.item,x.quantity,x.total||Number(x.quantity||0)*Number(x.unit_price||0)));
+ // لا تُنسب المشتريات العامة إلى آلية دون حقل ربط صريح.
  (data.spare_parts||[]).forEach(x=>add(x,'قطع غيار',(x.name||'')+' '+(x.part_no||''),x.quantity,Number(x.quantity||0)*Number(x.unit_price||0)));
  (data.expenses||[]).filter(x=>x.vehicle||x.vehicle_id).forEach(x=>add(x,'مصروف آلية',x.title||x.notes,'',x.amount));
  (data.loads||[]).forEach(load=>{
