@@ -1830,6 +1830,7 @@ body{display:block!important}
   <div class="atlas-shortcuts"><span>الوصول السريع</span><button type="button" onclick="navigate('orders')">أوامر التجهيز　↗</button><button type="button" onclick="navigate('reports')">التقارير　↗</button><button type="button" onclick="navigate('receipts')">سندات القبض　↗</button></div>
  </div>
  <div class="atlas-weekly-production"><div class="atlas-weekly-head"><div><b>حركة الإنتاج اليومية</b><small>آخر 7 أيام — حسب تاريخ الحمولات المسجلة</small></div><strong id="execWeekTotal">0 م³</strong></div><div id="execWeeklyBars" class="atlas-weekly-bars" aria-label="مخطط الإنتاج اليومي"></div></div>
+ <div id="atlasBranchPerformance" class="atlas-branch-performance"><div class="atlas-weekly-head"><div><b>مقارنة أداء المعملين A وB</b><small>إنتاج الحمولات المسجلة خلال الشهر المحدد</small></div><strong id="atlasBranchTotal">0 م³</strong></div><div class="atlas-branch-grid"><div class="atlas-branch-card"><div><b>معمل A</b><strong id="atlasBranchAQty">0 م³</strong></div><div class="atlas-branch-track"><i id="atlasBranchABar"></i></div><small id="atlasBranchADetail">0 حمولة</small></div><div class="atlas-branch-card"><div><b>معمل B</b><strong id="atlasBranchBQty">0 م³</strong></div><div class="atlas-branch-track"><i id="atlasBranchBBar"></i></div><small id="atlasBranchBDetail">0 حمولة</small></div></div></div>
  <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div id="atlasLedgerDetails" class="atlas-ledger-details"><p>تفاصيل أوامر التجهيز والحمولات والقبوضات تظهر بعد اختيار العميل.</p></div></div>
  <div class="atlas-followup-panel"><div class="atlas-followup-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة المتبقية من قيمة الكميات المجهزة فعلياً بعد القبوضات المرتبطة</small></div><span id="atlasReceivableCount">0 عميل</span></div><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض المرتبط</th><th>المستحق</th></tr></thead><tbody id="atlasReceivableRows"><tr><td colspan="4">لا توجد مستحقات حالياً</td></tr></tbody></table></div></div>
  <div class="atlas-monthly-panel"><div class="atlas-followup-head"><div><b>الملخص المالي الشهري</b><small id="atlasMonthlyLabel">الشهر الحالي</small></div><label class="atlas-month-picker-label" for="atlasMonthlyPeriod">اختيار الشهر <input id="atlasMonthlyPeriod" type="month" onchange="render()"></label></div><div class="atlas-monthly-grid"><div><small>قيمة التجهيز خلال الشهر</small><strong id="atlasMonthSales">0</strong></div><div><small>القبوضات خلال الشهر</small><strong id="atlasMonthReceipts">0</strong></div><div><small>قبوضات غير مرتبطة</small><strong id="atlasMonthUnlinked">0</strong></div><div><small>المصروفات خلال الشهر</small><strong id="atlasMonthExpenses">0</strong></div><div><small>صافي الحركة النقدية</small><strong id="atlasMonthNet">0</strong></div></div></div>
@@ -4132,6 +4133,21 @@ if(monthlyRows){
  execSet('atlasMonthlyReceived',fmt(totals.received)+' د.ع');
  execSet('atlasMonthlyExpenses',fmt(totals.expenses)+' د.ع');
  execSet('atlasMonthlyNet',fmt(totals.received-totals.expenses)+' د.ع');
+}
+const branchPanel=$('atlasBranchPerformance');
+if(branchPanel){
+ const branchLoads=(data.loads||[]).filter(l=>String(l.date||'').slice(0,7)===atlasMonthKey);
+ const branchA=branchLoads.filter(l=>!isBBranchLoad(l));
+ const branchB=branchLoads.filter(l=>isBBranchLoad(l));
+ const qtyA=branchA.reduce((n,l)=>n+(Number(l.qty)||0),0);
+ const qtyB=branchB.reduce((n,l)=>n+(Number(l.qty)||0),0);
+ const maxBranch=Math.max(1,qtyA,qtyB),totalBranch=qtyA+qtyB;
+ execSet('atlasBranchTotal',fmt(totalBranch)+' م³');
+ execSet('atlasBranchAQty',fmt(qtyA)+' م³');execSet('atlasBranchBQty',fmt(qtyB)+' م³');
+ execSet('atlasBranchADetail',fmt(branchA.length)+' حمولة');execSet('atlasBranchBDetail',fmt(branchB.length)+' حمولة');
+ const barA=$('atlasBranchABar'),barB=$('atlasBranchBBar');
+ if(barA)barA.style.width=(qtyA/maxBranch*100)+'%';
+ if(barB)barB.style.width=(qtyB/maxBranch*100)+'%';
 }
 const weeklyBars=$('execWeeklyBars');
 if(weeklyBars){
@@ -10602,4 +10618,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--atlas-green);box-shad
 .head{gap:10px}.head h3{font-weight:850;color:#1b4934}.muted,.sub{color:var(--atlas-muted)}.atlas-quickbar{z-index:35}
 @media(max-width:760px){.top{padding:10px 12px;gap:8px;align-items:flex-start}.top h2{font-size:18px}.top .actions{gap:6px;flex-wrap:wrap}.main{padding-left:10px;padding-right:10px}.panel{padding:12px}.details{gap:9px}.details>.field{min-width:min(100%,145px)}.tablewrap{border-radius:10px}.tablewrap th,.tablewrap td{padding:8px 7px;font-size:12px}.stats{gap:8px}.stat{padding:11px 9px}.atlas-executive-grid{gap:9px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
+#dashboard .atlas-branch-performance{background:#fff;border:1px solid #dbe5e9;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 4px 14px rgba(15,35,55,.045)}
+#dashboard .atlas-branch-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+#dashboard .atlas-branch-card{background:#f8fafc;border:1px solid #e5ebf0;border-radius:11px;padding:12px;min-width:0}
+#dashboard .atlas-branch-card>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#34495e;font-size:12px}
+#dashboard .atlas-branch-card strong{color:#176b50;font-size:15px}
+#dashboard .atlas-branch-card:nth-child(2) strong{color:#16813a}
+#dashboard .atlas-branch-track{height:9px;background:#e7edf1;border-radius:20px;overflow:hidden;margin:12px 0 7px}
+#dashboard .atlas-branch-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0f766e,#20a477);border-radius:20px;transition:width .25s}
+#dashboard .atlas-branch-card:nth-child(2) .atlas-branch-track i{background:linear-gradient(90deg,#16813a,#52b76b)}
+#dashboard .atlas-branch-card small{color:#718096;font-size:10px}
+@media(max-width:560px){#dashboard .atlas-branch-grid{grid-template-columns:1fr}}
 </style>
