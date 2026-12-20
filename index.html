@@ -5793,7 +5793,7 @@ function renderMonthlySystemAudit(){
  const monthEl=$('monthlyAuditMonth');if(monthEl&&!monthEl.dataset.bound){monthEl.addEventListener('change',()=>renderMonthlySystemAudit());monthEl.dataset.bound='1';}
  const stockBody=$('monthlyAuditInventoryBody');if(stockBody&&!stockBody.dataset.bound){stockBody.addEventListener('input',e=>{const input=e.target.closest('[data-audit-stock]');if(!input)return;const id=input.dataset.auditStock,item=snap.inventory.find(x=>x.id===id),cell=stockBody.querySelector('[data-audit-diff="'+CSS.escape(id)+'"]');if(cell&&item){const diff=Number(input.value)-item.book;cell.textContent=input.value===''?'—':fmt(diff)+' '+(diff>0?'زيادة':diff<0?'عجز':'مطابق');}});stockBody.dataset.bound='1';}
 }
-async function atlasDailySystemAuditSnapshot(day){
+function atlasDailySystemAuditSnapshot(day){
  const rowsFor=rows=>(Array.isArray(rows)?rows:[]).filter(x=>String(x.date||x.created_at||x.createdAt||x.timestamp||'').slice(0,10)===day);
  const sum=(rows,...keys)=>rows.reduce((n,x)=>n+Number(keys.map(k=>x[k]).find(v=>v!==undefined&&v!==null&&v!=='')||0),0);
  const groups=[
@@ -5818,7 +5818,7 @@ async function createDailySystemAudit(){
  if($('atlasDailySystemAuditNotes'))$('atlasDailySystemAuditNotes').value='';
  renderMonthlySystemAudit();toast('تم حفظ الجرد اليومي الشامل بنجاح دون تعديل الأرصدة أو الحركات');
 }
-function createMonthlySystemAudit(){
+async function createMonthlySystemAudit(){
  if(!['manager','accountant'].includes(currentRole)){toast('الجرد الشهري متاح للمدير والمحاسب فقط');return;}
  const month=$('monthlyAuditMonth')?.value||'';if(!/^\d{4}-\d{2}$/.test(month)){toast('اختر شهر الجرد');return;}
  const snapshot=atlasMonthlyAuditSnapshot(month),physical=[];
