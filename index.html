@@ -3355,7 +3355,7 @@ function exportAtlasWalletArchive(){
  const types={income:'وارد / إيراد',expense:'صرف / مصروف',deposit:'إيداع',withdrawal:'سحب',transfer:'تحويل',adjustment:'تسوية'};
  const rows=atlasFilteredWalletTransactions();
  const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
- const csv='\\uFEFF'+[['رقم الحركة','التاريخ','النوع','من حساب','إلى حساب','المبلغ بالدينار','البيان','الرقم المرجعي','الحالة'],...rows.map(t=>[t.transaction_no,t.created_at,types[t.transaction_type]||t.transaction_type,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.amount,t.description,t.reference_no,t.status])].map(r=>r.map(cell).join(',')).join('\\r\\n');
+ const csv='\uFEFF'+[['رقم الحركة','التاريخ','النوع','من حساب','إلى حساب','المبلغ بالدينار','البيان','الرقم المرجعي','الحالة'],...rows.map(t=>[t.transaction_no,t.created_at,types[t.transaction_type]||t.transaction_type,names[String(t.from_account_id)]||'',names[String(t.to_account_id)]||'',t.amount,t.description,t.reference_no,t.status])].map(r=>r.map(cell).join(',')).join('\r\n');
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='ATLAS-Financial-Archive-'+new Date().toISOString().slice(0,10)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  toast('تم تجهيز أرشيف الحركات المالية المحدد');
