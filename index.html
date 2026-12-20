@@ -1954,6 +1954,15 @@ body{display:block!important}
  <div class="field"><label for="atlasWalletFrom">من تاريخ</label><input id="atlasWalletFrom" type="date" onchange="renderWalletArchive()"></div>
  <div class="field"><label for="atlasWalletTo">إلى تاريخ</label><input id="atlasWalletTo" type="date" onchange="renderWalletArchive()"></div>
 </div>
+<div class="head" style="margin-top:18px;flex-wrap:wrap"><h3>كشف حساب الصندوق / الحساب</h3><span class="muted">رصيد افتتاحي + وارد + صرف + تحويلات + رصيد ختامي</span></div>
+<div class="details" style="align-items:end">
+ <div class="field"><label for="atlasLedgerAccount">الحساب</label><select id="atlasLedgerAccount" onchange="renderAtlasWalletStatement()"><option value="">اختر الحساب</option></select></div>
+ <div class="field"><label for="atlasLedgerFrom">من تاريخ</label><input id="atlasLedgerFrom" type="date" onchange="renderAtlasWalletStatement()"></div>
+ <div class="field"><label for="atlasLedgerTo">إلى تاريخ</label><input id="atlasLedgerTo" type="date" onchange="renderAtlasWalletStatement()"></div>
+ <div class="actions"><button class="btn gold" type="button" onclick="exportAtlasWalletStatement()">تصدير الكشف CSV</button><button class="btn" type="button" onclick="printAtlasWalletStatement()">طباعة الكشف</button></div>
+</div>
+<div id="atlasLedgerSummary" class="details" style="margin:10px 0"></div>
+<div class="tablewrap"><table><thead><tr><th>التاريخ</th><th>رقم الحركة</th><th>البيان / المرجع</th><th>نوع الحركة</th><th>وارد</th><th>صرف</th><th>الرصيد بعد الحركة</th></tr></thead><tbody id="atlasLedgerRows"></tbody></table></div>
 <div class="head" style="margin-top:16px;flex-wrap:wrap">
 <h3>الحسابات والمحافظ</h3>
 <div class="actions"><button class="btn primary" onclick="openWalletTransaction()">＋ حركة مالية</button><button class="btn gold" onclick="openWalletAccount()">＋ إضافة حساب</button></div>
@@ -3345,6 +3354,7 @@ function renderWallet(){
  if(cashBox)cashBox.innerHTML=[['رصيد الصندوق الحالي',fmt(cashBalance)+' د.ع'],['وارد الصندوق اليوم',fmt(cashIn)+' د.ع'],['صرف الصندوق اليوم',fmt(cashOut)+' د.ع'],['صافي حركة اليوم',fmt(cashIn-cashOut)+' د.ع'],['عدد حسابات الصندوق',fmt(cashAccounts.length)]].map(x=>'<div class="detail">'+x[0]+'<strong>'+x[1]+'</strong></div>').join('');
  renderWalletArchive();
  renderAtlasCashboxAudits();
+ renderAtlasWalletStatement();
  renderWalletDetails();
 }
 function atlasCashboxExpectedBalance(accountId,day){
@@ -3411,6 +3421,52 @@ async function createAtlasCashboxAudit(){
  if($('atlasCashAuditNotes'))$('atlasCashAuditNotes').value='';
  renderAtlasCashboxAudits();
  toast(row.difference===0?'تم حفظ الجرد: الرصيد مطابق':'تم حفظ الجرد مع تسجيل فرق '+fmt(row.difference)+' د.ع');
+}
+function atlasWalletStatementData(){
+ const accountId=String($('atlasLedgerAccount')?.value||''),from=$('atlasLedgerFrom')?.value||'',to=$('atlasLedgerTo')?.value||'';
+ if(!accountId)return {rows:[],opening:0,incoming:0,outgoing:0,closing:0};
+ const all=(data.walletTransactions||[]).filter(t=>t.status==='posted').slice().sort((a,b)=>String(a.created_at||'').localeCompare(String(b.created_at||'')));
+ const impact=t=>{const n=Number(t.amount||0);return String(t.to_account_id||'')===accountId?n:String(t.from_account_id||'')===accountId?-n:0;};
+ const opening=all.filter(t=>String(t.created_at||'').slice(0,10)<from).reduce((s,t)=>s+impact(t),0);
+ const rows=all.filter(t=>{const day=String(t.created_at||'').slice(0,10);return impact(t)!==0&&(!from||day>=from)&&(!to||day<=to);});
+ let balance=opening,incoming=0,outgoing=0;
+ const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
+ const types={income:'وارد / إيراد',expense:'صرف / مصروف',deposit:'إيداع',withdrawal:'سحب',transfer:'تحويل',adjustment:'تسوية'};
+ const details=rows.map(t=>{
+  const delta=impact(t),inValue=delta>0?delta:0,outValue=delta<0?-delta:0;
+  incoming+=inValue;outgoing+=outValue;balance+=delta;
+  const fromName=names[String(t.from_account_id)]||'',toName=names[String(t.to_account_id)]||'';
+  const side=t.transaction_type==='transfer'?'تحويل '+(delta>0?'وارد من ':'صادر إلى ')+(delta>0?fromName:toName):(types[t.transaction_type]||t.transaction_type);
+  return {...t,side,inValue,outValue,balance,accountText:[fromName,toName].filter(Boolean).join(' ← ')};
+ });
+ return {rows:details,opening,incoming,outgoing,closing:balance,accountId,from,to};
+}
+function renderAtlasWalletStatement(){
+ const select=$('atlasLedgerAccount');if(!select)return;
+ const accounts=(data.walletAccounts||[]).filter(a=>a.is_active),prior=select.value;
+ select.innerHTML='<option value="">اختر الحساب</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+'</option>').join('');
+ if(accounts.some(a=>String(a.id)===prior))select.value=prior;
+ if(!select.value&&accounts.length)select.value=accounts.find(a=>a.account_type==='cash')?.id||accounts[0].id;
+ const from=$('atlasLedgerFrom'),to=$('atlasLedgerTo'),today=new Date().toISOString().slice(0,10);
+ if(from&&!from.value)from.value=today.slice(0,7)+'-01';if(to&&!to.value)to.value=today;
+ const d=atlasWalletStatementData(),summary=$('atlasLedgerSummary'),body=$('atlasLedgerRows');
+ if(summary)summary.innerHTML=[['الرصيد الافتتاحي',d.opening],['إجمالي الوارد',d.incoming],['إجمالي الصرف',d.outgoing],['الرصيد الختامي',d.closing]].map(x=>'<div class="detail">'+x[0]+'<strong>'+fmt(x[1])+' د.ع</strong></div>').join('');
+ if(body)body.innerHTML=d.rows.map(t=>'<tr><td>'+esc(String(t.created_at||'').replace('T',' ').slice(0,16))+'</td><td>'+esc(t.transaction_no||'—')+'</td><td>'+esc(t.description||'—')+(t.reference_no?'<small style="display:block">مرجع: '+esc(t.reference_no)+'</small>':'')+'</td><td>'+esc(t.side)+'</td><td>'+fmt(t.inValue)+'</td><td>'+fmt(t.outValue)+'</td><td><strong>'+fmt(t.balance)+' د.ع</strong></td></tr>').join('')||'<tr><td colspan="7">لا توجد حركات لهذا الحساب ضمن الفترة المحددة</td></tr>';
+}
+function exportAtlasWalletStatement(){
+ if(!['manager','accountant'].includes(currentRole))return;
+ const d=atlasWalletStatementData(),account=(data.walletAccounts||[]).find(a=>String(a.id)===d.accountId);
+ const cell=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+ const rows=[['كشف حساب أطلس',account?.name||'','من',d.from,'إلى',d.to],['التاريخ','رقم الحركة','البيان','النوع','وارد','صرف','الرصيد'],...d.rows.map(t=>[t.created_at,t.transaction_no,t.description,t.side,t.inValue,t.outValue,t.balance]),['الرصيد الافتتاحي','','','','','',''+d.opening],['الإجمالي','','','',d.incoming,d.outgoing,d.closing]];
+ const csv='\uFEFF'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='ATLAS-Account-Statement-'+(account?.name||'account')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function printAtlasWalletStatement(){
+ const d=atlasWalletStatementData(),account=(data.walletAccounts||[]).find(a=>String(a.id)===d.accountId);if(!account){toast('اختر الحساب أولاً');return;}
+ const rows=d.rows.map(t=>'<tr><td>'+esc(t.created_at||'')+'</td><td>'+esc(t.transaction_no||'—')+'</td><td>'+esc(t.description||'—')+'</td><td>'+esc(t.side)+'</td><td>'+fmt(t.inValue)+'</td><td>'+fmt(t.outValue)+'</td><td>'+fmt(t.balance)+'</td></tr>').join('');
+ const w=window.open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة للطباعة');return;}
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>كشف حساب أطلس</title><style>@page{size:A4 landscape;margin:10mm}body{font:12px Tahoma,Arial}h2{text-align:center}table{width:100%;border-collapse:collapse}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#eee}</style><h2>اطلس للكونكريت — كشف حساب</h2><p>الحساب: '+esc(account.name)+' | الفترة: '+esc(d.from)+' إلى '+esc(d.to)+'</p><p>الرصيد الافتتاحي: '+fmt(d.opening)+' د.ع | الوارد: '+fmt(d.incoming)+' د.ع | الصرف: '+fmt(d.outgoing)+' د.ع | الختامي: '+fmt(d.closing)+' د.ع</p><table><thead><tr><th>التاريخ</th><th>رقم الحركة</th><th>البيان</th><th>النوع</th><th>وارد</th><th>صرف</th><th>الرصيد</th></tr></thead><tbody>'+rows+'</tbody></table><script>window.onload=()=>window.print()<\\/script></html>');
+ w.document.close();
 }
 function atlasFilteredWalletTransactions(){
  const names=Object.fromEntries((data.walletAccounts||[]).map(a=>[String(a.id),a.name]));
