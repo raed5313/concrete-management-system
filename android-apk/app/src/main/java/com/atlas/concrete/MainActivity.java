@@ -36,8 +36,13 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void printPage() {
+            printPage("A4");
+        }
+
+        @JavascriptInterface
+        public void printPage(String requestedPaper) {
             runOnUiThread(() -> {
-                if (sourceView == null || sourceView != webView && sourceView != popupWebView) {
+                if (sourceView == null || (sourceView != webView && sourceView != popupWebView)) {
                     Toast.makeText(MainActivity.this, "تعذر تحديد صفحة الوصل للطباعة", Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -49,37 +54,43 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "صفحة الطباعة غير معتمدة", Toast.LENGTH_LONG).show();
                     return;
                 }
-
-                Toast.makeText(MainActivity.this, "تم استلام طلب الطباعة، جارٍ تجهيز الوصل...", Toast.LENGTH_SHORT).show();
-                // Give document.write() content time to finish layout before creating the print adapter.
-                sourceView.postDelayed(() -> {
-                    if (sourceView != webView && sourceView != popupWebView) return;
-                    try {
-                        PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
-                        if (printManager == null) {
-                            Toast.makeText(MainActivity.this, "خدمة الطباعة غير متاحة على الجهاز", Toast.LENGTH_LONG).show();
-                            return;
-                        }
-                        sourceView.requestFocus();
-                        sourceView.setFocusable(true);
-                        sourceView.setFocusableInTouchMode(true);
-                        sourceView.requestFocusFromTouch();
-                        PrintAttributes attributes = new PrintAttributes.Builder()
-                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                            .build();
-                        atlasPrintRequested = true;
-                        printManager.print(
-                            "ATLAS - Receipt",
-                            sourceView.createPrintDocumentAdapter("ATLAS - Receipt"),
-                            attributes
-                        );
-                        Toast.makeText(MainActivity.this, "تم فتح نافذة الطباعة", Toast.LENGTH_SHORT).show();
-                    } catch (RuntimeException error) {
-                        android.util.Log.e("ATLAS_PRINT", "Unable to start WebView printing", error);
-                        Toast.makeText(MainActivity.this, "تعذر تشغيل الطباعة: " + error.getMessage(), Toast.LENGTH_LONG).show();
-                    }
-                }, 1000);
+                Toast.makeText(MainActivity.this, "تم استلام طلب الطباعة، جارٍ تجهيز المستند...", Toast.LENGTH_SHORT).show();
+                sourceView.postDelayed(() -> startNativePrint(sourceView, requestedPaper), 1400);
             });
+        }
+    }
+
+    private void startNativePrint(WebView sourceView, String requestedPaper) {
+        if (sourceView == null || (sourceView != webView && sourceView != popupWebView)) return;
+        try {
+            PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+            if (printManager == null) {
+                Toast.makeText(this, "خدمة الطباعة غير متاحة على الجهاز", Toast.LENGTH_LONG).show();
+                return;
+            }
+            sourceView.requestFocus();
+            sourceView.setFocusable(true);
+            sourceView.setFocusableInTouchMode(true);
+            sourceView.requestFocusFromTouch();
+
+            boolean useA5 = requestedPaper != null && requestedPaper.toUpperCase().contains("A5");
+            PrintAttributes.MediaSize media = useA5
+                ? PrintAttributes.MediaSize.ISO_A5
+                : PrintAttributes.MediaSize.ISO_A4;
+            PrintAttributes attributes = new PrintAttributes.Builder()
+                .setMediaSize(media)
+                .setResolution(new PrintAttributes.Resolution("atlas_print", "ATLAS Print", 300, 300))
+                .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                .build();
+
+            atlasPrintRequested = true;
+            String jobName = useA5 ? "ATLAS - Receipt A5" : "ATLAS - Report A4";
+            printManager.print(jobName, sourceView.createPrintDocumentAdapter(jobName), attributes);
+            Toast.makeText(this, "تم فتح نافذة الطباعة", Toast.LENGTH_SHORT).show();
+        } catch (RuntimeException error) {
+            atlasPrintRequested = false;
+            android.util.Log.e("ATLAS_PRINT", "Unable to start WebView printing", error);
+            Toast.makeText(this, "تعذر تشغيل الطباعة: " + error.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -88,7 +99,7 @@ public class MainActivity extends Activity {
             view.addJavascriptInterface(new AtlasPrintBridge(view), "AtlasNativePrint");
             view.evaluateJavascript(
                 "(function(){" +
-                "window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};" +
+                "window.print=function(){if(window.AtlasNativePrint){var html=document.documentElement?document.documentElement.outerHTML:"";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);window.AtlasNativePrint.printPage(match?match[1]:"A4");}};" +
                 (view != webView ? "window.close=function(){window.__atlasPrintCloseRequested=true;};" : "") +
                 "if(window===window.top&&!window.__atlasPrintPopupHook){" +
                 "window.__atlasPrintPopupHook=true;" +
