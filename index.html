@@ -2855,7 +2855,7 @@ async function initSystem(){
       if(vehiclesResult.error) throw new Error('الآليات: ' + (vehiclesResult.error.message || vehiclesResult.error.code || 'تعذر الاستعلام'));
 if(mixesResult.error) throw new Error('الخلطات: ' + (mixesResult.error.message || mixesResult.error.code || 'تعذر الاستعلام'));
 
-      const freshOrders = (ordersResult.data || []).map(x => ({
+      const freshOrders = (ordersResult.data || []).filter(x => String(x.status || '').trim() !== 'ملغي الإرسال').map(x => ({
         id:x.id,
         no:x.order_no,
         customer:x.customer,
