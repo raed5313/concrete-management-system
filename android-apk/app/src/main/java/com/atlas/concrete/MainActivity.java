@@ -7,6 +7,7 @@ import android.content.Context;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.Toast;
 import android.webkit.CookieManager;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -35,22 +36,43 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void printPage() {
             runOnUiThread(() -> {
-                if (sourceView == null || sourceView != webView && sourceView != popupWebView) return;
+                if (sourceView == null || sourceView != webView && sourceView != popupWebView) {
+                    Toast.makeText(MainActivity.this, "تعذر تحديد صفحة الوصل للطباعة", Toast.LENGTH_LONG).show();
+                    return;
+                }
                 String pageUrl = sourceView.getUrl();
                 String hostUrl = webView == null ? null : webView.getUrl();
                 boolean trustedPage = pageUrl != null && pageUrl.startsWith("https://raed5313.github.io/");
                 boolean trustedPopup = sourceView == popupWebView && hostUrl != null && hostUrl.startsWith("https://raed5313.github.io/");
-                if (!trustedPage && !trustedPopup) return;
-                PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
-                if (printManager == null) return;
-                PrintAttributes attributes = new PrintAttributes.Builder()
-                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
-                    .build();
-                printManager.print(
-                    "ATLAS",
-                    sourceView.createPrintDocumentAdapter("ATLAS"),
-                    attributes
-                );
+                if (!trustedPage && !trustedPopup) {
+                    Toast.makeText(MainActivity.this, "صفحة الطباعة غير معتمدة", Toast.LENGTH_LONG).show();
+                    return;
+                }
+
+                // document.write() receipts can call print before WebView has completed
+                // layout. Wait for the popup to render before creating its print adapter.
+                sourceView.postDelayed(() -> {
+                    if (sourceView != webView && sourceView != popupWebView) return;
+                    try {
+                        PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                        if (printManager == null) {
+                            Toast.makeText(MainActivity.this, "خدمة الطباعة غير متاحة على الجهاز", Toast.LENGTH_LONG).show();
+                            return;
+                        }
+                        sourceView.requestFocus();
+                        PrintAttributes attributes = new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .build();
+                        printManager.print(
+                            "ATLAS - Receipt",
+                            sourceView.createPrintDocumentAdapter("ATLAS - Receipt"),
+                            attributes
+                        );
+                    } catch (RuntimeException error) {
+                        android.util.Log.e("ATLAS_PRINT", "Unable to start WebView printing", error);
+                        Toast.makeText(MainActivity.this, "تعذر تشغيل الطباعة: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                    }
+                }, 1000);
             });
         }
     }
