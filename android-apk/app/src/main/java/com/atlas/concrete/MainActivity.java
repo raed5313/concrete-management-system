@@ -25,6 +25,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private WebView popupWebView;
     private FrameLayout rootLayout;
+    private boolean atlasPrintRequested = false;
 
     public class AtlasPrintBridge {
         private final WebView sourceView;
@@ -49,8 +50,8 @@ public class MainActivity extends Activity {
                     return;
                 }
 
-                // document.write() receipts can call print before WebView has completed
-                // layout. Wait for the popup to render before creating its print adapter.
+                Toast.makeText(MainActivity.this, "تم استلام طلب الطباعة، جارٍ تجهيز الوصل...", Toast.LENGTH_SHORT).show();
+                // Give document.write() content time to finish layout before creating the print adapter.
                 sourceView.postDelayed(() -> {
                     if (sourceView != webView && sourceView != popupWebView) return;
                     try {
@@ -60,14 +61,19 @@ public class MainActivity extends Activity {
                             return;
                         }
                         sourceView.requestFocus();
+                        sourceView.setFocusable(true);
+                        sourceView.setFocusableInTouchMode(true);
+                        sourceView.requestFocusFromTouch();
                         PrintAttributes attributes = new PrintAttributes.Builder()
                             .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
                             .build();
+                        atlasPrintRequested = true;
                         printManager.print(
                             "ATLAS - Receipt",
                             sourceView.createPrintDocumentAdapter("ATLAS - Receipt"),
                             attributes
                         );
+                        Toast.makeText(MainActivity.this, "تم فتح نافذة الطباعة", Toast.LENGTH_SHORT).show();
                     } catch (RuntimeException error) {
                         android.util.Log.e("ATLAS_PRINT", "Unable to start WebView printing", error);
                         Toast.makeText(MainActivity.this, "تعذر تشغيل الطباعة: " + error.getMessage(), Toast.LENGTH_LONG).show();
@@ -89,11 +95,10 @@ public class MainActivity extends Activity {
                 "var openWindow=window.open;" +
                 "window.open=function(){" +
                 "var child=openWindow.apply(window,arguments);if(!child)return child;" +
-                "try{var doc=child.document;var originalWrite=doc.write.bind(doc);" +
-                "doc.write=function(){var html=Array.prototype.join.call(arguments,'');" +
-                "var bridge='<script>window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};window.close=function(){window.__atlasPrintCloseRequested=true;};<\\/script>';" +
-                "if(/<head[^>]*>/i.test(html))html=html.replace(/(<head[^>]*>)/i,'$1'+bridge);else html=bridge+html;" +
-                "return originalWrite(html);};}catch(e){}return child;};}" +
+                "try{" +
+                "child.print=function(){if(child.AtlasNativePrint){child.AtlasNativePrint.printPage();}};" +
+                "child.close=function(){child.__atlasPrintCloseRequested=true;};" +
+                "}catch(e){}return child;};}" +
                 "})();",
                 null
             );
@@ -102,6 +107,8 @@ public class MainActivity extends Activity {
 
     private void closePopupWindow(WebView window) {
         if (popupWebView == null || window != popupWebView) return;
+        // Keep the receipt WebView alive while Android Print Framework reads its content.
+        if (atlasPrintRequested) return;
         rootLayout.removeView(popupWebView);
         popupWebView.stopLoading();
         popupWebView.destroy();
@@ -228,6 +235,7 @@ public class MainActivity extends Activity {
     @Override
     public void onBackPressed() {
         if (popupWebView != null) {
+            atlasPrintRequested = false;
             closePopupWindow(popupWebView);
             return;
         }
