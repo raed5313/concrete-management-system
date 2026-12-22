@@ -3404,6 +3404,8 @@ async function sendOrderToB(orderNo,orderId){
   });
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.error||"تعذر إرسال الأمر");
+  const localOrder=(data.orders||[]).find(x=>String(x.id)===String(orderId)||String(x.no)===String(orderNo));if(localOrder)localOrder.sentToB=true;
+  render();
   toast("تم إرسال الأمر "+orderNo+" إلى B مع "+(result.imported_loads??0)+" حمولة");
  }catch(err){
   console.error("ATLAS branch transfer:",err);
