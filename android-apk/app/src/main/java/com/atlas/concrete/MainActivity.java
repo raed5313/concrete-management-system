@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
             view.addJavascriptInterface(new AtlasPrintBridge(view), "AtlasNativePrint");
             view.evaluateJavascript(
                 "(function(){" +
-                "window.print=function(){if(window.AtlasNativePrint){var html=document.documentElement?document.documentElement.outerHTML:\"\\";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);window.AtlasNativePrint.printPage(match?match[1]:\"A4\");}};" +
+                "window.print=function(){if(window.AtlasNativePrint){var html=document.documentElement?document.documentElement.outerHTML:\"\";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);window.AtlasNativePrint.printPage(match?match[1]:\"A4\");}};" +
                 (view != webView ? "window.close=function(){window.__atlasPrintCloseRequested=true;};" : "") +
                 "if(window===window.top&&!window.__atlasPrintPopupHook){" +
                 "window.__atlasPrintPopupHook=true;" +
