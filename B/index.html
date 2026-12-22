@@ -2864,7 +2864,7 @@ async function initSystem(){
       if(vehiclesResult.error) throw new Error('الآليات: ' + (vehiclesResult.error.message || vehiclesResult.error.code || 'تعذر الاستعلام'));
 if(mixesResult.error) throw new Error('الخلطات: ' + (mixesResult.error.message || mixesResult.error.code || 'تعذر الاستعلام'));
 
-      const freshOrders = (ordersResult.data || []).map(x => ({
+      const freshOrders = (ordersResult.data || []).filter(x => String(x.status || '').trim() !== 'ملغي الإرسال').map(x => ({
         id:x.id,
         no:x.order_no,
         customer:x.customer,
@@ -3413,6 +3413,8 @@ async function sendOrderToB(orderNo,orderId){
   });
   const result=await response.json();
   if(!response.ok||!result.success)throw new Error(result.error||"تعذر إرسال الأمر");
+  const localOrder=(data.orders||[]).find(x=>String(x.id)===String(orderId)||String(x.no)===String(orderNo));if(localOrder)localOrder.sentToB=true;
+  render();
   toast("تم إرسال الأمر "+orderNo+" إلى B مع "+(result.imported_loads??0)+" حمولة");
  }catch(err){
   console.error("ATLAS branch transfer:",err);
