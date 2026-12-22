@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
             view.evaluateJavascript(
                 "(function(){" +
                 "window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};" +
+                (view != webView ? "window.close=function(){window.__atlasPrintCloseRequested=true;};" : "") +
                 "if(window===window.top&&!window.__atlasPrintPopupHook){" +
                 "window.__atlasPrintPopupHook=true;" +
                 "var openWindow=window.open;" +
@@ -68,7 +69,7 @@ public class MainActivity extends Activity {
                 "var child=openWindow.apply(window,arguments);if(!child)return child;" +
                 "try{var doc=child.document;var originalWrite=doc.write.bind(doc);" +
                 "doc.write=function(){var html=Array.prototype.join.call(arguments,'');" +
-                "var bridge='<script>window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};<\\/script>';" +
+                "var bridge='<script>window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};window.close=function(){window.__atlasPrintCloseRequested=true;};<\\/script>';" +
                 "if(/<head[^>]*>/i.test(html))html=html.replace(/(<head[^>]*>)/i,'$1'+bridge);else html=bridge+html;" +
                 "return originalWrite(html);};}catch(e){}return child;};}" +
                 "})();",
