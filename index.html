@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="ATLAS">
 <link id="atlasRoleManifest" rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/atlas.svg">
-<link rel="apple-touch-icon" href="./icons/atlas.svg">
+<link id="atlasAppleTouchIcon" rel="apple-touch-icon" href="./icons/atlas-manager-192.png">
 <title>أطلس للكونكريت | نظام إدارة الخرسانة الجاهزة</title>
 <style>
 :root{--bg:#090d12;--p:#111a22;--line:#29404d;--cyan:#42d8e8;--gold:#e4b84f;--muted:#93a7b3;--white:#f3f7fa}
@@ -2590,6 +2590,11 @@ const roleManifestFiles = ATLAS_BRANCH_ID === 'B'
 const roleManifest = roleManifestFiles[roleEntry];
 const manifestLink = document.querySelector('link[rel="manifest"]');
 if (manifestLink && roleManifest) manifestLink.href = roleManifest;
+const roleAppleIconFiles = ATLAS_BRANCH_ID === 'B'
+  ? { manager:'./icons/atlas-manager-b-192.png', plant:'./icons/atlas-plant-b-192.png', accountant:'./icons/atlas-accountant-b-192.png' }
+  : { manager:'./icons/atlas-manager-192.png', plant:'./icons/atlas-plant-a-192.png', accountant:'./icons/atlas-accountant-192.png' };
+const appleTouchIcon = document.getElementById('atlasAppleTouchIcon');
+if (appleTouchIcon && roleAppleIconFiles[roleEntry]) appleTouchIcon.href = roleAppleIconFiles[roleEntry];
 const atlasRoleTitles = { manager:ATLAS_BRANCH_ID === 'B' ? 'ATLAS مدير B' : 'ATLAS مدير A', plant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS معمل B' : 'ATLAS معمل A', accountant:ATLAS_BRANCH_ID === 'B' ? 'ATLAS محاسب B' : 'ATLAS محاسب A' };
 if (roleEntry && atlasRoleTitles[roleEntry]) {
   const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
@@ -8032,12 +8037,37 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
   refreshInstallButton();
   window.addEventListener('pageshow', refreshInstallButton);
   if ("serviceWorker" in navigator) {
-    // كل أيقونات الفرع تستخدم نسخة النظام نفسها؛ افحص التحديثات تلقائياً.
-    let atlasReloadingForUpdate = false;
+    // لا يُعاد تحميل النظام تلقائياً أثناء إدخال البيانات؛ يظهر خيار تحديث يختاره المستخدم.
+    const hadAtlasController = !!navigator.serviceWorker.controller;
+    let atlasUpdateNoticeShown = false;
+    const showAtlasUpdateNotice = () => {
+      if (atlasUpdateNoticeShown || !document.body) return;
+      atlasUpdateNoticeShown = true;
+      const notice = document.createElement("div");
+      notice.setAttribute("role", "status");
+      notice.setAttribute("aria-live", "polite");
+      notice.style.cssText = "position:fixed;z-index:100000;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 14px;background:#142638;color:#fff;border:1px solid #d6ad55;border-radius:13px;box-shadow:0 8px 28px #0005;font:14px Tahoma,Arial,sans-serif;direction:rtl";
+      const message = document.createElement("span");
+      message.textContent = "يتوفر تحديث جديد لأطلس. احفظ عملك أولاً ثم اختر تحديث النظام.";
+      message.style.cssText = "flex:1;min-width:180px;line-height:1.7";
+      const actions = document.createElement("div");
+      actions.style.cssText = "display:flex;gap:8px;align-items:center";
+      const apply = document.createElement("button");
+      apply.type = "button";
+      apply.textContent = "تحديث الآن";
+      apply.style.cssText = "min-height:44px;padding:8px 14px;border:0;border-radius:9px;background:#d6ad55;color:#172536;font-weight:700";
+      apply.addEventListener("click", () => window.location.reload());
+      const later = document.createElement("button");
+      later.type = "button";
+      later.textContent = "لاحقاً";
+      later.style.cssText = "min-height:44px;padding:8px 12px;border:1px solid #9fb0bf;border-radius:9px;background:transparent;color:#fff";
+      later.addEventListener("click", () => notice.remove());
+      actions.append(apply, later);
+      notice.append(message, actions);
+      document.body.appendChild(notice);
+    };
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (atlasReloadingForUpdate) return;
-      atlasReloadingForUpdate = true;
-      window.location.reload();
+      if (hadAtlasController) showAtlasUpdateNotice();
     });
     const checkAtlasUpdate = async () => {
       try {
@@ -8051,7 +8081,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     window.addEventListener("load", checkAtlasUpdate, { once: true });
     window.setInterval(checkAtlasUpdate, 30000);
 
-    // راقب نسخة صفحة النظام نفسها حتى تصل تعديلات HTML أثناء بقاء التطبيق مفتوحاً.
+    // راقب نسخة صفحة النظام؛ اعرض التحديث دون قطع جلسة العمل أو فقد المدخلات.
     let atlasPageRevision = "";
     const checkAtlasPageRevision = async () => {
       try {
@@ -8066,7 +8096,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
         ].filter(Boolean).join("|");
         if (!revision) return;
         if (!atlasPageRevision) atlasPageRevision = revision;
-        else if (revision !== atlasPageRevision) window.location.reload();
+        else if (revision !== atlasPageRevision) showAtlasUpdateNotice();
       } catch (err) {
         console.warn("ATLAS page revision check failed", err);
       }
