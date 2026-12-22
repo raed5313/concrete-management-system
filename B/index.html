@@ -9105,39 +9105,7 @@ body:has(#mainApp) .main{padding-top:0!important}
 }
 </style>
 
-<style id="atlas-independent-top-controls-20261222">
-#atlasIndependentTopControls{display:none;position:fixed;top:8px;right:8px;z-index:2147483647!important;direction:rtl;pointer-events:auto;align-items:center;gap:6px;padding:4px;background:rgba(255,255,255,.98);border:1px solid #d5dee7;border-radius:10px;box-shadow:0 2px 10px rgba(12,35,52,.2);isolation:isolate}
-#atlasIndependentTopControls button{display:inline-flex!important;align-items:center;justify-content:center;width:34px;height:32px;min-width:34px;padding:0;border:1px solid #bdcbd8;border-radius:8px;background:#f4f7fa;color:#173c5c;font-size:19px;font-weight:800;line-height:1;cursor:pointer}
-#atlasIndependentTopControls button:active{transform:scale(.94)}
-@media(max-width:800px){#atlasIndependentTopControls{top:6px;right:6px;padding:3px;gap:4px}#atlasIndependentTopControls button{width:31px;height:29px;min-width:31px;font-size:18px}}
-</style>
-<div id="atlasIndependentTopControls" aria-label="أدوات النظام">
- <button type="button" id="atlasIndependentRefresh" title="تحديث النظام" aria-label="تحديث النظام">↻</button>
- <button type="button" id="atlasIndependentBack" title="رجوع للخلف" aria-label="رجوع للخلف">←</button>
-</div>
-<script id="atlas-independent-top-controls-runtime-20261222">
-(function(){
- const bar=document.getElementById('atlasIndependentTopControls');
- const app=document.getElementById('mainApp');
- if(!bar||!app)return;
- const sync=function(){
-  const visible=!app.classList.contains('hidden') && getComputedStyle(app).display!=='none';
-  bar.style.setProperty('display',visible?'flex':'none','important');
-  bar.style.setProperty('z-index','2147483647','important');
- };
- document.getElementById('atlasIndependentRefresh').addEventListener('click',function(){location.reload();});
- document.getElementById('atlasIndependentBack').addEventListener('click',function(){
-  if(history.length>1)history.back();
-  else{
-   const role=new URLSearchParams(location.search).get('role')||'manager';
-   const branch=new URLSearchParams(location.search).get('branch')||'A';
-   location.href=location.pathname+'?role='+encodeURIComponent(role)+'&branch='+encodeURIComponent(branch);
-  }
- });
- new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style']});
- sync();
-})();
-</script>
+
 </body>
 
 <style id="atlas-order-card-loads-layout-20261128">
@@ -12000,4 +11968,13 @@ input:focus,select:focus,textarea:focus{border-color:var(--atlas-green);box-shad
   -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important
  }
 }
+</style>
+
+<style id="atlas-remove-top-toolbar-final-20261222">
+/* إزالة شريط التحديث والرجوع العلوي نهائياً مع إلغاء المساحة المحجوزة */
+#mainApp #atlasQuickbar,
+#mainApp .atlas-quickbar,
+#atlasIndependentTopControls{display:none!important}
+body:has(#mainApp),
+body:has(#mainApp) .main{padding-top:0!important}
 </style>
