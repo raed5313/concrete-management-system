@@ -36,6 +36,11 @@ public class MainActivity extends Activity {
         public void printPage() {
             runOnUiThread(() -> {
                 if (sourceView == null || sourceView != webView && sourceView != popupWebView) return;
+                String pageUrl = sourceView.getUrl();
+                String hostUrl = webView == null ? null : webView.getUrl();
+                boolean trustedPage = pageUrl != null && pageUrl.startsWith("https://raed5313.github.io/");
+                boolean trustedPopup = sourceView == popupWebView && hostUrl != null && hostUrl.startsWith("https://raed5313.github.io/");
+                if (!trustedPage && !trustedPopup) return;
                 PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 if (printManager == null) return;
                 PrintAttributes attributes = new PrintAttributes.Builder()
@@ -54,7 +59,19 @@ public class MainActivity extends Activity {
         if (url != null && url.startsWith("https://raed5313.github.io/")) {
             view.addJavascriptInterface(new AtlasPrintBridge(view), "AtlasNativePrint");
             view.evaluateJavascript(
-                "(function(){window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};})();",
+                "(function(){" +
+                "window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};" +
+                "if(window===window.top&&!window.__atlasPrintPopupHook){" +
+                "window.__atlasPrintPopupHook=true;" +
+                "var openWindow=window.open;" +
+                "window.open=function(){" +
+                "var child=openWindow.apply(window,arguments);if(!child)return child;" +
+                "try{var doc=child.document;var originalWrite=doc.write.bind(doc);" +
+                "doc.write=function(){var html=Array.prototype.join.call(arguments,'');" +
+                "var bridge='<script>window.print=function(){if(window.AtlasNativePrint){window.AtlasNativePrint.printPage();}};<\\/script>';" +
+                "if(/<head[^>]*>/i.test(html))html=html.replace(/(<head[^>]*>)/i,'$1'+bridge);else html=bridge+html;" +
+                "return originalWrite(html);};}catch(e){}return child;};}" +
+                "})();",
                 null
             );
         }
@@ -77,6 +94,8 @@ public class MainActivity extends Activity {
 
                 WebView child = new WebView(MainActivity.this);
                 popupWebView = child;
+                // Register the native print bridge before popup HTML or its onload scripts execute.
+                child.addJavascriptInterface(new AtlasPrintBridge(child), "AtlasNativePrint");
                 child.setBackgroundColor(Color.WHITE);
 
                 WebSettings childSettings = child.getSettings();
