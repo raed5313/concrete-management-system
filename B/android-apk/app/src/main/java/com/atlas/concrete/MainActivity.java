@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
             view.addJavascriptInterface(new AtlasPrintBridge(view), "AtlasNativePrint");
             view.evaluateJavascript(
                 "(function(){" +
-                "window.print=function(){if(window.AtlasNativePrint){var html=document.documentElement?document.documentElement.outerHTML:"";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);window.AtlasNativePrint.printPage(match?match[1]:"A4");}};" +
+                "window.print=function(){if(window.AtlasNativePrint){var html=document.documentElement?document.documentElement.outerHTML:\"\";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);window.AtlasNativePrint.printPage(match?match[1]:\"A4\");}};" +
                 (view != webView ? "window.close=function(){window.__atlasPrintCloseRequested=true;};" : "") +
                 "if(window===window.top&&!window.__atlasPrintPopupHook){" +
                 "window.__atlasPrintPopupHook=true;" +
@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
                 "window.open=function(){" +
                 "var child=openWindow.apply(window,arguments);if(!child)return child;" +
                 "try{" +
-                "child.print=function(){if(child.AtlasNativePrint){var html=child.document&&child.document.documentElement?child.document.documentElement.outerHTML:"";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);child.AtlasNativePrint.printPage(match?match[1]:"A4");}};" +
+                "child.print=function(){if(child.AtlasNativePrint){var html=child.document&&child.document.documentElement?child.document.documentElement.outerHTML:\"\";var match=html.match(/@page[\\s\\S]{0,240}?size\\s*:\\s*(A5|A4)/i);child.AtlasNativePrint.printPage(match?match[1]:\"A4\");}};" +
                 "child.close=function(){child.__atlasPrintCloseRequested=true;};" +
                 "}catch(e){}return child;};}" +
                 "})();",
