@@ -54,6 +54,9 @@ public class MainActivity extends Activity {
                     Toast.makeText(MainActivity.this, "صفحة الطباعة غير معتمدة", Toast.LENGTH_LONG).show();
                     return;
                 }
+                // Mark the print request immediately: popup HTML calls window.close()
+                // shortly after window.print(), so the popup must stay alive during the delay.
+                atlasPrintRequested = true;
                 Toast.makeText(MainActivity.this, "تم استلام طلب الطباعة، جارٍ تجهيز المستند...", Toast.LENGTH_SHORT).show();
                 sourceView.postDelayed(() -> startNativePrint(sourceView, requestedPaper), 1400);
             });
@@ -65,6 +68,7 @@ public class MainActivity extends Activity {
         try {
             PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
             if (printManager == null) {
+                atlasPrintRequested = false;
                 Toast.makeText(this, "خدمة الطباعة غير متاحة على الجهاز", Toast.LENGTH_LONG).show();
                 return;
             }
