@@ -3432,6 +3432,7 @@ async function sendOrderToA(orderNo,orderId){
  }catch(err){console.error("ATLAS reverse branch transfer:",err);toast("فشل الإرسال: "+(err?.message||"تحقق من الاتصال"));}
 }
 
+// لا يُسمح بالإلغاء بعد أن يسجل المعمل المستلم حمولات محلية جديدة.
 async function cancelOrderTransfer(orderNo,orderId,targetBranch){
  if(currentRole!=="manager"||!["A","B"].includes(ATLAS_BRANCH_ID)||targetBranch===ATLAS_BRANCH_ID){toast("إلغاء الإرسال من صلاحية مدير المعمل المُرسل فقط");return;}
  const targetName=targetBranch==="A"?"A":"B";
