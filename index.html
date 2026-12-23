@@ -8078,8 +8078,9 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     const reloadOnceForNewController = () => {
       if (reloadStarted || !controllerAtStart) return;
       try {
-        if (sessionStorage.getItem(updateGuardKey) === "1") return;
-        sessionStorage.setItem(updateGuardKey, "1");
+        const lastReload = Number(sessionStorage.getItem(updateGuardKey) || 0);
+        if (Date.now() - lastReload < 15000) return;
+        sessionStorage.setItem(updateGuardKey, String(Date.now()));
       } catch (_) {
         if (reloadStarted) return;
       }
