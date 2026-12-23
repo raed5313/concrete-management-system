@@ -3048,11 +3048,11 @@ data.mixes = mixesResult.data || [];
   if(window.atlasSharedSyncTimerA)clearInterval(window.atlasSharedSyncTimerA);
   window.atlasSharedSyncTimerA=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncSharedLoadsToOtherBranch();
-  },15000);
+  },60000);
   if(window.atlasCloudFallbackTimer)clearInterval(window.atlasCloudFallbackTimer);
   window.atlasCloudFallbackTimer=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncCloudData();
-  },15000);
+  },60000);
   if(!window.atlasSharedSyncEventsBoundA){
     window.atlasSharedSyncEventsBoundA=true;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){syncSharedLoadsToOtherBranch();syncCloudData();}});
