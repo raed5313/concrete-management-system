@@ -11972,6 +11972,8 @@ body:has(#mainApp) .main{padding-top:0!important}
 </style>
 
 <style id="atlas-manager-hide-top-toolbar-20261223">
-/* إخفاء الشريط العلوي في واجهة المدير فقط */
-body.atlas-role-manager header.top{display:none!important}
+/* إخفاء شريطي الأدوات العلويين من واجهة المدير فقط */
+body.atlas-role-manager .main > header.top,
+body.atlas-role-manager .main > .atlas-quickbar,
+body.atlas-role-manager #atlasQuickbar{display:none!important}
 </style>
