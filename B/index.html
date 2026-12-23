@@ -3057,11 +3057,11 @@ data.mixes = mixesResult.data || [];
   if(window.atlasSharedSyncTimerA)clearInterval(window.atlasSharedSyncTimerA);
   window.atlasSharedSyncTimerA=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncSharedLoadsToOtherBranch();
-  },15000);
+  },60000);
   if(window.atlasCloudFallbackTimer)clearInterval(window.atlasCloudFallbackTimer);
   window.atlasCloudFallbackTimer=setInterval(()=>{
     if(document.visibilityState==='visible'&&navigator.onLine) syncCloudData();
-  },15000);
+  },60000);
   if(!window.atlasSharedSyncEventsBoundA){
     window.atlasSharedSyncEventsBoundA=true;
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&navigator.onLine){syncSharedLoadsToOtherBranch();syncCloudData();}});
@@ -11981,6 +11981,8 @@ body:has(#mainApp) .main{padding-top:0!important}
 </style>
 
 <style id="atlas-manager-hide-top-toolbar-20261223">
-/* إخفاء الشريط العلوي في واجهة المدير فقط */
-body.atlas-role-manager header.top{display:none!important}
+/* إخفاء شريطي الأدوات العلويين من واجهة المدير فقط */
+body.atlas-role-manager .main > header.top,
+body.atlas-role-manager .main > .atlas-quickbar,
+body.atlas-role-manager #atlasQuickbar{display:none!important}
 </style>
