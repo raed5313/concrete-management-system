@@ -8070,29 +8070,27 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
   refreshInstallButton();
   window.addEventListener('pageshow', refreshInstallButton);
   if ("serviceWorker" in navigator) {
-    // تحديث تلقائي صامت: لا يظهر شريط تحديث ولا يتطلب ضغط زر.
-    const hadAtlasController = !!navigator.serviceWorker.controller;
-    let atlasReloadQueued = false;
-    let atlasPageRevision = "";
-    const isEditingAtlasField = () => {
-      const el = document.activeElement;
-      return !!el && (el.matches("input,textarea,select") || el.isContentEditable);
-    };
-    const reloadAtlasWhenSafe = () => {
-      if (atlasReloadQueued) return;
-      atlasReloadQueued = true;
-      const doReload = () => {
-        if (isEditingAtlasField()) {
-          document.addEventListener("focusout", doReload, { once: true });
-          return;
-        }
-        window.location.reload();
-      };
-      window.setTimeout(doReload, 250);
+    // تحديث صامت دون حلقة إعادة تحميل: يحدّث Service Worker في الخلفية،
+    // وتتم إعادة تحميل الصفحة مرة واحدة فقط عند تفعيل إصدار جديد فعلياً.
+    const controllerAtStart = navigator.serviceWorker.controller;
+    const updateGuardKey = "atlas-sw-reload-guard-v13";
+    let reloadStarted = false;
+    const reloadOnceForNewController = () => {
+      if (reloadStarted || !controllerAtStart) return;
+      try {
+        if (sessionStorage.getItem(updateGuardKey) === "1") return;
+        sessionStorage.setItem(updateGuardKey, "1");
+      } catch (_) {
+        if (reloadStarted) return;
+      }
+      reloadStarted = true;
+      window.location.reload();
     };
 
     navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (hadAtlasController) reloadAtlasWhenSafe();
+      if (navigator.serviceWorker.controller !== controllerAtStart) {
+        reloadOnceForNewController();
+      }
     });
 
     const checkAtlasUpdate = async () => {
@@ -8101,34 +8099,13 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
         await registration.update();
         if (registration.waiting) registration.waiting.postMessage({ type: "SKIP_WAITING" });
       } catch (err) {
-        console.warn("ATLAS automatic update check failed", err);
-      }
-    };
-
-    const checkAtlasPageRevision = async () => {
-      try {
-        const pageUrl = new URL("./index.html", window.location.href);
-        pageUrl.searchParams.set("_atlas_revision_check", String(Date.now()));
-        const response = await fetch(pageUrl.toString(), { method: "HEAD", cache: "no-store" });
-        if (!response.ok) return;
-        const revision = [
-          response.headers.get("etag"),
-          response.headers.get("last-modified"),
-          response.headers.get("content-length")
-        ].filter(Boolean).join("|");
-        if (!revision) return;
-        if (!atlasPageRevision) atlasPageRevision = revision;
-        else if (revision !== atlasPageRevision) reloadAtlasWhenSafe();
-      } catch (err) {
-        console.warn("ATLAS page revision check failed", err);
+        console.warn("ATLAS background update check failed", err);
       }
     };
 
     window.addEventListener("load", () => {
       checkAtlasUpdate();
-      checkAtlasPageRevision();
-      window.setInterval(checkAtlasUpdate, 30000);
-      window.setInterval(checkAtlasPageRevision, 15000);
+      window.setInterval(checkAtlasUpdate, 60000);
     }, { once: true });
   }
 })();
