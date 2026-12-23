@@ -2655,6 +2655,7 @@ async function activateUserSession(user) {
   currentRole = authenticatedRole;
   currentUserId = user.id || '';
   document.body.classList.toggle('atlas-role-plant', currentRole === 'plant');
+  document.body.classList.toggle('atlas-role-manager', currentRole === 'manager');
 
   currentUserName = profile.display_name || user.email;
 
@@ -11977,4 +11978,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--atlas-green);box-shad
 #atlasIndependentTopControls{display:none!important}
 body:has(#mainApp),
 body:has(#mainApp) .main{padding-top:0!important}
+</style>
+
+<style id="atlas-manager-hide-top-toolbar-20261223">
+/* إخفاء الشريط العلوي في واجهة المدير فقط */
+body.atlas-role-manager header.top{display:none!important}
 </style>
