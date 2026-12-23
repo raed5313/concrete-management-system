@@ -2646,6 +2646,7 @@ async function activateUserSession(user) {
   currentRole = authenticatedRole;
   currentUserId = user.id || '';
   document.body.classList.toggle('atlas-role-plant', currentRole === 'plant');
+  document.body.classList.toggle('atlas-role-manager', currentRole === 'manager');
 
   currentUserName = profile.display_name || user.email;
 
