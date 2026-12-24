@@ -4779,13 +4779,25 @@ function printConcreteReturnsReport(){
  printDocA4('كشف رواجع الكونكريت',html);
 }
 
+async function printOperationalLinkedVoucher(type,recordId){
+ const record=(data[type]||[]).find(r=>String(r.id??r.no??'')===String(recordId));
+ if(!record){toast('لم يتم العثور على سجل العملية');return;}
+ const definition=atlasVoucherDefinition(type,record);
+ if(!definition||!(Number(definition.amount)>0)){toast('لا يوجد مبلغ صالح لإصدار سند لهذه العملية');return;}
+ const voucher=atlasUpsertLinkedVoucher(type,record);
+ if(!voucher){toast('تعذر تجهيز السند المرتبط');return;}
+ if(!await save())return;
+ renderGeneralVouchers();
+ printGeneralVoucher(voucher.id);
+}
 function renderOperationalTables(canManage){
  Object.keys(operationalConfig).forEach(type=>{
   const body=$(type+'Body'); if(!body)return;
   const fields=type==='payroll'?[...operationalConfig[type].fields,['present_days','أيام الحضور'],['absent_days','أيام الغياب'],['base_salary','أجور الحضور'],['bonuses_total','المكافآت'],['advances_deducted','السلف المستقطعة'],['fines_total','الغرامات'],['net_due','صافي المستحق'],['remaining','المتبقي']]:operationalConfig[type].fields;
   body.innerHTML=tableRows(data[type]||[],r=>{
    const linkedVoucher=(data.vouchers||[]).find(v=>String(v.sourceType||'')===String(type)&&String(v.sourceId||'')===String(r.id??r.no??''));
-   const linkedVoucherButton=linkedVoucher?'<button class="btn gold" title="السند المالي المرتبط" aria-label="السند المالي المرتبط" onclick="printGeneralVoucher(&quot;'+esc(linkedVoucher.id)+'&quot;)">السند المالي</button> ':'';
+   const hasPrintableVoucher=!!atlasVoucherDefinition(type,r)&&Number(atlasVoucherDefinition(type,r).amount)>0;
+   const linkedVoucherButton=hasPrintableVoucher?'<button class="btn gold" title="طباعة السند المالي مباشرة من هذا القسم" aria-label="طباعة السند المالي" onclick="printOperationalLinkedVoucher(&quot;'+esc(type)+'&quot;,&quot;'+esc(r.id??r.no??'')+'&quot;)">طباعة السند</button> ':'';
    const actions=canManage
     ? linkedVoucherButton + (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
     : '<button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>';
