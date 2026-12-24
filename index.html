@@ -2235,6 +2235,18 @@ body{display:block!important}
 </div>
 </section>
 
+<!-- السندات العامة -->
+<section id="vouchers" class="hidden">
+<div class="panel">
+ <div class="head"><h3>السندات العامة</h3><button class="btn primary" type="button" onclick="openGeneralVoucher()">＋ إنشاء سند جديد</button></div>
+ <p class="muted">سندات عامة للصرف والاستلام والتسوية والعهدة وغيرها، مستقلة عن سندات قبض العملاء.</p>
+ <div class="tablewrap"><table>
+  <thead><tr><th>رقم السند</th><th>نوع السند</th><th>المستلم / الجهة</th><th>البيان</th><th>المبلغ</th><th>التاريخ</th><th>طباعة</th></tr></thead>
+  <tbody id="vouchersBody"></tbody>
+ </table></div>
+</div>
+</section>
+
 <!-- 11. المصروفات -->
 <section id="expenses" class="hidden">
 <div class="panel">
@@ -2466,7 +2478,7 @@ const normalizedLoginAccounts = Object.fromEntries(
 const blank=()=>({
 orders:[],loads:[],customers:[],drivers:[],vehicles:[],
 inventory:[],inventoryMovements:[],vehicleOdometer:[],invoices:[],receipts:[],expenses:[],employees:[],audit:[],mixes:[],fuel:[],fuelMovements:[],monthlyAudits:[],cashboxAudits:[],purchases:[],maintenance:[],spare_parts:[],concrete_returns:[],walletAccounts:[],walletTransactions:[],cashboxRequests:[],
-nextOrder:ATLAS_BRANCH_ID === 'B' ? 1 : 744,nextLoad:1,nextInvNo:101,nextRecNo:501,lastSeenOrder:0
+nextOrder:ATLAS_BRANCH_ID === 'B' ? 1 : 744,nextLoad:1,nextInvNo:101,nextRecNo:501,nextVoucherNo:1,lastSeenOrder:0
 });
 
 let data;
@@ -2497,7 +2509,7 @@ function saveAtlasUiCache(){
 }
 loadData();
 
-['orders','loads','customers','drivers','vehicles','inventory','inventoryMovements','vehicleOdometer','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit'].forEach(k=>{
+['orders','loads','customers','drivers','vehicles','inventory','inventoryMovements','vehicleOdometer','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','vouchers','expenses','employees','audit'].forEach(k=>{
 if(!Array.isArray(data[k]))data[k]=[];
 });
 
@@ -2505,6 +2517,7 @@ data.nextOrder=data.nextOrder||744;
 data.nextLoad=data.nextLoad||1;
 data.nextInvNo=data.nextInvNo||101;
 data.nextRecNo=data.nextRecNo||501;
+data.nextVoucherNo=data.nextVoucherNo||Math.max(1,...(data.vouchers||[]).map(v=>(Number(v.no)||0)+1));
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({
@@ -2770,6 +2783,7 @@ manager: [
 ['accounts','الحسابات'],
 ['invoices','الفواتير'],
 ['receipts','القبض'],
+['vouchers','السندات العامة'],
 ['expenses','المصروفات'],
 ['employees','الموظفون'],
 ['attendance','الحضور والغياب'],
@@ -2805,6 +2819,7 @@ accountant: [
 ['plants','الحمولات 👁'],
 ['invoices','الفواتير'],
 ['receipts','القبض'],
+['vouchers','السندات العامة'],
 ['expenses','المصروفات'],
 ['accounts','الحسابات'],
 ['employees','الموظفون'],
@@ -3004,10 +3019,11 @@ data.mixes = mixesResult.data || [];
       });
       if (companyRow && companyRow.payload) {
         const shared = companyRow.payload;
-        ['inventory','inventoryMovements','vehicleOdometer','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','expenses','employees','audit']
+        ['inventory','inventoryMovements','vehicleOdometer','fuelMovements','monthlyAudits','cashboxAudits','invoices','receipts','vouchers','expenses','employees','audit']
           .forEach(key => { if (Array.isArray(shared[key])) data[key] = shared[key]; });
         if (Number(shared.nextInvNo) > 0) data.nextInvNo = Number(shared.nextInvNo);
         if (Number(shared.nextRecNo) > 0) data.nextRecNo = Number(shared.nextRecNo);
+        if (Number(shared.nextVoucherNo) > 0) data.nextVoucherNo = Number(shared.nextVoucherNo);
       } else {
         throw new Error('سجل البيانات المركزية غير مهيأ في قاعدة البيانات');
       }
@@ -3536,7 +3552,7 @@ async function save(){
           const userId = authData?.session?.user?.id;
           if (!userId) throw new Error('انتهت جلسة الدخول؛ سجّل الدخول مجدداً');
           const payload = {
-            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], vehicleOdometer:data.vehicleOdometer||[], fuelMovements:data.fuelMovements||[], monthlyAudits:data.monthlyAudits||[], cashboxAudits:data.cashboxAudits||[], invoices:data.invoices, receipts:data.receipts,
+            inventory:data.inventory, inventoryMovements:data.inventoryMovements||[], vehicleOdometer:data.vehicleOdometer||[], fuelMovements:data.fuelMovements||[], monthlyAudits:data.monthlyAudits||[], cashboxAudits:data.cashboxAudits||[], invoices:data.invoices, receipts:data.receipts, vouchers:data.vouchers||[], nextVoucherNo:data.nextVoucherNo,
             expenses:data.expenses, employees:data.employees, audit:data.audit,
             nextInvNo:data.nextInvNo, nextRecNo:data.nextRecNo
           };
@@ -4609,6 +4625,7 @@ if(Object.keys(operationalConfig).some(type=>atlasPageActive(type))) renderOpera
 if(atlasPageActive('concrete_returns')) renderConcreteReturns();
 if(atlasPageActive('wallet')) renderWallet();
 if(atlasPageActive('wallet')) renderAtlasCustomerInstallments();
+if(atlasPageActive('vouchers')) renderGeneralVouchers();
 [
 ['drivers','driversBody',['name','phone','note']],
 ['vehicles','vehiclesBody',['name','capacity','kind']],
@@ -6239,6 +6256,55 @@ function openReceiptLinkModal(receiptNo){
   toast(order?'تم تحديث ربط سند القبض بالأمر '+order.no:'تم إلغاء الربط مع إبقاء مبلغ القبض محفوظاً');
  });
 }
+
+function atlasArabicNumberWords(value){
+ const n=Math.floor(Math.abs(Number(value)||0));
+ if(!Number.isSafeInteger(n))return String(value);
+ if(n===0)return 'صفر';
+ const ones=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+ const teens=['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+ const tens=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+ const hundreds=['','مائة','مائتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+ const under1000=x=>{const out=[],h=Math.floor(x/100),r=x%100;if(h)out.push(hundreds[h]);if(r>=10&&r<20)out.push(teens[r-10]);else if(r>=20){const u=r%10;out.push(u?ones[u]+' و'+tens[Math.floor(r/10)]:tens[Math.floor(r/10)]);}else if(r>0)out.push(ones[r]);return out.join(' و');};
+ const labels=[['',''],['ألف','ألفان'],['مليون','مليونان'],['مليار','ملياران']];
+ const parts=[];let x=n,idx=0;while(x>0&&idx<labels.length){const g=x%1000;if(g){let label='';if(idx){if(g===1)label=labels[idx][0];else if(g===2)label=labels[idx][1];else if(g<=10)label=under1000(g)+' '+(idx===1?'آلاف':idx===2?'ملايين':'مليارات');else label=under1000(g)+' '+labels[idx][0];}else label=under1000(g);parts.unshift(label);}x=Math.floor(x/1000);idx++;}return parts.join(' و');
+}
+function renderGeneralVouchers(){
+ const body=$('vouchersBody');if(!body)return;
+ const rows=[...(data.vouchers||[])].sort((a,b)=>Number(b.no)-Number(a.no));
+ body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(v.no)+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.date||'—')+'</td><td><button class="btn gold" type="button" onclick="printGeneralVoucher(\''+esc(v.id)+'\')">طباعة السند</button></td></tr>').join(''):'<tr><td colspan="7" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
+}
+function openGeneralVoucher(){
+ if(!['manager','accountant'].includes(currentRole)){toast('إنشاء السندات متاح للمدير والمحاسب فقط');return;}
+ openForm('إنشاء سند عام',[
+  {name:'kind',label:'نوع السند',options:['صرف','استلام','تسوية','عهدة','إرجاع مبلغ','أخرى'],required:true},
+  {name:'recipient',label:'المستلم / الجهة',required:true},
+  {name:'amount',label:'المبلغ بالدينار العراقي',type:'number',required:true},
+  {name:'date',label:'تاريخ السند',type:'date',required:true,value:new Date().toISOString().slice(0,10)},
+  {name:'notes',label:'البيان / سبب الصرف أو الاستلام',type:'textarea',full:true,required:true}
+ ],async v=>{
+  const amount=Number(v.amount);if(!Number.isFinite(amount)||amount<=0){toast('أدخل مبلغاً صحيحاً أكبر من صفر');return;}
+  const voucher={id:'ATV-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),no:data.nextVoucherNo++,kind:String(v.kind||'أخرى'),recipient:String(v.recipient||'').trim(),amount,date:v.date||new Date().toISOString().slice(0,10),notes:String(v.notes||'').trim(),created_at:new Date().toISOString(),created_by:currentUserName};
+  data.vouchers.push(voucher);logAction(currentUserName,'سند عام','سند رقم '+voucher.no+' — '+voucher.kind+' — '+voucher.recipient+' — '+fmt(voucher.amount)+' د.ع');
+  if(!await save()){data.vouchers=data.vouchers.filter(x=>x.id!==voucher.id);data.nextVoucherNo--;render();return;}
+  renderGeneralVouchers();closeModal();toast('تم حفظ السند. اطبعه من قائمة السندات.');
+ });
+}
+function printGeneralVoucher(id){
+ const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v){toast('لم يتم العثور على السند');return;}
+ const html='<div class="r atlas-general-voucher" style="min-height:260mm;display:flex;flex-direction:column">'+
+ '<div class="head"><h2>أطلس للكونكريت الجاهز</h2><div class="en">ATLAS CONCRETE</div></div>'+
+ '<div class="title" style="margin:8mm 0 5mm">سند عام — '+esc(v.kind||'أخرى')+' رقم '+esc(v.no)+'</div>'+
+ '<div style="display:flex;justify-content:space-between;font-size:14px;margin:3mm 2mm 8mm"><span>التاريخ: '+esc(v.date||'—')+'</span><span>نوع السند: '+esc(v.kind||'أخرى')+'</span></div>'+
+ '<div style="text-align:center;margin:7mm 0 4mm"><div style="font-size:17px;font-weight:700;margin-bottom:4mm">المبلغ</div><div style="font-size:36px;font-weight:1000;color:#dc2626;line-height:1.5;border:2px solid #dc2626;border-radius:10px;padding:5mm 3mm">'+fmt(v.amount)+' د.ع</div>'+
+ '<div style="font-size:17px;font-weight:800;margin-top:6mm;line-height:2">فقط '+esc(atlasArabicNumberWords(v.amount))+' دينار عراقي لا غير</div></div>'+
+ '<div style="font-size:16px;line-height:2.1;margin:7mm 2mm 0"><b>المستلم / الجهة:</b> '+esc(v.recipient||'—')+'<br><b>البيان:</b> '+esc(v.notes||'—')+'</div>'+
+ '<div style="margin-top:auto;padding-top:18mm;display:grid;grid-template-columns:repeat(3,1fr);gap:15mm 8mm;text-align:center;font-size:14px;font-weight:800">'+
+ ['المستلم','أمين الصندوق','المحاسب','المدير','مدير الحسابات'].map(name=>'<div style="min-height:27mm;display:flex;flex-direction:column;justify-content:space-between"><span>توقيع '+name+'</span><span style="border-top:1px solid #333;padding-top:3mm">الاسم والتوقيع</span></div>').join('')+
+ '</div><div style="text-align:center;margin-top:8mm;color:#555;font-size:11px">سند رسمي صادر من نظام أطلس للكونكريت</div></div>';
+ printDocA4('سند عام رقم '+v.no,html);
+}
+
 function openReceiptModal(){
  openForm('إصدار سند قبض — ربط بأمر تجهيز',[
  {name:'customer',label:'اختيار العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',required:true,options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
@@ -9081,6 +9147,10 @@ body:has(#mainApp) .main{padding-top:0!important}
 
 
 
+<style id="atlas-general-vouchers-print-style-20261224">
+#vouchers .head .btn{white-space:nowrap}
+@media print{.atlas-general-voucher{break-inside:avoid}}
+</style>
 <style id="atlas-wallet-legend-sticky-20261224">
 /* تثبيت دليل ألوان المبالغ داخل قسم الصندوق المالي فقط */
 #wallet .atlas-money-legend{
