@@ -12360,4 +12360,16 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 
+<style id="atlas-single-action-icon-fix-20261224">
+/* منع ظهور رمز إضافي من pseudo-elements بجانب الرمز الوحيد */
+.atlas-icon-only-action::before,
+.atlas-icon-only-action::after{
+ content:none!important;
+ display:none!important;
+}
+.atlas-icon-only-action>.atlas-action-icon{
+ display:inline-flex!important;
+}
+</style>
+
 <!-- ATLAS syntax validation trigger -->
