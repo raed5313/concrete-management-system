@@ -6394,10 +6394,10 @@ function printGeneralVoucher(id){
  const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v){toast('لم يتم العثور على السند');return;}
  const amount=fmt(v.amount),words=esc(atlasArabicNumberWords(v.amount)),unit=String(v.unit||'د.ع'),isCurrency=!v.unit;
  const accent=atlasVoucherMovementColor(v);
- const signatures=['المستلم','أمين الصندوق','المحاسب','المدير'];
+ const signatures=['المستلم','أمين الصندوق'];
  const html='<div class="r atlas-general-voucher" style="min-height:260mm;padding:5mm 7mm 7mm;display:flex;flex-direction:column;font-family:Tahoma,Arial,sans-serif;color:#172033">'+
  '<div style="text-align:center;margin:1mm 0 5mm;padding:0 0 3mm;border-bottom:2px solid #b28a29">'+
- '<div style="font-size:21px;font-weight:900;letter-spacing:.4px;color:#17324d">سند مالي</div>'+
+ '<div style="font-size:21px;font-weight:900;letter-spacing:.4px;color:'+accent+'">'+esc(v.kind||'سند مالي')+'</div>'+
  '<div style="font-size:10px;font-weight:700;color:#8b6b28;margin-top:1.5mm">GENERAL FINANCIAL VOUCHER</div></div>'+
  '<div style="display:flex;align-items:center;justify-content:space-between;gap:8mm;margin:0 1mm 6mm">'+
  '<div style="display:flex;align-items:center;gap:2mm;font-size:12px;color:#334155"><span style="font-weight:800;color:#64748b">التاريخ</span><b style="padding:2mm 4mm;border:1px solid #d7dee7;border-radius:5px">'+esc(v.date||'—')+'</b></div>'+
@@ -6413,7 +6413,7 @@ function printGeneralVoucher(id){
  '<div style="width:100%;text-align:center;margin:0 auto 4mm;break-inside:avoid">'+
  '<div style="font-size:11px;font-weight:700;color:#64748b;margin-bottom:1mm">البيان</div>'+
  '<div style="font-size:13px;font-weight:700;color:#26364a;line-height:1.9;white-space:pre-wrap">'+esc(v.notes||'—')+'</div></div>'+
- '<div style="margin:1mm 1mm 0;background:#f1f4f8;border-right:2px solid '+accent+';padding:1.5mm 3mm;font-size:10px;font-weight:900;color:#17324d">التواقيع والاعتماد</div>'+
+
  '<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:14mm;row-gap:7mm;text-align:center;margin:4mm 5mm 0;font-size:10px;font-weight:700;color:#26364a;break-inside:avoid">'+
  signatures.map(name=>'<div style="min-height:17mm;display:flex;flex-direction:column;justify-content:space-between;align-items:center"><span>توقيع '+name+'</span><span style="display:block;width:76%;height:9mm;border-bottom:1px solid #64748b"></span></div>').join('')+
  '</div>'+
