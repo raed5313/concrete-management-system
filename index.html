@@ -6305,10 +6305,10 @@ function printGeneralVoucher(id){
  '<div style="border:1.8px solid #b91c1c;border-radius:10px;overflow:hidden;margin:1mm 1mm 7mm;break-inside:avoid">'+
  '<div style="background:#9f1d2d;color:#fff;text-align:center;padding:3mm;font-size:15px;font-weight:900;letter-spacing:.2px">نوع السند: '+kind+'</div>'+
  '<div style="background:#fffafa;text-align:center;padding:7mm 5mm 6mm">'+
- '<div style="font-size:11px;font-weight:800;color:#7f2934;margin-bottom:2mm">المبلغ رقماً</div>'+
+ ''+
  '<div dir="rtl" style="font-size:36px;font-weight:900;line-height:1.35;color:#c62828;font-family:Tahoma,Arial,sans-serif">'+amount+' <span style="font-size:19px">د.ع</span></div>'+
  '<div style="width:72%;height:1px;background:#e8b8bd;margin:4mm auto 3mm"></div>'+
- '<div style="font-size:11px;font-weight:800;color:#7f2934;margin-bottom:1.5mm">المبلغ كتابةً</div>'+
+ ''+
  '<div style="font-size:15px;font-weight:800;color:#26364a;line-height:1.9">فقط '+words+' دينار عراقي لا غير</div></div></div>'+
  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:0 1mm 5mm;font-size:12px;break-inside:avoid">'+
  '<div style="grid-column:1 / -1;background:#f1f4f8;border-right:3px solid #b28a29;padding:2.5mm 4mm;font-weight:900;color:#17324d">بيانات السند</div>'+
@@ -6501,7 +6501,7 @@ try{
 }
 
 function atlasDocumentBrand(){
- const logoUrl='./atllas-logo.png?v=3';
+ const logoUrl=new URL('/concrete-management-system/atllas-logo.png?v=3',location.origin).href;
  const watermark='<style id="atlas-document-watermark-print-20261125">.atlas-print-watermark{display:block!important;position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;width:72%!important;max-width:145mm!important;height:auto!important;max-height:78%!important;object-fit:contain!important;opacity:.11!important;z-index:0!important;pointer-events:none!important}.r{position:relative!important;isolation:isolate!important}.r>*:not(.atlas-print-watermark){position:relative;z-index:1}@media print{.atlas-print-watermark{position:fixed!important;opacity:.11!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}}</style><img class="atlas-print-watermark" src="'+logoUrl+'" alt="" aria-hidden="true">';
  const branchLetter = ATLAS_BRANCH_ID === 'B' ? 'B' : 'A';
  const branchColor = branchLetter === 'B' ? '#16813a' : '#d71920';
