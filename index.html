@@ -2239,9 +2239,9 @@ body{display:block!important}
 <section id="vouchers" class="hidden">
 <div class="panel">
  <div class="head"><h3>السندات العامة</h3><button class="btn primary" type="button" onclick="openGeneralVoucher()">＋ إنشاء سند جديد</button></div>
- <p class="muted">سندات عامة للصرف والاستلام والتسوية والعهدة وغيرها، مستقلة عن سندات قبض العملاء.</p>
+ <p class="muted">أرشيف موحد للمستندات والسندات المرتبطة بالعمليات المالية في النظام، مع رابط إلى سجل العملية الأصلي. لا ينشئ السند حركة صندوق إضافية.</p>
  <div class="tablewrap"><table>
-  <thead><tr><th>رقم السند</th><th>نوع السند</th><th>المستلم / الجهة</th><th>البيان</th><th>المبلغ</th><th>التاريخ</th><th>طباعة</th></tr></thead>
+  <thead><tr><th>رقم السند</th><th>نوع المستند</th><th>مصدر العملية</th><th>المستلم / الجهة</th><th>البيان</th><th>المبلغ</th><th>حالة العملية</th><th>التاريخ</th><th>الإجراءات</th></tr></thead>
   <tbody id="vouchersBody"></tbody>
  </table></div>
 </div>
@@ -4905,6 +4905,8 @@ function openOperationalForm(type,id){
     try{await postWalletLinkedTransaction(walletKind,walletAmount,'مصروف '+operationalConfig[type].title+' — '+(payload.vehicle||payload.asset||payload.employee||payload.item||''),'operational_'+type,saved.id);}
     catch(walletError){console.error(walletError);toast('تم حفظ السجل، لكن تعذرت إضافته للصندوق: '+(walletError.message||''));}
    }
+   const linkedVoucher=atlasUpsertLinkedVoucher(type,saved);
+   if(linkedVoucher){await save();await Promise.resolve();if(window.sadaCentralSaveQueue)await window.sadaCentralSaveQueue;if(window.atlasCentralSaveError)toast('تم حفظ العملية، لكن تعذر تأكيد حفظ مستندها المرتبط سحابياً.');}
    logAction(currentUserName,old?'تعديل':'إضافة',operationalConfig[type].title);
    render();closeModal();toast('تم حفظ السجل مركزياً ومشاركته مع الحسابات المخوّلة');
   }catch(err){console.error(err);toast('تعذر الحفظ المركزي: '+(err.message||''));}
@@ -6191,8 +6193,9 @@ function openInvoiceModal(){
  v.created_at = new Date().toISOString();
  v.remaining = Number(v.total) - Number(v.paid) - Number(v.discount||0);
  data.invoices.push(v);
+ const invoiceVoucher=atlasUpsertLinkedVoucher('invoices',v);
  logAction(currentUserName, 'إصدار فاتورة', `رقم الفاتورة: ${v.no}`);
- if(!await save()){data.invoices.pop();data.nextInvNo--;data.audit.shift();render();return;}
+ if(!await save()){data.invoices.pop();if(invoiceVoucher){data.vouchers=data.vouchers.filter(x=>x!==invoiceVoucher);data.nextVoucherNo=Math.max(1,Number(data.nextVoucherNo||1)-1);}data.nextInvNo--;data.audit.shift();render();return;}
  closeModal();toast('تم إصدار الفاتورة وحفظها مركزياً');
  });
  const form=$('form');
@@ -6270,10 +6273,50 @@ function atlasArabicNumberWords(value){
  const parts=[];let x=n,idx=0;while(x>0&&idx<labels.length){const g=x%1000;if(g){let label='';if(idx){if(g===1)label=labels[idx][0];else if(g===2)label=labels[idx][1];else if(g<=10)label=under1000(g)+' '+(idx===1?'آلاف':idx===2?'ملايين':'مليارات');else label=under1000(g)+' '+labels[idx][0];}else label=under1000(g);parts.unshift(label);}x=Math.floor(x/1000);idx++;}return parts.join(' و');
 }
 function formatGeneralVoucherNo(no){return 'ATV-'+String(Number(no)||0).padStart(6,'0');}
+function atlasVoucherDefinition(sourceType,record){
+ if(!record)return null;
+ const amount=(...keys)=>{for(const key of keys){const n=Number(record[key]);if(Number.isFinite(n)&&n>0)return n;}return 0;};
+ const date=record.date||record.created_at||new Date().toISOString().slice(0,10),employee=record.employee||'';
+ const defs={
+ receipts:{kind:'سند قبض',recipient:record.customer,amount:amount('amount'),notes:'قبض من العميل'+(record.orderNo?' — أمر تجهيز '+record.orderNo:'')+(record.method?' — '+record.method:'')+(record.notes?' — '+record.notes:''),status:'مقبوض فعلياً',flow:'income',walletRef:'receipt',walletId:record.no,sourceLabel:'القبوضات',sourceRef:'قبض رقم '+(record.no||'—')},
+ expenses:{kind:'سند صرف',recipient:record.title||record.vehicle||'مصروف تشغيلي',amount:amount('amount'),notes:record.notes||record.title||'مصروف تشغيلي',status:'مصروف مسجل',flow:'expense',walletRef:'expense',walletId:record.id,sourceLabel:'المصروفات',sourceRef:'مصروف'},
+ invoices:{kind:'فاتورة مبيعات',recipient:record.customer,amount:amount('total'),notes:'فاتورة رقم '+(record.no||'—')+' — المدفوع: '+fmt(record.paid||0)+' — الخصم: '+fmt(record.discount||0)+' — المتبقي: '+fmt(record.remaining??(Number(record.total||0)-Number(record.paid||0)-Number(record.discount||0))),status:'فاتورة — التحصيل بسند قبض مستقل',flow:'document',sourceLabel:'الفواتير',sourceRef:'فاتورة رقم '+(record.no||'—')},
+ payroll:{kind:amount('paid')?'سند صرف راتب':'كشف راتب مستحق',recipient:employee,amount:amount('paid','net_due'),notes:'شهر الراتب: '+(record.month||'—')+' — صافي المستحق: '+fmt(record.net_due||0)+' — المدفوع: '+fmt(record.paid||0)+' — المتبقي: '+fmt(record.remaining||0)+' — الغرامات: '+fmt(record.fines_total||0)+' — السلف المستقطعة: '+fmt(record.advances_deducted||0),status:Number(record.paid||0)>=Number(record.net_due||0)?'مدفوع بالكامل':Number(record.paid||0)>0?'مدفوع جزئياً':'مستحق غير مدفوع',flow:Number(record.paid||0)>0?'expense':'document',walletRef:'operational_payroll',walletId:record.id,sourceLabel:'الرواتب',sourceRef:'راتب '+(record.month||'—')},
+ advances:{kind:'سند صرف سلفة',recipient:employee,amount:amount('amount'),notes:'سلفة موظف — المستقطع: '+fmt(record.deducted||0)+' — المتبقي: '+fmt(record.remaining??(Number(record.amount||0)-Number(record.deducted||0)))+(record.notes?' — '+record.notes:''),status:'سلفة مصروفة',flow:'expense',walletRef:'operational_advances',walletId:record.id,sourceLabel:'السلف',sourceRef:'سلفة موظف'},
+ bonuses:{kind:'سند صرف مكافأة',recipient:employee,amount:amount('amount'),notes:record.reason||record.notes||'مكافأة موظف',status:'مكافأة مصروفة',flow:'expense',walletRef:'operational_bonuses',walletId:record.id,sourceLabel:'المكافآت',sourceRef:'مكافأة موظف'},
+ fines:{kind:'إشعار غرامة / استقطاع',recipient:employee,amount:amount('amount'),notes:record.reason||record.notes||'غرامة موظف',status:'استقطاع غير نقدي — لا يغيّر رصيد الصندوق',flow:'noncash',sourceLabel:'الغرامات',sourceRef:'غرامة موظف'},
+ supplier_payments:{kind:'سند صرف دفعة مورد',recipient:record.supplier,amount:amount('amount'),notes:record.method||record.notes||'دفعة مورد',status:'دفعة مورد مصروفة',flow:'expense',walletRef:'operational_supplier_payments',walletId:record.id,sourceLabel:'دفعات الموردين',sourceRef:'دفعة مورد'},
+ purchases:{kind:'سند صرف مشتريات',recipient:record.supplier||record.shop||record.item,amount:amount('total')||Number(record.quantity||0)*Number(record.unit_price||0),notes:'المادة: '+(record.item||'—')+' — الكمية: '+(record.quantity??'—')+(record.notes?' — '+record.notes:''),status:'شراء مسجل',flow:'expense',walletRef:'operational_purchases',walletId:record.id,sourceLabel:'المشتريات',sourceRef:'شراء رقم '+(record.receipt_no||record.id||'—')},
+ fuel:{kind:'سند صرف وقود',recipient:record.vehicle||record.asset||'الآلية',amount:amount('total'),notes:'نوع الوقود: '+(record.fuel_type||record.type||'—')+' — الكمية: '+(record.quantity??'—')+(record.notes?' — '+record.notes:''),status:'وقود مسجل',flow:'expense',walletRef:'operational_fuel',walletId:record.id,sourceLabel:'الوقود',sourceRef:'حركة وقود'},
+ maintenance:{kind:'سند صرف صيانة',recipient:record.vehicle||record.asset||'الورشة',amount:amount('cost'),notes:record.fault||record.description||record.notes||'مصروف صيانة',status:'مصروف صيانة مسجل',flow:'expense',walletRef:'operational_maintenance',walletId:record.id,sourceLabel:'الصيانة',sourceRef:'سجل صيانة'},
+ spare_parts:{kind:'سند صرف قطع غيار',recipient:record.vehicle||record.asset||record.item||'قطع غيار',amount:Number(record.quantity||0)*Number(record.unit_price||0),notes:'الصنف: '+(record.item||record.part||'—')+' — الكمية: '+(record.quantity??'—'),status:'قطع غيار مسجلة',flow:'expense',walletRef:'operational_spare_parts',walletId:record.id,sourceLabel:'قطع الغيار',sourceRef:'صرف قطع غيار'}
+ };
+ const d=defs[sourceType];if(!d||!Number.isFinite(Number(d.amount))||Number(d.amount)<=0)return null;
+ return {...d,date,sourceType,sourceId:String(record.id??record.no??''),sourceDate:date};
+}
+function atlasAttachWalletToVoucher(voucher){
+ if(!voucher||!voucher.walletRef||!voucher.walletId)return voucher;
+ const tx=(data.walletTransactions||[]).find(t=>t.metadata&&String(t.metadata.reference_type)===String(voucher.walletRef)&&String(t.metadata.reference_id)===String(voucher.walletId));
+ if(tx){voucher.walletTransactionId=String(tx.id);voucher.financialStatus=(voucher.status||'')+' — حركة الصندوق مرتبطة';}
+ return voucher;
+}
+function atlasUpsertLinkedVoucher(sourceType,record){
+ const d=atlasVoucherDefinition(sourceType,record);if(!d||!d.sourceId)return null;
+ if(!Array.isArray(data.vouchers))data.vouchers=[];
+ let voucher=data.vouchers.find(v=>String(v.sourceType||'')===sourceType&&String(v.sourceId||'')===d.sourceId);
+ if(!voucher){voucher={id:'ATV-LINK-'+sourceType+'-'+d.sourceId,no:Number(data.nextVoucherNo)||1,created_at:new Date().toISOString(),created_by:currentUserName||'النظام'};data.nextVoucherNo=Number(data.nextVoucherNo||1)+1;data.vouchers.push(voucher);}
+ Object.assign(voucher,{...d,recipient:String(d.recipient||'—'),notes:String(d.notes||''),linked:true});
+ return atlasAttachWalletToVoucher(voucher);
+}
+function openLinkedVoucherSource(id){
+ const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v)return;
+ if(v.sourceType&&document.getElementById(v.sourceType)){navigate(v.sourceType);toast('تم فتح قسم المصدر: '+(v.sourceLabel||v.sourceType));}
+ else toast('هذا سند عام مستقل ولا يرتبط بسجل تشغيلي.');
+}
 function renderGeneralVouchers(){
  const body=$('vouchersBody');if(!body)return;
  const rows=[...(data.vouchers||[])].sort((a,b)=>Number(b.no)-Number(a.no));
- body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(formatGeneralVoucherNo(v.no))+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.date||'—')+'</td><td><button class="btn gold" type="button" onclick="printGeneralVoucher(\''+esc(v.id)+'\')">طباعة السند</button></td></tr>').join(''):'<tr><td colspan="7" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
+ body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(formatGeneralVoucherNo(v.no))+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.sourceLabel||'سند عام مستقل')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.financialStatus||v.status||'—')+'</td><td>'+esc(v.date||'—')+'</td><td>'+(v.sourceType?'<button class="btn" type="button" onclick="openLinkedVoucherSource(\\''+esc(v.id)+'\\')">المصدر</button> ':'')+'<button class="btn gold" type="button" onclick="printGeneralVoucher(\\''+esc(v.id)+'\\')">طباعة</button></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
 }
 function openGeneralVoucher(){
  if(!['manager','accountant'].includes(currentRole)){toast('إنشاء السندات متاح للمدير والمحاسب فقط');return;}
@@ -6343,9 +6386,10 @@ function openReceiptModal(){
  v.created_at = new Date().toISOString();
  v.date = new Date().toISOString().slice(0,10);
  data.receipts.push(v);
+ const receiptVoucher=atlasUpsertLinkedVoucher('receipts',v);
  logAction(currentUserName, 'سند قبض', `مبلغ: ${v.amount} من العميل ${v.customer} — ${order?'للأمر '+v.orderNo:'قبض غير مرتبط بأمر تجهيز'}`);
- if(!await save()){data.receipts.pop();data.nextRecNo--;data.audit.shift();render();return;}
- let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+(order?' لأمر التجهيز '+v.orderNo:' — غير مرتبط بأمر تجهيز'),'receipt',v.no);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
+ if(!await save()){data.receipts.pop();if(receiptVoucher){data.vouchers=data.vouchers.filter(x=>x!==receiptVoucher);data.nextVoucherNo=Math.max(1,Number(data.nextVoucherNo||1)-1);}data.nextRecNo--;data.audit.shift();render();return;}
+ let walletLinked=true;try{await postWalletLinkedTransaction('income',v.amount,'سند قبض من '+v.customer+(order?' لأمر التجهيز '+v.orderNo:' — غير مرتبط بأمر تجهيز'),'receipt',v.no);if(receiptVoucher){atlasAttachWalletToVoucher(receiptVoucher);await save();}renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
  closeModal();toast((order?'تم حفظ سند القبض المرتبط':'تم حفظ سند قبض غير مرتبط — لن يُخصم من رصيد أي أمر')+(walletLinked?' وإضافته إلى الصندوق':'، لكن تعذرت إضافته للصندوق'));
  });
  const form=$('form');
@@ -6384,9 +6428,10 @@ openForm('تسجيل مصروف تشغيلي',[
 v.id = Date.now();
 v.created_at = new Date().toISOString();
 data.expenses.push(v);
+const expenseVoucher=atlasUpsertLinkedVoucher('expenses',v);
 logAction(currentUserName, 'تسجيل مصروف', `${v.title}: ${v.amount}`);
-if(!await save()){data.expenses.pop();data.audit.shift();render();return;}
-let walletLinked=true;try{await postWalletLinkedTransaction('expense',v.amount,'مصروف: '+v.title,'expense',v.id);renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
+if(!await save()){data.expenses.pop();if(expenseVoucher){data.vouchers=data.vouchers.filter(x=>x!==expenseVoucher);data.nextVoucherNo=Math.max(1,Number(data.nextVoucherNo||1)-1);}data.audit.shift();render();return;}
+let walletLinked=true;try{await postWalletLinkedTransaction('expense',v.amount,'مصروف: '+v.title,'expense',v.id);if(expenseVoucher){atlasAttachWalletToVoucher(expenseVoucher);await save();}renderWallet();}catch(walletError){walletLinked=false;console.error(walletError);}
 closeModal();toast(walletLinked?'تم تسجيل المصروف وخصمه تلقائياً من الصندوق':'تم حفظ المصروف، لكن تعذرت إضافته للصندوق. أضف حركة مصروف يدوياً بعد التحقق من السجل.');
 });
 }
