@@ -2653,7 +2653,22 @@ async function activateUserSession(user) {
   // على الهاتف لا يُطلب إذن الإشعارات ولا يُفتح الصوت إلا بعد ضغط المستخدم.
   if (currentRole === 'plant') ensurePlantAlertAudioButton();
 
-  // إظهار التطبيق فور نجاح التحقق من الحساب والصلاحية.
+  // اختر القسم المطلوب قبل إظهار التطبيق، حتى لا تظهر الرئيسية لحظة الاستعادة.
+  const allowedPages = roleMenus[currentRole] || roleMenus.manager;
+  let hashPage = '';
+  try { hashPage = decodeURIComponent(location.hash.replace(/^#\\/?/, '').split(/[?&]/)[0]); } catch(e) {}
+  let savedPage = '';
+  try { savedPage = localStorage.getItem(atlasLastPageKey()) || ''; } catch(e) {}
+  const requestedPage = hashPage || savedPage;
+  const initialPage = allowedPages.some(item => item[0] === requestedPage) ? requestedPage : (allowedPages[0]?.[0] || 'orders');
+  document.querySelectorAll('main.main > section[id]').forEach(el => {
+    const active = el.id === initialPage;
+    el.classList.toggle('hidden', !active);
+    el.hidden = !active;
+    if (active) el.style.removeProperty('display');
+    else el.style.setProperty('display','none','important');
+  });
+  // إظهار القسم الصحيح فور التحقق، دون انتظار تحميل بياناته.
   $('mainApp').classList.remove('hidden');
   $('loginScreen').classList.add('hidden');
   $('loginError').textContent = '';
