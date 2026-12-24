@@ -2656,7 +2656,7 @@ async function activateUserSession(user) {
   // اختر القسم المطلوب قبل إظهار التطبيق، حتى لا تظهر الرئيسية لحظة الاستعادة.
   const allowedPages = roleMenus[currentRole] || roleMenus.manager;
   let hashPage = '';
-  try { hashPage = decodeURIComponent(location.hash.replace(/^#\\/?/, '').split(/[?&]/)[0]); } catch(e) {}
+  try { hashPage = decodeURIComponent(location.hash.slice(1).split(/[?&]/)[0]); if (hashPage.startsWith('/')) hashPage = hashPage.slice(1); } catch(e) {}
   let savedPage = '';
   try { savedPage = localStorage.getItem(atlasLastPageKey()) || ''; } catch(e) {}
   const requestedPage = hashPage || savedPage;
