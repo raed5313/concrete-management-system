@@ -8173,8 +8173,53 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
   refreshInstallButton();
   window.addEventListener('pageshow', refreshInstallButton);
   if ("serviceWorker" in navigator) {
-    // تحديث صامت: تفعيل العامل الجديد بالخلفية دون إعادة تحميل الصفحة المفتوحة.
-    // تبقى واجهة النظام الحالية مستقرة، وتُحمّل النسخة الجديدة عند فتح النظام/تحديثه لاحقاً.
+    // افحص النسخ الجديدة دورياً، ثم طبّقها تلقائياً عندما تكون الواجهة آمنة للتحديث.
+    let atlasHadController = !!navigator.serviceWorker.controller;
+    let atlasUpdateReloadPending = false;
+    let atlasUpdateReloadTimer = null;
+    const atlasCanReloadForUpdate = () => {
+      if (document.visibilityState !== "visible") return false;
+      const active = document.activeElement;
+      if (active && (active.matches("input,textarea,select,[contenteditable='true']") ||
+          active.isContentEditable)) return false;
+      if (document.querySelector('dialog[open],[role="dialog"]:not([aria-hidden="true"]),.modal.show,.modal.active,.popup.show')) return false;
+      if (window.__atlasPrintInProgress || document.body.classList.contains("atlas-printing")) return false;
+      return true;
+    };
+    const atlasApplyUpdateWhenSafe = () => {
+      if (atlasUpdateReloadPending) return;
+      atlasUpdateReloadPending = true;
+      const startedAt = Date.now();
+      const attempt = () => {
+        if (!atlasUpdateReloadPending) return;
+        if (atlasCanReloadForUpdate() && Date.now() - startedAt >= 12000) {
+          atlasUpdateReloadPending = false;
+          try { sessionStorage.setItem("atlas-auto-update-reload", "1"); } catch (_) {}
+          window.location.reload();
+          return;
+        }
+        atlasUpdateReloadTimer = window.setTimeout(attempt, 2500);
+      };
+      atlasUpdateReloadTimer = window.setTimeout(attempt, 12000);
+    };
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (atlasHadController) atlasApplyUpdateWhenSafe();
+      atlasHadController = true;
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (atlasUpdateReloadPending && document.visibilityState === "visible") {
+        if (atlasUpdateReloadTimer) window.clearTimeout(atlasUpdateReloadTimer);
+        atlasUpdateReloadTimer = window.setTimeout(() => {
+          if (atlasCanReloadForUpdate()) {
+            atlasUpdateReloadPending = false;
+            try { sessionStorage.setItem("atlas-auto-update-reload", "1"); } catch (_) {}
+            window.location.reload();
+          } else {
+            atlasApplyUpdateWhenSafe();
+          }
+        }, 1500);
+      }
+    });
     const checkAtlasUpdate = async () => {
       try {
         const registration = await navigator.serviceWorker.register("./service-worker.js", { updateViaCache: "none" });
@@ -8187,6 +8232,9 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     window.addEventListener("load", () => {
       checkAtlasUpdate();
       window.setInterval(checkAtlasUpdate, 60000);
+    }, { once: true });
+    window.addEventListener("pageshow", () => {
+      try { sessionStorage.removeItem("atlas-auto-update-reload"); } catch (_) {}
     }, { once: true });
   }
 })();
