@@ -666,6 +666,10 @@ tbody tr:hover{background:#f0f8f3}
 
 
 /* زر مستقل لطباعة السند المالي يختلف بصرياً عن الطباعة العادية */
+.atlas-global-voucher-print{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:1200;display:none;align-items:center;gap:7px;padding:11px 16px;border:1px solid #651329;border-radius:999px;background:#7f1d35;color:#fff;font:800 14px Tahoma,Arial,sans-serif;box-shadow:0 4px 14px rgba(30,20,30,.22);cursor:pointer;min-height:44px}
+.atlas-global-voucher-print span{font-size:18px}
+@media print{.atlas-global-voucher-print{display:none!important}}
+
 .atlas-voucher-print-btn{background:#7f1d35!important;color:#fff!important;border:1px solid #651329!important;border-radius:8px!important;font-weight:800!important;box-shadow:0 2px 5px rgba(80,10,30,.16)!important}
 .atlas-voucher-print-btn span{display:inline-block;margin-inline-end:4px;font-size:16px;line-height:1;vertical-align:-1px}
 .atlas-voucher-print-btn:active{transform:scale(.97)}
@@ -1756,6 +1760,7 @@ body{display:block!important}
 </aside>
 
 <main class="main">
+<button id="atlasGlobalVoucherPrintBtn" class="atlas-global-voucher-print" type="button" onclick="openGeneralVoucher(true)" title="إنشاء وطباعة سند مالي"><span aria-hidden="true">▤</span> سند مالي</button>
 <div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
  <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
  <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
@@ -3295,6 +3300,8 @@ pageSections.forEach(el=>{
 });
 
 let foundItem = menuList.find(x=>x[0]===p);
+const globalVoucherBtn=$('atlasGlobalVoucherPrintBtn');
+if(globalVoucherBtn){const pageTitleText=String((menuList.find(x=>x[0]===p)||[])[1]||'');const excludedPage=/order|load|receipt|invoice|report/i.test(String(p))||/أوامر التجهيز|الحمولات|الوصولات|الوصل|التقارير|التقرير/.test(pageTitleText);globalVoucherBtn.style.display=(['manager','accountant'].includes(currentRole)&&!excludedPage)?'inline-flex':'none';}
 $('pageTitle').textContent = foundItem ? String(foundItem[1] || '').replace(/^[^\w\u0600-\u06FF]+/,'').trim() : 'لوحة التحكم';
 document.querySelectorAll('[data-page]').forEach(b=>
 b.classList.toggle('active', b.dataset.page===p)
@@ -6352,7 +6359,7 @@ function renderGeneralVouchers(){
  const rows=[...(data.vouchers||[])].sort((a,b)=>Number(b.no)-Number(a.no));
  body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(formatGeneralVoucherNo(v.no))+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.sourceLabel||'سند عام مستقل')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.financialStatus||v.status||'—')+'</td><td>'+esc(v.date||'—')+'</td><td>'+(v.sourceType?'<button class="btn" type="button" onclick="openLinkedVoucherSource(&quot;'+esc(v.id)+'&quot;)">المصدر</button> ':'')+'<button class="btn atlas-voucher-print-btn" type="button" title="طباعة السند المالي" onclick="printGeneralVoucher(&quot;'+esc(v.id)+'&quot;)"><span aria-hidden="true">▤</span> سند مالي</button></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
 }
-function openGeneralVoucher(){
+function openGeneralVoucher(autoPrint=false){
  if(!['manager','accountant'].includes(currentRole)){toast('إنشاء السندات متاح للمدير والمحاسب فقط');return;}
  openForm('إنشاء سند عام',[
   {name:'kind',label:'نوع السند',options:['صرف','استلام','تسوية','عهدة','إرجاع مبلغ','أخرى'],required:true},
@@ -6365,7 +6372,7 @@ function openGeneralVoucher(){
   const nextVoucherNo=Math.max(1,Number(data.nextVoucherNo)||1,...(data.vouchers||[]).map(x=>(Number(x.no)||0)+1));data.nextVoucherNo=nextVoucherNo+1;const voucher={id:'ATV-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),no:nextVoucherNo,kind:String(v.kind||'أخرى'),recipient:String(v.recipient||'').trim(),amount,date:v.date||new Date().toISOString().slice(0,10),notes:String(v.notes||'').trim(),created_at:new Date().toISOString(),created_by:currentUserName};
   data.vouchers.push(voucher);logAction(currentUserName,'سند عام','سند رقم '+voucher.no+' — '+voucher.kind+' — '+voucher.recipient+' — '+fmt(voucher.amount)+' د.ع');
   if(!await save()){data.vouchers=data.vouchers.filter(x=>x.id!==voucher.id);data.nextVoucherNo--;render();return;}
-  renderGeneralVouchers();closeModal();toast('تم حفظ السند. اطبعه من قائمة السندات.');
+  renderGeneralVouchers();closeModal();if(autoPrint){printGeneralVoucher(voucher.id);}else{toast('تم حفظ السند. اطبعه من قائمة السندات.');}
  });
 }
 function printGeneralVoucher(id){
