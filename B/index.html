@@ -10772,7 +10772,22 @@ html[data-atlas-theme="gold"] .atlas-branch-chip{background:#fff7df;color:#8b641
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closePalette();});
  const home=document.getElementById('atlasHomeBtn');
  if(home)home.addEventListener('click',()=>{const first=(typeof roleMenus!=='undefined'&&typeof currentRole!=='undefined'&&roleMenus[currentRole]||[])[0];if(first&&typeof window.navigate==='function')window.navigate(first[0]);else location.href=location.pathname+'?branch='+branch+'&role='+(new URLSearchParams(location.search).get('role')||'manager');});
- const refresh=document.getElementById('atlasRefreshBtn');if(refresh)refresh.addEventListener('click',()=>location.reload());
+ const refresh=document.getElementById('atlasRefreshBtn');
+ if(refresh)refresh.addEventListener('click',async()=>{
+   if(refresh.disabled) return;
+   if(typeof window.sadaCloudSyncNow !== 'function') { if(typeof toast==='function') toast('المزامنة غير جاهزة بعد'); return; }
+   refresh.disabled=true;
+   refresh.setAttribute('aria-busy','true');
+   try {
+     await window.sadaCloudSyncNow();
+   } catch(err) {
+     console.error('ATLAS in-place refresh:',err);
+     if(typeof toast==='function') toast('تعذر تحديث البيانات، تحقق من الاتصال');
+   } finally {
+     refresh.disabled=false;
+     refresh.removeAttribute('aria-busy');
+   }
+ });
  const back=document.getElementById('atlasBackBtn');if(back)back.addEventListener('click',()=>{if(history.length>1)history.back();else{const role=new URLSearchParams(location.search).get('role')||'manager';location.href=location.pathname+'?branch='+branch+'&role='+role;}});
  try{const theme=localStorage.getItem('atlas-system-theme-v1');if(['blue','green','purple','gold'].includes(theme))document.documentElement.setAttribute('data-atlas-theme',theme);}catch(e){}
 })();
