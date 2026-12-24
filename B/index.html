@@ -6331,6 +6331,17 @@ function atlasBackfillLinkedVouchers(){
   const linked=atlasUpsertLinkedVoucher(type,record);
   if(linked&&!exists)created++;
  }
+ for(const tx of data.walletTransactions||[]){
+  if(tx.status&&tx.status!=='posted')continue;
+  const linked=(data.vouchers||[]).find(v=>String(v.walletTransactionId||'')===String(tx.id));
+  if(linked)continue;
+  const hasSource=(data.vouchers||[]).some(v=>v.walletRef&&tx.metadata&&String(v.walletRef)===String(tx.metadata.reference_type||'')&&String(v.walletId)===String(tx.metadata.reference_id||''));
+  if(hasSource){const sourceVoucher=(data.vouchers||[]).find(v=>v.walletRef&&tx.metadata&&String(v.walletRef)===String(tx.metadata.reference_type||'')&&String(v.walletId)===String(tx.metadata.reference_id||''));if(sourceVoucher){atlasAttachWalletToVoucher(sourceVoucher);created++;}continue;}
+  const no=Math.max(Number(data.nextVoucherNo)||1,...(data.vouchers||[]).map(v=>(Number(v.no)||0)+1));
+  const income=['income','deposit'].includes(tx.transaction_type),transfer=tx.transaction_type==='transfer';
+  data.vouchers.push({id:'ATV-LINK-wallet-'+String(tx.id),no,kind:transfer?'سند تحويل داخلي':income?'سند قبض حركة صندوق':'سند صرف حركة صندوق',recipient:tx.description||'حركة صندوق',amount:Number(tx.amount||0),date:String(tx.created_at||'').slice(0,10)||new Date().toISOString().slice(0,10),notes:tx.description||'حركة صندوق',status:'حركة صندوق مرحّلة',financialStatus:'مرتبطة بحركة الصندوق الأصلية',sourceType:'wallet',sourceId:String(tx.id),sourceLabel:'حركات الصندوق',sourceRef:'حركة صندوق',walletTransactionId:String(tx.id),flow:income?'income':transfer?'transfer':'expense',linked:true,created_at:new Date().toISOString(),created_by:currentUserName||'النظام'});
+  data.nextVoucherNo=no+1;created++;
+ }
  if(created){save();Promise.resolve().then(()=>window.sadaCentralSaveQueue).then(()=>{if(window.atlasCentralSaveError)console.warn('تعذر حفظ بعض السندات المرتبطة');});}
  return created;
 }
