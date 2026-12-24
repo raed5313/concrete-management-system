@@ -2685,6 +2685,9 @@ async function activateUserSession(user) {
   $('mainApp').classList.remove('hidden');
   $('loginScreen').classList.add('hidden');
   $('loginError').textContent = '';
+  // أزل شاشة بدء التشغيل فور إظهار واجهة النظام؛ لا تربط ظهورها بانتهاء مزامنة كل البيانات.
+  const startupScreen = document.getElementById('atlas-session-startup');
+  if (startupScreen) startupScreen.remove();
 
   // تعذر تحميل البيانات لا يجب أن يبقي المستخدم عالقاً في شاشة الدخول.
   try {
