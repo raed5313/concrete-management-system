@@ -12282,41 +12282,41 @@ body.atlas-role-manager .main > header.top{display:none!important}
 
 <style id="atlas-compact-action-buttons-20261224">
 /* توحيد أزرار الإجراءات وتصغيرها وتقريبها في جميع جداول النظام */
-.tablewrap td .actions,
+.tablewrap td .actions:not(#orders *),
 .atlas-payroll-actions,
-#orders #ordersBody .atlas-order-actions .actions{
+#atlas-disabled-order-scope .atlas-order-actions .actions{
  display:flex!important;align-items:center!important;justify-content:flex-start!important;
  flex-wrap:wrap!important;gap:4px!important;row-gap:4px!important;
 }
-.tablewrap td .actions>.btn,
-.tablewrap td .actions>button,
+.tablewrap td .actions:not(#orders *)>.btn,
+.tablewrap td .actions:not(#orders *)>button,
 .atlas-payroll-actions>.btn,
 .atlas-payroll-actions>button,
-#orders #ordersBody .atlas-order-actions .actions>.btn,
-#orders #ordersBody .atlas-order-actions .actions>button{
+#atlas-disabled-order-scope .atlas-order-actions .actions>.btn,
+#atlas-disabled-order-scope .atlas-order-actions .actions>button{
  display:inline-flex!important;align-items:center!important;justify-content:center!important;
  min-height:29px!important;min-width:30px!important;
  padding:4px 6px!important;margin:0!important;
  font-size:10px!important;line-height:1.2!important;
  border-radius:6px!important;white-space:nowrap!important;
 }
-.tablewrap td .actions .atlas-voucher-print-btn,
+.tablewrap td .actions:not(#orders *) .atlas-voucher-print-btn,
 .atlas-payroll-actions .atlas-voucher-print-btn{
  padding:4px 7px!important;font-size:10px!important;
 }
-.tablewrap td .actions .atlas-voucher-print-btn span,
+.tablewrap td .actions:not(#orders *) .atlas-voucher-print-btn span,
 .atlas-payroll-actions .atlas-voucher-print-btn span{font-size:13px!important;margin-inline-end:3px!important}
 @media(max-width:760px){
- .tablewrap td .actions,.atlas-payroll-actions,
- #orders #ordersBody .atlas-order-actions .actions{gap:3px!important;row-gap:3px!important}
- .tablewrap td .actions>.btn,.tablewrap td .actions>button,
+ .tablewrap td .actions:not(#orders *),.atlas-payroll-actions,
+ #atlas-disabled-order-scope .atlas-order-actions .actions{gap:3px!important;row-gap:3px!important}
+ .tablewrap td .actions:not(#orders *)>.btn,.tablewrap td .actions:not(#orders *)>button,
  .atlas-payroll-actions>.btn,.atlas-payroll-actions>button,
- #orders #ordersBody .atlas-order-actions .actions>.btn,
- #orders #ordersBody .atlas-order-actions .actions>button{
+ #atlas-disabled-order-scope .atlas-order-actions .actions>.btn,
+ #atlas-disabled-order-scope .atlas-order-actions .actions>button{
   min-height:27px!important;min-width:28px!important;padding:3px 5px!important;
   font-size:9px!important;border-radius:5px!important
  }
- .tablewrap td .actions .atlas-voucher-print-btn,
+ .tablewrap td .actions:not(#orders *) .atlas-voucher-print-btn,
  .atlas-payroll-actions .atlas-voucher-print-btn{padding:3px 6px!important;font-size:9px!important}
 }
 </style>
@@ -12342,6 +12342,7 @@ body.atlas-role-manager .main > header.top{display:none!important}
  };
  const apply=()=>{
   document.querySelectorAll('.actions button,.atlas-payroll-actions button,.atlas-order-actions button').forEach(b=>{
+   if(b.closest('#orders'))return;
    if(b.dataset.atlasIconOnly==='1')return;
    const label=(b.getAttribute('aria-label')||b.getAttribute('title')||b.textContent||'').trim();
    if(!label)return;
