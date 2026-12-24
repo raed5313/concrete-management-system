@@ -6291,6 +6291,9 @@ function atlasVoucherDefinition(sourceType,record){
  maintenance:{kind:'سند صرف صيانة',recipient:record.vehicle||record.asset||'الورشة',amount:amount('cost'),notes:record.fault||record.description||record.notes||'مصروف صيانة',status:'مصروف صيانة مسجل',flow:'expense',walletRef:'operational_maintenance',walletId:record.id,sourceLabel:'الصيانة',sourceRef:'سجل صيانة'},
  spare_parts:{kind:'سند صرف قطع غيار',recipient:record.vehicle||record.asset||record.item||'قطع غيار',amount:Number(record.quantity||0)*Number(record.unit_price||0),notes:'الصنف: '+(record.item||record.part||'—')+' — الكمية: '+(record.quantity??'—'),status:'قطع غيار مسجلة',flow:'expense',walletRef:'operational_spare_parts',walletId:record.id,sourceLabel:'قطع الغيار',sourceRef:'صرف قطع غيار'}
  };
+ defs.invoice_discounts={kind:'إشعار خصم فاتورة',recipient:record.customer,amount:amount('amount','discount'),notes:'خصم على الفاتورة رقم '+(record.invoiceNo||record.no||'—'),status:'خصم غير نقدي — لا يغيّر رصيد الصندوق',flow:'noncash',sourceLabel:'خصومات الفواتير',sourceRef:'خصم فاتورة '+(record.invoiceNo||record.no||'—'),navigateTo:'invoices'};
+ const incoming=!!record.to_account_id&&!record.from_account_id,outgoing=!!record.from_account_id&&!record.to_account_id;
+ defs.wallet={kind:incoming?'سند قبض صندوق':outgoing?'سند صرف صندوق':'قيد حركة صندوق',recipient:record.description||'حركة صندوق',amount:amount('amount'),notes:record.description||'حركة مالية مسجلة في الصندوق',status:record.status==='posted'?'مرحّل للصندوق':'غير مرحّل',flow:incoming?'income':outgoing?'expense':'transfer',sourceLabel:'حركات الصندوق',sourceRef:'حركة صندوق '+(record.id||'—'),walletTransactionId:String(record.id||''),navigateTo:'wallet'};
  const d=defs[sourceType];if(!d||!Number.isFinite(Number(d.amount))||Number(d.amount)<=0)return null;
  return {...d,date,sourceType,sourceId:String(record.id??record.no??''),sourceDate:date};
 }
@@ -6310,13 +6313,24 @@ function atlasUpsertLinkedVoucher(sourceType,record){
 }
 function openLinkedVoucherSource(id){
  const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v)return;
- if(v.sourceType&&document.getElementById(v.sourceType)){navigate(v.sourceType);toast('تم فتح قسم المصدر: '+(v.sourceLabel||v.sourceType));}
+ const target=v.navigateTo||v.sourceType;
+ if(target&&document.getElementById(target)){navigate(target);toast('تم فتح قسم المصدر: '+(v.sourceLabel||target));}
  else toast('هذا سند عام مستقل ولا يرتبط بسجل تشغيلي.');
+}
+function atlasEnsureLinkedVouchers(){
+ if(!Array.isArray(data.vouchers))data.vouchers=[];
+ const before=data.vouchers.length;
+ ['receipts','expenses','invoices','payroll','advances','bonuses','fines','supplier_payments','purchases','fuel','maintenance','spare_parts'].forEach(type=>(data[type]||[]).forEach(record=>atlasUpsertLinkedVoucher(type,record)));
+ (data.invoices||[]).filter(x=>Number(x.discount||0)>0).forEach(record=>atlasUpsertLinkedVoucher('invoice_discounts',{...record,id:String(record.id??record.no)+'-discount',invoiceNo:record.no,amount:Number(record.discount)}));
+ const linkedWalletIds=new Set(data.vouchers.map(v=>String(v.walletTransactionId||'' )).filter(Boolean));
+ (data.walletTransactions||[]).forEach(tx=>{if(!linkedWalletIds.has(String(tx.id)))atlasUpsertLinkedVoucher('wallet',tx);});
+ if(data.vouchers.length>before){save();}
 }
 function renderGeneralVouchers(){
  const body=$('vouchersBody');if(!body)return;
+ atlasEnsureLinkedVouchers();
  const rows=[...(data.vouchers||[])].sort((a,b)=>Number(b.no)-Number(a.no));
- body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(formatGeneralVoucherNo(v.no))+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.sourceLabel||'سند عام مستقل')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.financialStatus||v.status||'—')+'</td><td>'+esc(v.date||'—')+'</td><td>'+(v.sourceType?'<button class="btn" type="button" onclick="openLinkedVoucherSource(\\''+esc(v.id)+'\\')">المصدر</button> ':'')+'<button class="btn gold" type="button" onclick="printGeneralVoucher(\\''+esc(v.id)+'\\')">طباعة</button></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
+ body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(formatGeneralVoucherNo(v.no))+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.sourceLabel||'سند عام مستقل')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.financialStatus||v.status||'—')+'</td><td>'+esc(v.date||'—')+'</td><td>'+(v.sourceType?'<button class="btn" type="button" onclick="openLinkedVoucherSource(&quot;'+esc(v.id)+'&quot;)">المصدر</button> ':'')+'<button class="btn gold" type="button" onclick="printGeneralVoucher(&quot;'+esc(v.id)+'&quot;)">طباعة</button></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
 }
 function openGeneralVoucher(){
  if(!['manager','accountant'].includes(currentRole)){toast('إنشاء السندات متاح للمدير والمحاسب فقط');return;}
