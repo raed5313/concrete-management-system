@@ -4775,8 +4775,10 @@ function renderOperationalTables(canManage){
   const body=$(type+'Body'); if(!body)return;
   const fields=type==='payroll'?[...operationalConfig[type].fields,['present_days','أيام الحضور'],['absent_days','أيام الغياب'],['base_salary','أجور الحضور'],['bonuses_total','المكافآت'],['advances_deducted','السلف المستقطعة'],['fines_total','الغرامات'],['net_due','صافي المستحق'],['remaining','المتبقي']]:operationalConfig[type].fields;
   body.innerHTML=tableRows(data[type]||[],r=>{
+   const linkedVoucher=atlasUpsertLinkedVoucher(type,r);
+   const linkedVoucherButton=linkedVoucher?'<button class="btn gold" title="السند المالي المرتبط" aria-label="السند المالي المرتبط" onclick="printGeneralVoucher(\\''+esc(linkedVoucher.id)+'\\')">السند المالي</button> ':'';
    const actions=canManage
-    ? (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
+    ? linkedVoucherButton + (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
     : '<button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>';
    if(type==='payroll'){
     const cardFields=[['التاريخ',r.date],['الموظف',r.employee],['الشهر',r.month],['أيام الحضور',r.present_days],['أيام الغياب',r.absent_days],['الراتب الأساسي',r.base_salary],['المكافآت',r.bonuses_total],['السلف المستقطعة',r.advances_deducted],['الغرامات',r.fines_total],['صافي المستحق',r.net_due],['المبلغ المستلم',r.paid],['المتبقي',r.remaining],['ملاحظات',r.notes]];
@@ -6311,6 +6313,19 @@ function atlasUpsertLinkedVoucher(sourceType,record){
  Object.assign(voucher,{...d,recipient:String(d.recipient||'—'),notes:String(d.notes||''),linked:true});
  return atlasAttachWalletToVoucher(voucher);
 }
+function atlasBackfillLinkedVouchers(){
+ let created=0;
+ const sources=[['receipts',data.receipts],['expenses',data.expenses],['invoices',data.invoices],['fuel',data.fuel],['purchases',data.purchases],['maintenance',data.maintenance],['spare_parts',data.spare_parts],['supplier_payments',data.supplier_payments],['payroll',data.payroll],['advances',data.advances],['bonuses',data.bonuses],['fines',data.fines]];
+ for(const [type,rows] of sources)for(const record of rows||[]){
+  const sourceId=String(record.id??record.no??'');
+  const exists=(data.vouchers||[]).some(v=>String(v.sourceType||'')===type&&String(v.sourceId||'')===sourceId);
+  const linked=atlasUpsertLinkedVoucher(type,record);
+  if(linked&&!exists)created++;
+ }
+ if(created){save();Promise.resolve().then(()=>window.sadaCentralSaveQueue).then(()=>{if(window.atlasCentralSaveError)console.warn('تعذر حفظ بعض السندات المرتبطة');});}
+ return created;
+}
+
 function openLinkedVoucherSource(id){
  const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v)return;
  const target=v.navigateTo||v.sourceType;
@@ -6328,6 +6343,7 @@ function atlasEnsureLinkedVouchers(){
 }
 function renderGeneralVouchers(){
  const body=$('vouchersBody');if(!body)return;
+ atlasBackfillLinkedVouchers();
  atlasEnsureLinkedVouchers();
  const rows=[...(data.vouchers||[])].sort((a,b)=>Number(b.no)-Number(a.no));
  body.innerHTML=rows.length?rows.map(v=>'<tr><td><b>'+esc(formatGeneralVoucherNo(v.no))+'</b></td><td>'+esc(v.kind||'أخرى')+'</td><td>'+esc(v.sourceLabel||'سند عام مستقل')+'</td><td>'+esc(v.recipient||'—')+'</td><td>'+esc(v.notes||'—')+'</td><td style="color:#dc2626;font-weight:900">'+fmt(v.amount)+' د.ع</td><td>'+esc(v.financialStatus||v.status||'—')+'</td><td>'+esc(v.date||'—')+'</td><td>'+(v.sourceType?'<button class="btn" type="button" onclick="openLinkedVoucherSource(&quot;'+esc(v.id)+'&quot;)">المصدر</button> ':'')+'<button class="btn gold" type="button" onclick="printGeneralVoucher(&quot;'+esc(v.id)+'&quot;)">طباعة</button></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:20px">لا توجد سندات مسجلة</td></tr>';
