@@ -4773,7 +4773,7 @@ function renderConcreteReturns(){
  const totals=$('concreteReturnsTotals');
  if(totals)totals.innerHTML='<div class="detail">عدد الحالات<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
  const displayReturnDate=value=>{const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:(value||'—');};
- body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td class="atlas-return-quantity" style="color:#d00000!important"><b style="color:#d00000!important">'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td class="atlas-return-from">'+esc(r.returned_from||'—')+'</td><td class="atlas-return-to">'+esc(r.supplied_to||'—')+'</td><td class="atlas-return-resistance">'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn atlas-voucher-print-btn" type="button" title="طباعة سند الراجع" onclick="printOperationalLinkedVoucher('concrete_returns',''+esc(r.id)+'')"><span aria-hidden="true">▤</span> سند مالي</button><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
+ body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td class="atlas-return-quantity" style="color:#d00000!important"><b style="color:#d00000!important">'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td class="atlas-return-from">'+esc(r.returned_from||'—')+'</td><td class="atlas-return-to">'+esc(r.supplied_to||'—')+'</td><td class="atlas-return-resistance">'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn atlas-voucher-print-btn" type="button" title="طباعة سند الراجع" onclick="printOperationalLinkedVoucher(\'concrete_returns\',\''+esc(r.id)+'\')"><span aria-hidden="true">▤</span> سند مالي</button><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
 }
 
 function printConcreteReturnsReport(){
@@ -4808,8 +4808,9 @@ function renderOperationalTables(canManage){
    const linkedVoucher=(data.vouchers||[]).find(v=>String(v.sourceType||'')===String(type)&&String(v.sourceId||'')===String(r.id??r.no??''));
    const hasPrintableVoucher=!!atlasVoucherDefinition(type,r)&&Number(atlasVoucherDefinition(type,r).amount)>0;
    const linkedVoucherButton=hasPrintableVoucher?'<button class="btn atlas-voucher-print-btn" type="button" title="طباعة السند المالي مباشرة من هذا القسم" aria-label="طباعة السند المالي" onclick="printOperationalLinkedVoucher(&quot;'+esc(type)+'&quot;,&quot;'+esc(r.id??r.no??'')+'&quot;)"><span aria-hidden="true">▤</span> سند مالي</button> ':'';
-   const actions=canManage
-    ? linkedVoucherButton + (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
+   const supplierVoucherButton=type==='suppliers'?'<button class="btn atlas-voucher-print-btn" type="button" title="طباعة سند حساب المورد" onclick="printSupplierAccountVoucher(\''+esc(r.id)+'\')"><span aria-hidden="true">▤</span> سند مالي</button> ':'';
+    const actions=canManage
+    ? supplierVoucherButton + linkedVoucherButton + (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
     : '<button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>';
    if(type==='payroll'){
     const cardFields=[['التاريخ',r.date],['الموظف',r.employee],['الشهر',r.month],['أيام الحضور',r.present_days],['أيام الغياب',r.absent_days],['الراتب الأساسي',r.base_salary],['المكافآت',r.bonuses_total],['السلف المستقطعة',r.advances_deducted],['الغرامات',r.fines_total],['صافي المستحق',r.net_due],['المبلغ المستلم',r.paid],['المتبقي',r.remaining],['ملاحظات',r.notes]];
@@ -6423,6 +6424,20 @@ async function printCustomerAccountVoucher(customerId){
  const balance=total-received;if(Math.abs(balance)<0.01){toast('لا يوجد رصيد مستحق لإصدار سند حساب');return;}
  const no=Math.max(1,Number(data.nextVoucherNo)||1,...(data.vouchers||[]).map(v=>(Number(v.no)||0)+1));data.nextVoucherNo=no+1;
  const v={id:'ATV-CUSTOMER-'+String(c.id)+'-'+Date.now(),no,kind:balance>0?'سند رصيد مستحق على العميل':'سند رصيد دائن للعميل',recipient:c.name,amount:Math.abs(balance),date:new Date().toISOString().slice(0,10),notes:'إجمالي التجهيز: '+fmt(total)+' د.ع — المقبوض: '+fmt(received)+' د.ع — الرصيد: '+(balance>0?'مستحق على العميل':'دائن للعميل'),status:'ملخص حساب العميل وقت إصدار السند',sourceType:'customer_account',sourceId:String(c.id),created_at:new Date().toISOString(),created_by:currentUserName||'النظام'};
+ if(!Array.isArray(data.vouchers))data.vouchers=[];data.vouchers.push(v);
+ if(!await save()){data.vouchers=data.vouchers.filter(x=>x.id!==v.id);data.nextVoucherNo=no;return;}
+ renderGeneralVouchers();printGeneralVoucher(v.id);
+}
+
+async function printSupplierAccountVoucher(supplierId){
+ const supplier=(data.suppliers||[]).find(x=>String(x.id)===String(supplierId));if(!supplier){toast('لم يتم العثور على المورد');return;}
+ const name=String(supplier.name||'');
+ const purchases=(data.purchases||[]).filter(x=>String(x.supplier||x.shop||'').trim()===name).reduce((n,x)=>n+(Number(x.total)||Number(x.quantity||0)*Number(x.unit_price||0)),0);
+ const payments=(data.supplier_payments||[]).filter(x=>String(x.supplier||'').trim()===name).reduce((n,x)=>n+(Number(x.amount)||0),0);
+ const balance=Number(supplier.account||0)+purchases-payments;
+ if(Math.abs(balance)<0.01){toast('لا يوجد رصيد مستحق لإصدار سند حساب المورد');return;}
+ const no=Math.max(1,Number(data.nextVoucherNo)||1,...(data.vouchers||[]).map(v=>(Number(v.no)||0)+1));data.nextVoucherNo=no+1;
+ const v={id:'ATV-SUPPLIER-'+String(supplier.id)+'-'+Date.now(),no,kind:balance>0?'سند رصيد مستحق للمورد':'سند رصيد دائن للمورد',recipient:name,amount:Math.abs(balance),date:new Date().toISOString().slice(0,10),notes:'الرصيد الافتتاحي: '+fmt(supplier.account||0)+' د.ع — المشتريات: '+fmt(purchases)+' د.ع — الدفعات: '+fmt(payments)+' د.ع — الرصيد الحالي: '+(balance>0?'مستحق للمورد':'دائن للمؤسسة'),status:'ملخص حساب المورد وقت إصدار السند',sourceType:'supplier_account',sourceId:String(supplier.id),created_at:new Date().toISOString(),created_by:currentUserName||'النظام'};
  if(!Array.isArray(data.vouchers))data.vouchers=[];data.vouchers.push(v);
  if(!await save()){data.vouchers=data.vouchers.filter(x=>x.id!==v.id);data.nextVoucherNo=no;return;}
  renderGeneralVouchers();printGeneralVoucher(v.id);
