@@ -1065,6 +1065,17 @@ input,button,select,textarea{
 }
 </style>
 
+
+<style id="atlas-session-startup-screen-20261224">
+#atlas-session-startup{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 50% 38%,#18334a 0%,#0b1726 48%,#07101b 100%);color:#fff;font-family:inherit;direction:rtl}
+#atlas-session-startup .atlas-startup-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;min-width:220px}
+#atlas-session-startup .atlas-startup-mark{font-family:Arial,sans-serif;font-size:36px;font-weight:900;letter-spacing:5px;color:#e6bd62;text-shadow:0 2px 18px rgba(230,189,98,.2)}
+#atlas-session-startup .atlas-startup-ar{font-size:15px;font-weight:700;color:#f4f6f8}
+#atlas-session-startup .atlas-startup-spinner{width:25px;height:25px;margin-top:12px;border:3px solid rgba(255,255,255,.18);border-top-color:#e6bd62;border-radius:50%;animation:atlasStartupSpin .8s linear infinite}
+#atlas-session-startup .atlas-startup-text{font-size:13px;color:#d5deea;margin-top:3px}
+@keyframes atlasStartupSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#atlas-session-startup .atlas-startup-spinner{animation:none}}
+</style>
 <style id="atlas-hide-login-during-session-restore">
 /* إبقاء شاشة الدخول ظاهرة أثناء فحص الجلسة؛ منع الشاشة البيضاء إذا تأخر اتصال المصادقة */
 body.atlas-session-checking #loginScreen{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
@@ -1662,6 +1673,8 @@ body{display:block!important}
 
 </head>
 <body class="atlas-session-checking">
+<div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
+
 
 <!-- شاشة تسجيل الدخول — هوية أطلس -->
 <div id="loginScreen" class="atlas-login">
@@ -8022,7 +8035,9 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
   // أخفِ شاشة الدخول أثناء فحص الجلسة المحفوظة لمنع ظهورها لحظة تحديث الصفحة.
   document.body.classList.add('atlas-session-checking');
   try {
-    const { data: sessionData, error } = await supabaseClient.auth.getSession();
+    const sessionRequest = supabaseClient.auth.getSession();
+    const sessionTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('استغرق استعادة الجلسة وقتاً أطول من المعتاد. تحقق من الاتصال ثم أعد المحاولة.')), 10000));
+    const { data: sessionData, error } = await Promise.race([sessionRequest, sessionTimeout]);
     if (error) throw error;
     if (sessionData && sessionData.session && sessionData.session.user) {
       await activateUserSession(sessionData.session.user);
@@ -8042,8 +8057,10 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
         : 'تعذر استعادة الجلسة. تحقق من الاتصال ثم أعد المحاولة.';
     }
   } finally {
-    // إذا لم توجد جلسة صالحة تظهر شاشة الدخول بعد انتهاء الفحص فقط.
+    // لا تترك المستخدم أمام صفحة فارغة حتى عند بطء المصادقة أو فشل الاتصال.
     document.body.classList.remove('atlas-session-checking');
+    const startupScreen = document.getElementById('atlas-session-startup');
+    if (startupScreen) startupScreen.remove();
   }
 })();
 </script>
