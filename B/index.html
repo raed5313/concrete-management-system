@@ -12315,4 +12315,58 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 
+
+<script id="atlas-icon-only-actions-20261224">
+(function(){
+ const iconFor=(label,button)=>{
+  const t=String(label||'').trim();
+  if(button.classList.contains('atlas-voucher-print-btn')||/سند مالي|سند حساب/.test(t))return '▤';
+  if(/حذف|إلغاء|مسح/.test(t))return '🗑';
+  if(/تعديل|تحرير|ربط|تسوية/.test(t))return /ربط/.test(t)?'🔗':'✎';
+  if(/طباعة|كشف|وصل/.test(t))return '🖨';
+  if(/عرض|تفاصيل|فتح|مصدر/.test(t))return '◉';
+  if(/تصدير|CSV|تحميل/.test(t))return '⇩';
+  if(/حفظ|اعتماد|تنفيذ|تأكيد|صرف/.test(t))return '✓';
+  if(/إضافة|جديد|إنشاء|تسجيل/.test(t))return '+';
+  if(/إغلاق|رجوع|إلغاء الأمر/.test(t))return '×';
+  if(/تحديث|تجديد/.test(t))return '↻';
+  if(/قبض|استلام/.test(t))return '↓';
+  if(/سلفة|راتب/.test(t))return 'د.ع';
+  return '⋯';
+ };
+ const apply=()=>{
+  document.querySelectorAll('.actions button,.atlas-payroll-actions button,.atlas-order-actions button').forEach(b=>{
+   if(b.dataset.atlasIconOnly==='1')return;
+   const label=(b.getAttribute('aria-label')||b.getAttribute('title')||b.textContent||'').trim();
+   if(!label)return;
+   const icon=iconFor(label,b);
+   b.setAttribute('title',label);
+   b.setAttribute('aria-label',label);
+   b.innerHTML='<span class="atlas-action-icon" aria-hidden="true">'+icon+'</span>';
+   b.dataset.atlasIconOnly='1';
+   b.classList.add('atlas-icon-only-action');
+  });
+ };
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply,{once:true});else apply();
+ const observer=new MutationObserver(()=>apply());
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style id="atlas-icon-only-action-style-20261224">
+.actions .atlas-icon-only-action,.atlas-payroll-actions .atlas-icon-only-action,.atlas-order-actions .atlas-icon-only-action{
+ width:30px!important;min-width:30px!important;max-width:30px!important;
+ height:29px!important;min-height:29px!important;padding:3px!important;
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ font-size:0!important;line-height:1!important;
+}
+.atlas-icon-only-action .atlas-action-icon{font-size:16px!important;line-height:1!important;display:inline-flex;align-items:center;justify-content:center}
+.atlas-icon-only-action.atlas-voucher-print-btn .atlas-action-icon{font-size:17px!important}
+@media(max-width:760px){
+ .actions .atlas-icon-only-action,.atlas-payroll-actions .atlas-icon-only-action,.atlas-order-actions .atlas-icon-only-action{
+  width:27px!important;min-width:27px!important;max-width:27px!important;height:27px!important;min-height:27px!important
+ }
+ .atlas-icon-only-action .atlas-action-icon{font-size:15px!important}
+}
+</style>
+
 <!-- ATLAS syntax validation trigger -->
