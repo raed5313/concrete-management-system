@@ -7607,7 +7607,7 @@ function printDocA4(title,content){
   const rootClose=content.lastIndexOf('</div>');
   if(rootClose>=0)content=content.slice(0,rootClose)+atlasManagerSignatureHTML()+content.slice(rootClose);
  }
- content=content.replace(/<div class="r([^"]*)">/, (match)=>match+brand);
+ content=content.replace(/<div class="r([^"]*)"[^>]*>/, (match)=>match+brand);
  let w=window.open('','_blank','width=900,height=1100');
 if(!w){toast('اسمح بالنوافذ المنبثقة');return}
 w.document.write(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title></title>
