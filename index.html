@@ -666,9 +666,7 @@ tbody tr:hover{background:#f0f8f3}
 
 
 /* زر مستقل لطباعة السند المالي يختلف بصرياً عن الطباعة العادية */
-.atlas-global-voucher-print{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:1200;display:none;align-items:center;gap:7px;padding:11px 16px;border:1px solid #651329;border-radius:999px;background:#7f1d35;color:#fff;font:800 14px Tahoma,Arial,sans-serif;box-shadow:0 4px 14px rgba(30,20,30,.22);cursor:pointer;min-height:44px}
-.atlas-global-voucher-print span{font-size:18px}
-@media print{.atlas-global-voucher-print{display:none!important}}
+}
 
 .atlas-voucher-print-btn{background:#7f1d35!important;color:#fff!important;border:1px solid #651329!important;border-radius:8px!important;font-weight:800!important;box-shadow:0 2px 5px rgba(80,10,30,.16)!important}
 .atlas-voucher-print-btn span{display:inline-block;margin-inline-end:4px;font-size:16px;line-height:1;vertical-align:-1px}
@@ -1760,7 +1758,7 @@ body{display:block!important}
 </aside>
 
 <main class="main">
-<button id="atlasGlobalVoucherPrintBtn" class="atlas-global-voucher-print" type="button" onclick="openGeneralVoucher(true)" title="إنشاء وطباعة سند مالي"><span aria-hidden="true">▤</span> سند مالي</button>
+
 <div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
  <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
  <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
@@ -3300,8 +3298,7 @@ pageSections.forEach(el=>{
 });
 
 let foundItem = menuList.find(x=>x[0]===p);
-const globalVoucherBtn=$('atlasGlobalVoucherPrintBtn');
-if(globalVoucherBtn){const pageTitleText=String((menuList.find(x=>x[0]===p)||[])[1]||'');const excludedPage=/order|load|receipt|invoice|report/i.test(String(p))||/أوامر التجهيز|الحمولات|الوصولات|الوصل|التقارير|التقرير/.test(pageTitleText);globalVoucherBtn.style.display=(['manager','accountant'].includes(currentRole)&&!excludedPage)?'inline-flex':'none';}
+
 $('pageTitle').textContent = foundItem ? String(foundItem[1] || '').replace(/^[^\w\u0600-\u06FF]+/,'').trim() : 'لوحة التحكم';
 document.querySelectorAll('[data-page]').forEach(b=>
 b.classList.toggle('active', b.dataset.page===p)
@@ -4625,6 +4622,7 @@ return `<tr>
 <td style="color:#42d8e8">${fmt(custRec)}</td>
 <td style="color:#ff8791">${fmt(custRem)}</td>
 <td><div class="actions">
+<button class="btn atlas-voucher-print-btn" type="button" title="طباعة سند حساب العميل" onclick="printCustomerAccountVoucher('${esc(c.id)}')"><span aria-hidden="true">▤</span> سند مالي</button>
 <button class="btn" onclick="printCustomerStatement('${esc(c.name)}')">كشف حساب</button>
 <button class="btn primary" onclick="editCustomer('${esc(c.id)}')">تعديل</button>
 <button class="btn danger" onclick="deleteCustomer('${esc(c.id)}')">حذف</button>
@@ -4766,7 +4764,7 @@ function renderConcreteReturns(){
  const totals=$('concreteReturnsTotals');
  if(totals)totals.innerHTML='<div class="detail">عدد الحالات<strong>'+fmt(rows.length)+'</strong></div><div class="detail">إجمالي الأمتار المسترجعة<strong>'+fmt(total.toFixed(2))+' م³</strong></div>';
  const displayReturnDate=value=>{const m=String(value||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:(value||'—');};
- body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td class="atlas-return-quantity" style="color:#d00000!important"><b style="color:#d00000!important">'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td class="atlas-return-from">'+esc(r.returned_from||'—')+'</td><td class="atlas-return-to">'+esc(r.supplied_to||'—')+'</td><td class="atlas-return-resistance">'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
+ body.innerHTML=rows.length?rows.map((r,i)=>'<tr><td>'+ (i+1)+'</td><td>'+esc(displayReturnDate(r.date))+'</td><td class="atlas-return-quantity" style="color:#d00000!important"><b style="color:#d00000!important">'+fmt(Number(r.quantity||0).toFixed(2))+'</b></td><td class="atlas-return-from">'+esc(r.returned_from||'—')+'</td><td class="atlas-return-to">'+esc(r.supplied_to||'—')+'</td><td class="atlas-return-resistance">'+esc(r.resistance||'—')+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td><td><div class="actions"><button class="btn atlas-voucher-print-btn" type="button" title="طباعة سند الراجع" onclick="printOperationalLinkedVoucher('concrete_returns',''+esc(r.id)+'')"><span aria-hidden="true">▤</span> سند مالي</button><button class="btn" onclick="editConcreteReturnEntry(\''+esc(r.id)+'\')">تعديل</button>'+' <button class="btn danger" onclick="deleteOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">حذف</button>'+' <button class="btn gold" onclick="printOperationalRecord(\'concrete_returns\',\''+esc(r.id)+'\')">طباعة</button></div></td></tr>').join(''):'<tr><td colspan="9" style="text-align:center;padding:18px">لا توجد بيانات متاحة</td></tr>';
 }
 
 function printConcreteReturnsReport(){
@@ -6315,7 +6313,9 @@ function atlasVoucherDefinition(sourceType,record){
  purchases:{kind:'سند صرف مشتريات',recipient:record.supplier||record.shop||record.item,amount:amount('total')||Number(record.quantity||0)*Number(record.unit_price||0),notes:'المادة: '+(record.item||'—')+' — الكمية: '+(record.quantity??'—')+(record.notes?' — '+record.notes:''),status:'شراء مسجل',flow:'expense',walletRef:'operational_purchases',walletId:record.id,sourceLabel:'المشتريات',sourceRef:'شراء رقم '+(record.receipt_no||record.id||'—')},
  fuel:{kind:'سند صرف وقود',recipient:record.vehicle||record.asset||'الآلية',amount:amount('total'),notes:'نوع الوقود: '+(record.fuel_type||record.type||'—')+' — الكمية: '+(record.quantity??'—')+(record.notes?' — '+record.notes:''),status:'وقود مسجل',flow:'expense',walletRef:'operational_fuel',walletId:record.id,sourceLabel:'الوقود',sourceRef:'حركة وقود'},
  maintenance:{kind:'سند صرف صيانة',recipient:record.vehicle||record.asset||'الورشة',amount:amount('cost'),notes:record.fault||record.description||record.notes||'مصروف صيانة',status:'مصروف صيانة مسجل',flow:'expense',walletRef:'operational_maintenance',walletId:record.id,sourceLabel:'الصيانة',sourceRef:'سجل صيانة'},
- spare_parts:{kind:'سند صرف قطع غيار',recipient:record.vehicle||record.asset||record.item||'قطع غيار',amount:Number(record.quantity||0)*Number(record.unit_price||0),notes:'الصنف: '+(record.item||record.part||'—')+' — الكمية: '+(record.quantity??'—'),status:'قطع غيار مسجلة',flow:'expense',walletRef:'operational_spare_parts',walletId:record.id,sourceLabel:'قطع الغيار',sourceRef:'صرف قطع غيار'}
+ spare_parts:{kind:'سند صرف قطع غيار',recipient:record.supplier||record.vehicle||record.asset||record.name||record.item||'قطع غيار',amount:Number(record.quantity||0)*Number(record.unit_price||0),notes:'الصنف: '+(record.name||record.item||record.part||'—')+' — رقم القطعة: '+(record.part_no||'—')+' — الكمية: '+(record.quantity??'—')+(record.notes?' — '+record.notes:''),status:'قطع غيار مسجلة',flow:'expense',walletRef:'operational_spare_parts',walletId:record.id,sourceLabel:'قطع الغيار',sourceRef:'صرف قطع غيار'},
+suppliers:{kind:'كشف حساب مورد',recipient:record.name,amount:amount('account'),notes:'كشف حساب المورد — '+(record.notes||'رصيد المورد المسجل'),status:'رصيد حساب المورد',flow:'document',sourceLabel:'الموردون',sourceRef:'حساب المورد '+(record.name||'—')},
+concrete_returns:{kind:'سند حركة راجع كونكريت',recipient:record.returned_from||record.supplied_to||'راجع كونكريت',amount:amount('quantity'),unit:'م³',notes:'مجهّز إلى: '+(record.supplied_to||'—')+' — مسترجع من: '+(record.returned_from||'—')+' — المقاومة: '+(record.resistance||'—')+' — السائق / الخلاطة: '+(record.driver_vehicle||'—')+(record.notes?' — '+record.notes:''),status:'حركة راجع مسجلة',flow:'document',sourceLabel:'رواجع الكونكريت',sourceRef:'راجع كونكريت'}
  };
  defs.invoice_discounts={kind:'إشعار خصم فاتورة',recipient:record.customer,amount:amount('amount','discount'),notes:'خصم على الفاتورة رقم '+(record.invoiceNo||record.no||'—'),status:'خصم غير نقدي — لا يغيّر رصيد الصندوق',flow:'noncash',sourceLabel:'خصومات الفواتير',sourceRef:'خصم فاتورة '+(record.invoiceNo||record.no||'—'),navigateTo:'invoices'};
  const incoming=!!record.to_account_id&&!record.from_account_id,outgoing=!!record.from_account_id&&!record.to_account_id;
@@ -6377,7 +6377,7 @@ function openGeneralVoucher(autoPrint=false){
 }
 function printGeneralVoucher(id){
  const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v){toast('لم يتم العثور على السند');return;}
- const kind=esc(v.kind||'أخرى'), amount=fmt(v.amount), words=esc(atlasArabicNumberWords(v.amount));
+ const kind=esc(v.kind||'أخرى'), amount=fmt(v.amount), words=esc(atlasArabicNumberWords(v.amount)), unit=String(v.unit||'د.ع'), isCurrency=!v.unit;
  const signatures=['المستلم','أمين الصندوق','المحاسب','المدير'];
  const html='<div class="r atlas-general-voucher" style="min-height:260mm;padding:5mm 7mm 7mm;display:flex;flex-direction:column;font-family:Tahoma,Arial,sans-serif;color:#172033">'+
  '<div style="text-align:center;margin:1mm 0 6mm;padding:0 0 4mm;border-bottom:2px solid #b28a29">'+
@@ -6390,10 +6390,10 @@ function printGeneralVoucher(id){
  '<div style="background:#9f1d2d;color:#fff;text-align:center;padding:3mm;font-size:15px;font-weight:900;letter-spacing:.2px">نوع السند: '+kind+'</div>'+
  '<div style="background:#fffafa;text-align:center;padding:5mm 4mm 4mm">'+
  ''+
- '<div dir="rtl" style="font-size:33px;font-weight:900;line-height:1.3;color:#c62828;font-family:Tahoma,Arial,sans-serif">'+amount+' <span style="font-size:19px">د.ع</span></div>'+
+ '<div dir="rtl" style="font-size:33px;font-weight:900;line-height:1.3;color:#c62828;font-family:Tahoma,Arial,sans-serif">'+amount+' <span style="font-size:19px">'+esc(unit)+'</span></div>'+
  '<div style="width:72%;height:1px;background:#e8b8bd;margin:4mm auto 3mm"></div>'+
  ''+
- '<div style="font-size:15px;font-weight:800;color:#26364a;line-height:1.9">فقط '+words+' دينار عراقي لا غير</div></div></div>'+
+ '<div style="font-size:15px;font-weight:800;color:#26364a;line-height:1.9">'+(isCurrency?'فقط '+words+' دينار عراقي لا غير':'الكمية المسجلة: '+amount+' '+esc(unit))+'</div></div></div>'+
  '<div style="display:grid;grid-template-columns:1fr 1fr;gap:3mm;margin:0 1mm 5mm;font-size:12px;break-inside:avoid">'+
  '<div style="grid-column:1 / -1;background:#f1f4f8;border-right:3px solid #b28a29;padding:2.5mm 4mm;font-weight:900;color:#17324d">بيانات السند</div>'+
  '<div style="border:1px solid #d8dee7;border-radius:5px;padding:3mm"><div style="font-size:10px;color:#64748b;font-weight:700;margin-bottom:1mm">المستلم / الجهة</div><div style="font-weight:800;color:#172033">'+esc(v.recipient||'—')+'</div></div>'+
@@ -6404,6 +6404,19 @@ function printGeneralVoucher(id){
  '</div>'+
  '<div style="margin-top:auto;padding-top:5mm;border-top:1px solid #d6dce4;text-align:center;font-size:9px;color:#64748b">نظام أطلس لإدارة الخرسانة الجاهزة والمقاولات العامة</div></div>';
  printDocA4('سند عام '+formatGeneralVoucherNo(v.no),html);
+}
+
+async function printCustomerAccountVoucher(customerId){
+ const c=(data.customers||[]).find(x=>String(x.id)===String(customerId));if(!c){toast('لم يتم العثور على العميل');return;}
+ const orders=(data.orders||[]).filter(o=>o.customer===c.name);
+ const total=orders.reduce((sum,o)=>{const delivered=o.status==='مكتمل ومجهز'&&Number.isFinite(Number(o.actualQty))?Number(o.actualQty):(data.loads||[]).filter(l=>String(l.orderNo)===String(o.no)).reduce((q,l)=>q+(Number(l.qty)||0),0);return sum+delivered*(Number(o.price)||0);},0);
+ const received=(data.receipts||[]).filter(r=>r.customer===c.name).reduce((n,r)=>n+(Number(r.amount)||0),0);
+ const balance=total-received;if(Math.abs(balance)<0.01){toast('لا يوجد رصيد مستحق لإصدار سند حساب');return;}
+ const no=Math.max(1,Number(data.nextVoucherNo)||1,...(data.vouchers||[]).map(v=>(Number(v.no)||0)+1));data.nextVoucherNo=no+1;
+ const v={id:'ATV-CUSTOMER-'+String(c.id)+'-'+Date.now(),no,kind:balance>0?'سند رصيد مستحق على العميل':'سند رصيد دائن للعميل',recipient:c.name,amount:Math.abs(balance),date:new Date().toISOString().slice(0,10),notes:'إجمالي التجهيز: '+fmt(total)+' د.ع — المقبوض: '+fmt(received)+' د.ع — الرصيد: '+(balance>0?'مستحق على العميل':'دائن للعميل'),status:'ملخص حساب العميل وقت إصدار السند',sourceType:'customer_account',sourceId:String(c.id),created_at:new Date().toISOString(),created_by:currentUserName||'النظام'};
+ if(!Array.isArray(data.vouchers))data.vouchers=[];data.vouchers.push(v);
+ if(!await save()){data.vouchers=data.vouchers.filter(x=>x.id!==v.id);data.nextVoucherNo=no;return;}
+ renderGeneralVouchers();printGeneralVoucher(v.id);
 }
 
 function editReceipt(no){
