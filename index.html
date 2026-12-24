@@ -664,6 +664,11 @@ tbody tr:hover{background:#f0f8f3}
  .nav button{min-height:42px}
 }
 
+
+/* زر مستقل لطباعة السند المالي يختلف بصرياً عن الطباعة العادية */
+.atlas-voucher-print-btn{background:#7f1d35!important;color:#fff!important;border:1px solid #651329!important;border-radius:8px!important;font-weight:800!important;box-shadow:0 2px 5px rgba(80,10,30,.16)!important}
+.atlas-voucher-print-btn span{display:inline-block;margin-inline-end:4px;font-size:16px;line-height:1;vertical-align:-1px}
+.atlas-voucher-print-btn:active{transform:scale(.97)}
 </style>
 <style id="ATLAS-LOGO-CACHE-FIX">
 /* تثبيت عرض شعار أطلس الذهبي في الواجهة وشاشة الدخول والطباعة */
@@ -4640,7 +4645,7 @@ if($(id)){
 $(id).innerHTML=tableRows(data[k],x=>
 `<tr>${fs.map(f=>`<td>${esc(k==='employees'&&f==='advances'?fmt((data.advances||[]).filter(a=>a.employee===x.name).reduce((n,a)=>n+Number(a.remaining??a.amount??0),0)):k==='employees'&&['daily_wage','monthly_salary'].includes(f)?fmt(x[f]):x[f]||'—')}</td>`).join('')}
 <td>${k==='expenses'?`<button class="btn gold" onclick="printGeneralVoucher('${esc(atlasUpsertLinkedVoucher('expenses',x)?.id||'')}')">السند المالي</button>`:k==='employees'?`<button class="btn primary" onclick="openEmployeeEdit('${esc(x.id)}')">تعديل</button> <button class="btn primary" onclick="openOperationalForm('payroll')">صرف راتب</button> <button class="btn" onclick="openOperationalForm('advances')">سلفة</button>`:k==='invoices'?`<button class="btn gold" onclick="printGeneralVoucher('${esc(atlasUpsertLinkedVoucher('invoices',x)?.id||'')}')">السند المالي</button> <button class="btn gold" onclick="printInvoice('${esc(x.no)}')">طباعة A4</button>`:
-k==='receipts'?`<button class="btn gold" onclick="printGeneralVoucher('${esc(atlasUpsertLinkedVoucher('receipts',x)?.id||'')}')">السند المالي</button> <button class="btn primary" onclick="openReceiptLinkModal('${esc(x.no)}')">${atlasReceiptOrderMatch(x)?'تعديل الربط':(x.orderNo?'تسوية الربط':'ربط بأمر')}</button> <button class="btn gold" onclick="printReceipt('${esc(x.no)}')">طباعة السند</button>`:
+k==='receipts'?`<button class="btn" type="button" title="تعديل سند القبض" aria-label="تعديل سند القبض" onclick="editReceipt('${esc(x.no)}')"><span aria-hidden="true">✎</span></button> <button class="btn atlas-voucher-print-btn" type="button" title="طباعة السند المالي" aria-label="طباعة السند المالي" onclick="printGeneralVoucher('${esc(atlasUpsertLinkedVoucher('receipts',x)?.id||'')}')"><span aria-hidden="true">▤</span> سند مالي</button> <button class="btn primary" onclick="openReceiptLinkModal('${esc(x.no)}')">${atlasReceiptOrderMatch(x)?'تعديل الربط':(x.orderNo?'تسوية الربط':'ربط بأمر')}</button> <button class="btn gold" onclick="printReceipt('${esc(x.no)}')">طباعة A4</button>`:
 k==='inventory' && x.created_at?`<button class="btn" onclick="editOperationalRecord('inventory_items','${esc(x.id)}')">تعديل</button> <button class="btn danger" onclick="deleteOperationalRecord('inventory_items','${esc(x.id)}')">حذف</button>`:((!isAccountant && !isPlant) || (isAccountant && ['drivers','vehicles'].includes(k)))?`<button class="btn danger" onclick="delSimple('${k}','${esc(x.id||x.no)}')">حذف</button>`:'مراقبة'}</td></tr>`
 );
 }
@@ -4788,7 +4793,7 @@ function renderOperationalTables(canManage){
   body.innerHTML=tableRows(data[type]||[],r=>{
    const linkedVoucher=(data.vouchers||[]).find(v=>String(v.sourceType||'')===String(type)&&String(v.sourceId||'')===String(r.id??r.no??''));
    const hasPrintableVoucher=!!atlasVoucherDefinition(type,r)&&Number(atlasVoucherDefinition(type,r).amount)>0;
-   const linkedVoucherButton=hasPrintableVoucher?'<button class="btn gold" title="طباعة السند المالي مباشرة من هذا القسم" aria-label="طباعة السند المالي" onclick="printOperationalLinkedVoucher(&quot;'+esc(type)+'&quot;,&quot;'+esc(r.id??r.no??'')+'&quot;)">طباعة السند</button> ':'';
+   const linkedVoucherButton=hasPrintableVoucher?'<button class="btn atlas-voucher-print-btn" type="button" title="طباعة السند المالي مباشرة من هذا القسم" aria-label="طباعة السند المالي" onclick="printOperationalLinkedVoucher(&quot;'+esc(type)+'&quot;,&quot;'+esc(r.id??r.no??'')+'&quot;)"><span aria-hidden="true">▤</span> سند مالي</button> ':'';
    const actions=canManage
     ? linkedVoucherButton + (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
     : '<button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>';
@@ -6394,6 +6399,38 @@ function printGeneralVoucher(id){
  printDocA4('سند عام '+formatGeneralVoucherNo(v.no),html);
 }
 
+function editReceipt(no){
+ const rec=(data.receipts||[]).find(r=>String(r.no)===String(no));
+ if(!rec){toast('لم يتم العثور على سند القبض');return;}
+ if(!['manager','accountant'].includes(currentRole)){toast('تعديل سند القبض متاح للمدير والمحاسب فقط');return;}
+ openForm('تعديل سند قبض رقم '+rec.no,[
+  {name:'customer',label:'اسم العميل',value:rec.customer||'',required:true},
+  {name:'orderNo',label:'رقم أمر التجهيز (اختياري)',value:rec.orderNo||'',options:['',...(data.orders||[]).filter(o=>String(o.customer||'').trim()===String(rec.customer||'').trim()).map(o=>String(o.no))]},
+  {name:'amount',label:'المبلغ المقبوض فعلياً (دينار)',type:'number',value:rec.amount||0,required:true},
+  {name:'method',label:'طريقة الدفع',value:rec.method||'نقداً',options:['نقداً','تحويل مصرفي','صك']},
+  {name:'date',label:'التاريخ',type:'date',value:rec.date||new Date().toISOString().slice(0,10)},
+  {name:'notes',label:'ملاحظات / البيان',type:'textarea',value:rec.notes||''}
+ ],async values=>{
+  const amount=Number(values.amount||0);
+  if(!Number.isFinite(amount)||amount<=0){toast('أدخل مبلغ قبض صحيح');return;}
+  const order=values.orderNo?(data.orders||[]).find(o=>String(o.no).trim()===String(values.orderNo).trim()&&String(o.customer||'').trim()===String(values.customer||'').trim()):null;
+  if(values.orderNo&&!order){toast('رقم أمر التجهيز لا يطابق العميل المحدد');return;}
+  if(order&&(data.orders||[]).filter(o=>String(o.no).trim()===String(order.no).trim()&&String(o.customer||'').trim()===String(values.customer||'').trim()).length!==1){toast('رقم الأمر مكرر لهذا العميل؛ لا يمكن ربط السند بشكل آمن');return;}
+  const before={...rec};const oldAmount=Number(rec.amount||0);
+  Object.assign(rec,values,{amount,orderNo:order?order.no:'',orderTotal:order?atlasOrderDeliveredQty(order)*(Number(order.price)||0):undefined,orderSite:order?(order.site||''):'',orderQty:order?atlasOrderDeliveredQty(order):undefined});
+  if(!order){delete rec.orderTotal;delete rec.orderSite;delete rec.orderQty;}
+  const voucher=atlasUpsertLinkedVoucher('receipts',rec);
+  const walletTx=(data.walletTransactions||[]).find(t=>t.metadata&&String(t.metadata.reference_type)==='receipt'&&String(t.metadata.reference_id)===String(rec.no));
+  if(walletTx&&oldAmount!==amount){
+   const {error}=await supabaseClient.from('wallet_transactions').update({amount,description:'سند قبض من '+rec.customer+(order?' لأمر التجهيز '+rec.orderNo:' — غير مرتبط بأمر تجهيز')}).eq('id',walletTx.id);
+   if(error){Object.assign(rec,before);atlasUpsertLinkedVoucher('receipts',rec);toast('تعذر تحديث حركة الصندوق؛ لم يتم اعتماد تعديل المبلغ');return;}
+   walletTx.amount=amount;walletTx.description='سند قبض من '+rec.customer+(order?' لأمر التجهيز '+rec.orderNo:' — غير مرتبط بأمر تجهيز');
+  }
+  logAction(currentUserName,'تعديل سند قبض','رقم '+rec.no+' — '+fmt(oldAmount)+' إلى '+fmt(amount));
+  if(!await save()){Object.assign(rec,before);atlasUpsertLinkedVoucher('receipts',rec);if(walletTx){walletTx.amount=oldAmount;}render();return;}
+  closeModal();render();toast('تم تحديث سند القبض وبيانات السند المالي');
+ });
+}
 function openReceiptModal(){
  openForm('إصدار سند قبض — ربط بأمر تجهيز',[
  {name:'customer',label:'اختيار العميل (من أوامر التجهيز أو اكتب اسماً جديداً)',type:'customerCombo',required:true,options:[...new Set(data.orders.map(o=>String(o.customer||'').trim()).filter(Boolean))]},
