@@ -1,4 +1,4 @@
-const CACHE_NAME = "atlas-shell-live-20261223-v14";
+const CACHE_NAME = "atlas-shell-live-20261224-v15";
 const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
@@ -29,17 +29,27 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // واجهة التطبيق فقط: الشبكة أولاً، ثم نسخة الهيكل المخزنة عند انقطاع الاتصال.
+  // Navigation: show the last complete app shell immediately, then refresh its cache.
+  // This avoids a blank loading screen during manual refreshes while keeping role/hash
+  // routing in the URL and ensuring the next open receives the newest deployed shell.
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(new Request(request, { cache: "no-store" })).catch(async () => {
-        const cache = await caches.open(CACHE_NAME);
-        return (await cache.match("./index.html")) || Response.error();
-      })
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match("./index.html");
+      const networkUpdate = fetch(new Request(request, { cache: "no-store" }))
+        .then(async response => {
+          if (response && response.ok) await cache.put("./index.html", response.clone());
+          return response;
+        });
+      if (cached) {
+        event.waitUntil(networkUpdate.then(() => undefined).catch(() => undefined));
+        return cached;
+      }
+      try { return await networkUpdate; }
+      catch (_) { return Response.error(); }
+    })());
   }
 });
