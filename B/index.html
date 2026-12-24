@@ -6302,17 +6302,29 @@ function openGeneralVoucher(){
 }
 function printGeneralVoucher(id){
  const v=(data.vouchers||[]).find(x=>String(x.id)===String(id));if(!v){toast('لم يتم العثور على السند');return;}
- const html='<div class="r atlas-general-voucher" style="min-height:260mm;display:flex;flex-direction:column">'+
- '<div class="head"><h2>أطلس للكونكريت الجاهز</h2><div class="en">ATLAS CONCRETE</div></div>'+
- '<div style="display:flex;justify-content:flex-end;margin:5mm 0 2mm"><div style="border:2px solid #173c5c;border-radius:7px;padding:3mm 8mm;font-size:19px;font-weight:900;color:#173c5c">رقم السند: '+esc(formatGeneralVoucherNo(v.no))+'</div></div>'+
- '<div class="title" style="margin:5mm 0">سند عام — '+esc(v.kind||'أخرى')+'</div>'+
- '<div style="display:flex;justify-content:space-between;font-size:14px;margin:3mm 2mm 8mm"><span>التاريخ: '+esc(v.date||'—')+'</span><span>نوع السند: '+esc(v.kind||'أخرى')+'</span></div>'+
- '<div style="text-align:center;margin:7mm 0 4mm"><div style="font-size:17px;font-weight:700;margin-bottom:4mm">المبلغ</div><div style="font-size:36px;font-weight:1000;color:#dc2626;line-height:1.5;border:2px solid #dc2626;border-radius:10px;padding:5mm 3mm">'+fmt(v.amount)+' د.ع</div>'+
- '<div style="font-size:17px;font-weight:800;margin-top:6mm;line-height:2">فقط '+esc(atlasArabicNumberWords(v.amount))+' دينار عراقي لا غير</div></div>'+
- '<div style="font-size:16px;line-height:2.1;margin:7mm 2mm 0"><b>المستلم / الجهة:</b> '+esc(v.recipient||'—')+'<br><b>البيان:</b> '+esc(v.notes||'—')+'</div>'+
- '<div style="margin-top:auto;padding-top:18mm;display:grid;grid-template-columns:repeat(3,1fr);gap:15mm 8mm;text-align:center;font-size:14px;font-weight:800">'+
- ['المستلم','أمين الصندوق','المحاسب','المدير','مدير الحسابات'].map(name=>'<div style="min-height:27mm;display:flex;flex-direction:column;justify-content:space-between"><span>توقيع '+name+'</span><span style="border-top:1px solid #333;padding-top:3mm">الاسم والتوقيع</span></div>').join('')+
- '</div><div style="text-align:center;margin-top:8mm;color:#555;font-size:11px">سند رسمي صادر من نظام أطلس للكونكريت</div></div>';
+ const kind=esc(v.kind||'أخرى');
+ const amount=fmt(v.amount);
+ const words=esc(atlasArabicNumberWords(v.amount));
+ const html='<div class="r atlas-general-voucher" style="min-height:260mm;display:flex;flex-direction:column;padding:5mm 6mm">'+
+ '<div style="display:flex;justify-content:space-between;align-items:center;gap:8mm;margin:2mm 1mm 7mm;font-size:12px;font-weight:700">'+
+ '<div>التاريخ: '+esc(v.date||'—')+'</div>'+
+ '<div style="font-size:11px;color:#475569;border:1px solid #cbd5e1;border-radius:5px;padding:2mm 4mm">رقم السند: <b dir="ltr">'+esc(formatGeneralVoucherNo(v.no))+'</b></div></div>'+
+ '<div style="border:2px solid #dc2626;border-radius:12px;padding:7mm 8mm 8mm;text-align:center;margin:5mm 1mm 8mm;break-inside:avoid">'+
+ '<div style="display:inline-block;background:#dc2626;color:#fff;font-size:17px;font-weight:900;padding:2mm 12mm;border-radius:6px;margin:-13mm auto 7mm;position:relative">'+kind+'</div>'+
+ '<div style="font-size:13px;font-weight:700;color:#7f1d1d;margin:1mm 0 2mm">المبلغ رقماً</div>'+
+ '<div style="font-size:35px;font-weight:1000;color:#dc2626;line-height:1.45">'+amount+' <span style="font-size:19px">د.ع</span></div>'+
+ '<div style="border-top:1px solid #fecaca;margin:4mm 0 3mm"></div>'+
+ '<div style="font-size:13px;font-weight:800;color:#7f1d1d;margin-bottom:2mm">المبلغ كتابةً</div>'+
+ '<div style="font-size:17px;font-weight:900;color:#991b1b;line-height:2">فقط '+words+' دينار عراقي لا غير</div>'+
+ '</div>'+
+ '<div style="margin:2mm 2mm 0;font-size:15px;line-height:2.2;min-height:38mm">'+
+ '<div style="font-weight:900;margin-bottom:2mm">البيان / سبب السند:</div>'+
+ '<div style="border-bottom:1px dotted #94a3b8;padding:1mm 1mm 3mm;min-height:22mm">'+esc(v.notes||'—')+'</div>'+
+ (v.recipient?'<div style="font-size:12px;margin-top:3mm"><b>المستلم / الجهة:</b> '+esc(v.recipient)+'</div>':'')+
+ '</div>'+
+ '<div style="margin-top:auto;padding-top:12mm;display:grid;grid-template-columns:1fr 1fr;column-gap:22mm;row-gap:16mm;text-align:center;font-size:13px;font-weight:800;break-inside:avoid">'+
+ ['المستلم','أمين الصندوق','المحاسب','المدير'].map(name=>'<div style="min-height:24mm;display:flex;flex-direction:column;justify-content:space-between"><span>توقيع '+name+'</span><span style="display:block;border-bottom:1px solid #333;height:13mm;margin:0 5mm"></span></div>').join('')+
+ '</div></div>';
  printDocA4('سند عام '+formatGeneralVoucherNo(v.no),html);
 }
 

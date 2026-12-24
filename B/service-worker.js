@@ -1,4 +1,4 @@
-const CACHE_NAME = "atlas-b-shell-e13df3fd";
+const CACHE_NAME = "atlas-b-shell-0eb0dcb7";
 const APP_SHELL = [
   "./index.html",
   "./manifest.webmanifest",
