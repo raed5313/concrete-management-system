@@ -2246,7 +2246,7 @@ body{display:block!important}
 <!-- السندات العامة -->
 <section id="vouchers" class="hidden">
 <div class="panel">
- <div class="head"><h3>السندات العامة</h3><button class="btn primary" type="button" onclick="openGeneralVoucher()">＋ إنشاء سند جديد</button></div>
+ <div class="head"><h3>أرشيف السندات المالية</h3><span class="muted">السندات تصدر من الحركة المرتبطة بها</span></div>
  <p class="muted">أرشيف موحد للمستندات والسندات المرتبطة بالعمليات المالية في النظام، مع رابط إلى سجل العملية الأصلي. لا ينشئ السند حركة صندوق إضافية.</p>
  <div class="tablewrap"><table>
   <thead><tr><th>رقم السند</th><th>نوع المستند</th><th>مصدر العملية</th><th>المستلم / الجهة</th><th>البيان</th><th>المبلغ</th><th>حالة العملية</th><th>التاريخ</th><th>الإجراءات</th></tr></thead>
@@ -12262,6 +12262,48 @@ body:has(#mainApp) .main{padding-top:0!important}
 <style id="atlas-manager-hide-top-toolbar-20261223">
 /* إخفاء شريطي الأدوات العلويين من واجهة المدير فقط */
 body.atlas-role-manager .main > header.top{display:none!important}
+</style>
+
+
+<style id="atlas-compact-action-buttons-20261224">
+/* توحيد أزرار الإجراءات وتصغيرها وتقريبها في جميع جداول النظام */
+.tablewrap td .actions,
+.atlas-payroll-actions,
+#orders #ordersBody .atlas-order-actions .actions{
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;
+ flex-wrap:wrap!important;gap:4px!important;row-gap:4px!important;
+}
+.tablewrap td .actions>.btn,
+.tablewrap td .actions>button,
+.atlas-payroll-actions>.btn,
+.atlas-payroll-actions>button,
+#orders #ordersBody .atlas-order-actions .actions>.btn,
+#orders #ordersBody .atlas-order-actions .actions>button{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ min-height:29px!important;min-width:30px!important;
+ padding:4px 6px!important;margin:0!important;
+ font-size:10px!important;line-height:1.2!important;
+ border-radius:6px!important;white-space:nowrap!important;
+}
+.tablewrap td .actions .atlas-voucher-print-btn,
+.atlas-payroll-actions .atlas-voucher-print-btn{
+ padding:4px 7px!important;font-size:10px!important;
+}
+.tablewrap td .actions .atlas-voucher-print-btn span,
+.atlas-payroll-actions .atlas-voucher-print-btn span{font-size:13px!important;margin-inline-end:3px!important}
+@media(max-width:760px){
+ .tablewrap td .actions,.atlas-payroll-actions,
+ #orders #ordersBody .atlas-order-actions .actions{gap:3px!important;row-gap:3px!important}
+ .tablewrap td .actions>.btn,.tablewrap td .actions>button,
+ .atlas-payroll-actions>.btn,.atlas-payroll-actions>button,
+ #orders #ordersBody .atlas-order-actions .actions>.btn,
+ #orders #ordersBody .atlas-order-actions .actions>button{
+  min-height:27px!important;min-width:28px!important;padding:3px 5px!important;
+  font-size:9px!important;border-radius:5px!important
+ }
+ .tablewrap td .actions .atlas-voucher-print-btn,
+ .atlas-payroll-actions .atlas-voucher-print-btn{padding:3px 6px!important;font-size:9px!important}
+}
 </style>
 
 <!-- ATLAS syntax validation trigger -->
