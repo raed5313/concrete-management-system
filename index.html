@@ -4775,8 +4775,8 @@ function renderOperationalTables(canManage){
   const body=$(type+'Body'); if(!body)return;
   const fields=type==='payroll'?[...operationalConfig[type].fields,['present_days','أيام الحضور'],['absent_days','أيام الغياب'],['base_salary','أجور الحضور'],['bonuses_total','المكافآت'],['advances_deducted','السلف المستقطعة'],['fines_total','الغرامات'],['net_due','صافي المستحق'],['remaining','المتبقي']]:operationalConfig[type].fields;
   body.innerHTML=tableRows(data[type]||[],r=>{
-   const linkedVoucher=atlasUpsertLinkedVoucher(type,r);
-   const linkedVoucherButton=linkedVoucher?'<button class="btn gold" title="السند المالي المرتبط" aria-label="السند المالي المرتبط" onclick="printGeneralVoucher(\\''+esc(linkedVoucher.id)+'\\')">السند المالي</button> ':'';
+   const linkedVoucher=(data.vouchers||[]).find(v=>String(v.sourceType||'')===String(type)&&String(v.sourceId||'')===String(r.id??r.no??''));
+   const linkedVoucherButton=linkedVoucher?'<button class="btn gold" title="السند المالي المرتبط" aria-label="السند المالي المرتبط" onclick="printGeneralVoucher(&quot;'+esc(linkedVoucher.id)+'&quot;)">السند المالي</button> ':'';
    const actions=canManage
     ? linkedVoucherButton + (type==='suppliers' ? '<button class="btn gold" title="كشف حساب" aria-label="كشف حساب" onclick="printSupplierStatement(\''+esc(r.name)+'\')">كشف حساب</button> ' : '') + '<button class="btn" title="تعديل" aria-label="تعديل" onclick="editOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">تعديل</button> <button class="btn danger" title="حذف" aria-label="حذف" onclick="deleteOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">حذف</button> <button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>'
     : '<button class="btn gold" title="طباعة" aria-label="طباعة" onclick="printOperationalRecord(\''+type+'\',\''+esc(r.id)+'\')">طباعة</button>';
