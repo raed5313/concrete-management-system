@@ -1680,6 +1680,10 @@ body{display:block!important}
 
 </head>
 <body class="atlas-session-checking">
+<div id="atlasExportFixed" dir="rtl" style="position:fixed;bottom:calc(12px + env(safe-area-inset-bottom, 0px));left:12px;z-index:2147483000;display:none;gap:8px;padding:6px;background:white;border:1px solid #ccd8d1;border-radius:10px">
+<button type="button" id="atlasExcelFixed" style="background:#187b50;color:white;border:0;border-radius:7px;padding:10px;font:600 14px Arial">تصدير Excel</button>
+<button type="button" id="atlasWordFixed" style="background:#245ba8;color:white;border:0;border-radius:7px;padding:10px;font:600 14px Arial">تصدير Word</button>
+</div>
 <div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
 
 
@@ -12401,46 +12405,25 @@ body.atlas-role-manager .main > header.top{display:none!important}
 
 
 
-<style id="atlas-global-export-style">
-#atlasGlobalExport{position:fixed;bottom:12px;left:12px;z-index:90;display:flex;gap:6px;padding:5px;background:#fff;border:1px solid #d4ddd7;border-radius:10px;box-shadow:0 2px 8px #0002}
-#atlasGlobalExport button{display:inline-block!important;visibility:visible!important;opacity:1!important;font:600 13px Arial,sans-serif!important;color:#fff!important;background:#187b50!important;border:0!important;border-radius:7px!important;padding:8px 10px!important;cursor:pointer}
-#atlasGlobalExport button+button{background:#245ba8!important}
-@media print{#atlasGlobalExport{display:none!important}}
-</style>
-<script id="atlas-global-export-v2">
+
+<style>@media print{#atlasExportFixed{display:none!important}}</style>
+<script id="atlas-export-fixed-v3">
 (function(){
- function init(){
+ var bar=document.getElementById('atlasExportFixed');
+ function sync(){var app=document.getElementById('mainApp');bar.style.display=app&&app.getClientRects().length&&getComputedStyle(app).visibility!=='hidden'?'flex':'none';}
+ function run(kind){
   var app=document.getElementById('mainApp');
-  if(!app||document.getElementById('atlasGlobalExport'))return;
-  var bar=document.createElement('div');bar.id='atlasGlobalExport';bar.dir='rtl';
-  function visible(el){return !!el.getClientRects().length && getComputedStyle(el).visibility!=='hidden';}
-  function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-  function run(kind){
-   var tables=Array.from(app.querySelectorAll('table')).filter(visible);
-   if(!tables.length){alert('لا توجد جداول ظاهرة للتصدير');return;}
-   var html='<html dir="rtl"><head><meta charset="UTF-8"></head><body>';
-   tables.forEach(function(t){
-    html+='<table border="1">';
-    Array.from(t.rows).filter(visible).forEach(function(row){
-     html+='<tr>';
-     Array.from(row.cells).forEach(function(c){
-      var copy=c.cloneNode(true);
-      copy.querySelectorAll('button,input,select,textarea').forEach(function(n){n.remove();});
-      var tag=c.tagName==='TH'?'th':'td';
-      html+='<'+tag+' colspan="'+c.colSpan+'">'+esc(copy.textContent.trim())+'</'+tag+'>';
-     });html+='</tr>';
-    });html+='</table><p></p>';
-   });html+='</body></html>';
-   var blob=new Blob(['\ufeff',html],{type:kind==='excel'?'application/vnd.ms-excel':'application/msword'});
-   var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;
-   a.download='ATLAS-'+new Date().toISOString().slice(0,10)+(kind==='excel'?'.xls':'.doc');
-   document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);
-  }
-  [['excel','Excel'],['word','Word']].forEach(function(pair){
-   var b=document.createElement('button');b.type='button';b.textContent='تصدير '+pair[1];
-   b.addEventListener('click',function(){try{run(pair[0]);}catch(e){alert('تعذر التصدير');}});
-   bar.appendChild(b);
-  });app.appendChild(bar);
+  var visible=function(e){return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';};
+  var tables=Array.from(app.querySelectorAll('table')).filter(visible);
+  if(!tables.length){alert('لا توجد جداول ظاهرة للتصدير');return;}
+  var esc=function(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  var html='<html dir="rtl"><head><meta charset="UTF-8"></head><body>';
+  tables.forEach(function(t){html+='<table border="1">';Array.from(t.rows).filter(visible).forEach(function(row){html+='<tr>';Array.from(row.cells).forEach(function(c){var copy=c.cloneNode(true);copy.querySelectorAll('button,input,select,textarea').forEach(function(n){n.remove();});var tag=c.tagName==='TH'?'th':'td';html+='<'+tag+' colspan="'+c.colSpan+'">'+esc(copy.textContent.trim())+'</'+tag+'>';});html+='</tr>';});html+='</table><p></p>';});html+='</body></html>';
+  var blob=new Blob(['\ufeff',html],{type:kind==='excel'?'application/vnd.ms-excel':'application/msword'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='ATLAS-'+new Date().toISOString().slice(0,10)+(kind==='excel'?'.xls':'.doc');document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);
  }
+ document.getElementById('atlasExcelFixed').addEventListener('click',function(){try{run('excel');}catch(e){alert('تعذر التصدير');}});
+ document.getElementById('atlasWordFixed').addEventListener('click',function(){try{run('word');}catch(e){alert('تعذر التصدير');}});
+ function init(){sync();var app=document.getElementById('mainApp');if(app)new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style','hidden']});}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();</script>
