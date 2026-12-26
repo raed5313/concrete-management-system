@@ -12432,7 +12432,7 @@ body.atlas-role-manager .main > header.top{display:none!important}
   '</style></head><body><div class="AtlasPage"><div class="brand"><img src="'+logo+'" alt="ATLAS"><h2>شركة أطلس للكونكريت الجاهز والمقاولات العامة</h2><div class="info">كربلاء المقدسة — الفرع الأول: الجمالية<br><span dir="ltr">07703787978 / 07721252662</span></div></div>'+
   '<h2 class="heading">'+esc(name)+'</h2><p class="date">تاريخ التصدير: '+esc(date())+'</p>';
   tables.forEach(function(t){html+=tableHtml(t,row);});
-  html+='<p class="watermark">ATLAS — أطلس للكونكريت</p><p class="foot">أطلس للكونكريت | '+esc(date())+'</p></div></body></html>';
+  html+='<p class="watermark" style="text-align:center;color:#d6e3dc"><img src="'+logo+'" alt="ATLAS" width="180" style="width:180px;opacity:0.12;filter:alpha(opacity=12)"></p><p class="foot">أطلس للكونكريت | '+esc(date())+'</p></div></body></html>';
   var blob=new Blob(['\ufeff',html],{type:kind==='excel'?'application/vnd.ms-excel':'application/msword'});
   var url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ATLAS-'+new Date().toISOString().slice(0,10)+(kind==='excel'?'.xls':'.doc');document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);
  }
@@ -12444,14 +12444,23 @@ body.atlas-role-manager .main > header.top{display:none!important}
   new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style','hidden']});
   function install(){
    app.querySelectorAll('table').forEach(function(t){
-    if(!visible(t)||t.previousElementSibling&&t.previousElementSibling.classList.contains('atlas-report-export'))return;
+    if(!visible(t))return; var existing=t.previousElementSibling&&t.previousElementSibling.classList.contains('atlas-report-export');
     var wrap=document.createElement('div');wrap.className='atlas-report-export';wrap.style.cssText='display:flex;gap:6px;justify-content:flex-end;padding:5px;direction:rtl';
     [['excel','Excel'],['word','Word']].forEach(function(p){var btn=document.createElement('button');btn.type='button';btn.textContent='تصدير '+p[1];btn.style.cssText='font:600 12px Arial;color:white;border:0;border-radius:6px;padding:7px;background:'+(p[0]==='excel'?'#187b50':'#245ba8');btn.onclick=function(){go(p[0],t);};wrap.appendChild(btn);});
-    t.parentNode.insertBefore(wrap,t);
+    if(!existing)t.parentNode.insertBefore(wrap,t);
+    Array.from(t.tBodies).forEach(function(body){Array.from(body.rows).forEach(function(row){
+     if(row.querySelector('.atlas-row-export')||row.cells.length<2)return;
+     var actions=row.querySelector('.actions');if(!actions)return;
+     var group=document.createElement('span');group.className='atlas-row-export';group.style.cssText='display:inline-flex;gap:3px';
+     [['excel','Excel'],['word','Word']].forEach(function(p){
+      var btn=document.createElement('button');btn.type='button';btn.textContent=p[1];btn.title='تصدير '+p[1];btn.style.cssText='font:600 11px Arial;color:white;border:0;border-radius:5px;padding:5px;background:'+(p[0]==='excel'?'#187b50':'#245ba8');
+      btn.onclick=function(){go(p[0],t,row);};group.appendChild(btn);
+     });actions.appendChild(group);
+    });});
    });
   }
   var pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;install();});}
-  new MutationObserver(function(records){if(records.some(function(r){return Array.from(r.addedNodes).some(function(n){return n.nodeType===1&&!n.closest('.atlas-report-export');});}))schedule();}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+  new MutationObserver(function(records){if(records.some(function(r){return Array.from(r.addedNodes).some(function(n){return n.nodeType===1&&!n.closest('.atlas-report-export,.atlas-row-export');});}))schedule();}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
   schedule();
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
