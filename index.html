@@ -9410,26 +9410,26 @@ async function exportFile(k,t,only,provided,nameOverride){
  await load(k);let l=await logo(),rows=provided||data(t,only),name=nameOverride||title(t);if(!rows.length)throw Error('لا توجد بيانات');
  let count=Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.span,0)));
  if(k==='excel'){
-  let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true}],pageSetup:{paperSize:9,orientation:count>6?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.35,right:.35,top:.5,bottom:.5,header:.2,footer:.2}}});
-  for(let i=1;i<=count;i++)ws.getColumn(i).width=22;
+  let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true}],pageSetup:{paperSize:9,orientation:count>6?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.25,right:.25,top:.3,bottom:.3,header:.15,footer:.15}}});
+  for(let i=1;i<=count;i++)ws.getColumn(i).width=count>6?15:20;
   let end=Math.max(3,count);for(let i=count+1;i<=end;i++)ws.getColumn(i).width=14;
   const line=(n,v,size,color)=>{ws.mergeCells(n,1,n,end);let c=ws.getCell(n,1);c.value=v;c.font={name:'Arial',size,bold:true,color:{argb:color}};c.alignment={horizontal:'center',vertical:'middle',readingOrder:'rtl'};ws.getRow(n).height=size+10};
   ws.getRow(1).height=66;let id=wb.addImage({base64:l.normal,extension:'png'});ws.addImage(id,{tl:{col:Math.max(0,(end-2)/2),row:0},ext:{width:120,height:Math.min(60,120/l.ratio)}});
   line(2,company,16,'FF17324D');line(3,address,12,'FF17324D');line(4,phones,11,'FF17324D');line(5,name,14,'FF187B50');line(6,'التاريخ: '+date(),11,'FF526778');
   // Pale brand mark above the data; Excel has no portable printable behind-cell watermark.
   ws.getRow(7).height=35;let pale=wb.addImage({base64:l.pale,extension:'png'});ws.addImage(pale,{tl:{col:Math.max(0,(end-1)/2),row:6},ext:{width:65,height:Math.min(32,65/l.ratio)}});
-  let n=8;rows.forEach((r,idx)=>{let col=1;r.forEach(c=>{let start=col;col+=c.span;if(c.span>1)ws.mergeCells(n,start,n,col-1);let cell=ws.getCell(n,start);cell.value=c.v;cell.font={name:'Arial',size:11,bold:c.head,color:{argb:c.head?'FFFFFFFF':'FF17324D'}};cell.alignment={horizontal:'center',vertical:'middle',wrapText:true,readingOrder:'rtl'};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:c.head?'FF187B50':idx%2?'FFF0F6F3':'FFFFFFFF'}};cell.border={top:{style:'thin',color:{argb:'FFB9CDC4'}},bottom:{style:'thin',color:{argb:'FFB9CDC4'}},left:{style:'thin',color:{argb:'FFB9CDC4'}},right:{style:'thin',color:{argb:'FFB9CDC4'}}}});ws.getRow(n).height=25;n++});
+  let n=8;rows.forEach((r,idx)=>{let col=1;r.forEach(c=>{let start=col;col+=c.span;if(c.span>1)ws.mergeCells(n,start,n,col-1);let cell=ws.getCell(n,start);cell.value=c.v;cell.font={name:'Arial',size:11,bold:c.head,color:{argb:c.head?'FFFFFFFF':'FF17324D'}};cell.alignment={horizontal:'center',vertical:'middle',wrapText:true,readingOrder:'rtl'};cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:c.head?'FF187B50':idx%2?'FFF0F6F3':'FFFFFFFF'}};cell.border={top:{style:'thin',color:{argb:'FFB9CDC4'}},bottom:{style:'thin',color:{argb:'FFB9CDC4'}},left:{style:'thin',color:{argb:'FFB9CDC4'}},right:{style:'thin',color:{argb:'FFB9CDC4'}}}});ws.getRow(n).height=rows.length>25?19:23;n++});
   ws.pageSetup.printArea='A1:'+ws.getColumn(end).letter+(n-1);ws.headerFooter.oddFooter='&Cأطلس للكونكريت  |  &P / &N';
   save(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'ATLAS-'+date().replaceAll('/','-')+'.xlsx');
  }else{
   const d=window.docx;let img=(b,w,h,extra={})=>new d.ImageRun({data:bytes(b),transformation:{width:w,height:h},...extra});
-  const p=(v,size=22,bold=false,color='17324D')=>new d.Paragraph({bidirectional:true,alignment:d.AlignmentType.CENTER,children:[new d.TextRun({text:v,size,bold,color,font:'Arial',rightToLeft:true})]});
+  const p=(v,size=22,bold=false,color='17324D')=>new d.Paragraph({bidirectional:true,spacing:{before:0,after:0,line:220,lineRule:'auto'},alignment:d.AlignmentType.CENTER,children:[new d.TextRun({text:v,size,bold,color,font:'Arial',rightToLeft:true})]});
   const mark=img(l.pale,240,Math.min(240/l.ratio,180),{floating:{horizontalPosition:{relative:d.HorizontalPositionRelativeFrom.PAGE,align:d.HorizontalPositionAlign.CENTER},verticalPosition:{relative:d.VerticalPositionRelativeFrom.PAGE,align:d.VerticalPositionAlign.CENTER},behindDocument:true,allowOverlap:true}});
   const header=new d.Header({children:[new d.Paragraph({children:[mark]})]});
-  const children=[new d.Paragraph({alignment:d.AlignmentType.CENTER,children:[img(l.normal,145,Math.min(85,145/l.ratio))]}),p(company,32,true),p(address,23),p(phones,22),p(name,28,true,'187B50'),p('التاريخ: '+date(),20)];
+  const children=[new d.Paragraph({alignment:d.AlignmentType.CENTER,children:[img(l.normal,110,Math.min(55,110/l.ratio))]}),p(company,32,true),p(address,23),p(phones,22),p(name,28,true,'187B50'),p('التاريخ: '+date(),20)];
   let tableRows=rows.map((r,i)=>new d.TableRow({tableHeader:i===0&&r.some(c=>c.head),children:r.map(c=>new d.TableCell({columnSpan:c.span,shading:{fill:c.head?'187B50':i%2?'F0F6F3':'FFFFFF'},children:[p(c.v,20,c.head,c.head?'FFFFFF':'17324D')]}))}));
   children.push(new d.Table({rows:tableRows,visuallyRightToLeft:true,width:{size:100,type:d.WidthType.PERCENTAGE}}));
-  let doc=new d.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:850,bottom:850,left:750,right:750}}},headers:{default:header},footers:{default:new d.Footer({children:[p('أطلس للكونكريت',18)]})},children}]});
+  let doc=new d.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:600,bottom:600,left:550,right:550}}},headers:{default:header},footers:{default:new d.Footer({children:[p('أطلس للكونكريت',18)]})},children}]});
   save(await d.Packer.toBlob(doc),'ATLAS-'+date().replaceAll('/','-')+'.docx');
  }
 }
