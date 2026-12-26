@@ -9474,7 +9474,7 @@ HTMLAnchorElement.prototype.click=function(){
 };
 function tools(t,row){let w=document.createElement('span');w.className='atlas-office-tools';if(row)w.style.display='inline-flex';[['excel','Excel','#187b50'],['word','Word','#245ba8']].forEach(([k,label,color])=>{let b=document.createElement('button');b.type='button';b.textContent=row?label:'تصدير '+label;b.style.background=color;b.onclick=async()=>{b.disabled=true;try{await exportFile(k,t,row)}catch(e){alert('تعذر التصدير: '+e.message)}finally{b.disabled=false}};w.appendChild(b)});return w}
 function init(){let app=document.getElementById('mainApp');if(!app)return;
-function install(){app.querySelectorAll('table').forEach(t=>{if(!visible(t))return;if(!t.previousElementSibling?.classList.contains('atlas-office-tools'))t.before(tools(t));Array.from(t.tBodies).forEach(b=>Array.from(b.rows).forEach(r=>{let a=r.querySelector('.actions');if(a&&!a.querySelector('.atlas-office-tools'))a.appendChild(tools(t,r))}))})}
+function install(){app.querySelectorAll('table').forEach(t=>{if(!visible(t)||t.closest('#plants'))return;if(!t.previousElementSibling?.classList.contains('atlas-office-tools'))t.before(tools(t));Array.from(t.tBodies).forEach(b=>Array.from(b.rows).forEach(r=>{let a=r.querySelector('.actions');if(a&&!a.querySelector('.atlas-office-tools'))a.appendChild(tools(t,r))}))})}
 let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;install()})}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});install()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
