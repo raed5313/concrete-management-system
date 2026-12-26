@@ -3995,58 +3995,7 @@ function printAtlasCashAuditReport(){
  let w=null;try{w=window.open('','_blank');}catch(e){}
  if(!w){toast('تعذر فتح صفحة الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
  w.onload=()=>w.print();
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جرد الصندوق - ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#eee}.sum{margin:12px 0;font-weight:bold}</style></head><body><h2>اطلس للكونكريت — تقرير جرد الصندوق</h2><p>الفترة: '+esc(month)+' | عدد عمليات الجرد: '+totals.count+'</p><p class="sum">إجمالي الرصيد الدفتري: '+fmt(totals.expected)+' د.ع | النقد الفعلي: '+fmt(totals.actual)+' د.ع | صافي الفرق: '+fmt(totals.difference)+' د.ع</p><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody>'+body+'</tbody></table><style id="atlas-list-export-style">
-.atlas-list-export{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;direction:rtl}
-.atlas-list-export button{border:1px solid #b9d9c6;background:#edf7f0;color:#16643b;border-radius:7px;padding:7px 12px;font:600 13px Tahoma,Arial;cursor:pointer}
-.atlas-list-export button[data-format="word"]{background:#edf3ff;color:#2455a0;border-color:#cbd8ef}
-@media print{.atlas-list-export{display:none!important}}
-</style>
-<script id="atlas-list-export">
-(function(){
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const action=s=>/الإجراءات|الاجراءات|الإجراء|الاجراء|العمليات|تحكم|إجراءات|اجراءات/.test(s);
-function value(el){if(!el)return '';let c=el.cloneNode(true);c.querySelectorAll('button,input,select,textarea,.atlas-row-export-group,.actions,script,style,.atlas-list-export').forEach(n=>n.remove());return c.textContent.trim().replace(/\s+/g,' ');}
-function tableData(t){
- const heads=t.tHead?.rows;if(!heads?.length)return null;
- const hs=Array.from(heads[heads.length-1].cells);
- const cols=hs.map((h,i)=>({i,label:value(h)})).filter(x=>x.label&&!action(x.label));
- if(!cols.length)return null;
- const rows=Array.from(t.tBodies).flatMap(b=>Array.from(b.rows)).filter(r=>r.cells.length===hs.length&&!r.querySelector('td[colspan]'));
- return {headers:cols.map(c=>c.label),rows:rows.map(r=>cols.map(c=>value(r.cells[c.i])))};
-}
-function orderData(){
- const cards=Array.from(document.querySelectorAll('#orders #ordersBody tr.order-card'));
- const headers=['رقم الأمر','التاريخ','اسم الزبون','العنوان','نوع الصب','المقاومة / المواصفة','الكمية التقديرية','السعر','الحالة'];
- return {headers,rows:cards.map(r=>['no','date','customer','site','pour','grade','qty','price','status'].map(k=>value(r.querySelector('.atlas-order-'+k))))};
-}
-function save(title,headers,rows,fmt){
- if(!rows.length){alert('لا توجد بيانات للتصدير');return;}
- const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;direction:rtl}table{border-collapse:collapse;direction:rtl}td,th{border:1px solid #777;padding:7px;text-align:right}th{background:#e8eef4}</style></head><body><h2>أطلس للكونكريت — '+esc(title)+'</h2><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
- const excel=fmt==='excel',blob=new Blob(['\ufeff',html],{type:excel?'application/vnd.ms-excel;charset=utf-8':'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=title.replace(/[\\/:*?"<>|]/g,'-')+'.'+(excel?'xls':'doc');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-}
-function addBar(anchor,title,getData){
- if(!anchor||anchor.previousElementSibling?.classList.contains('atlas-list-export'))return;
- const bar=document.createElement('div');bar.className='atlas-list-export';
- for(const [fmt,label] of [['excel','Excel'],['word','Word']]){const b=document.createElement('button');b.type='button';b.dataset.format=fmt;b.textContent='تصدير الكل '+label;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=getData();if(d)save(title,d.headers,d.rows,fmt);});bar.appendChild(b);}
- anchor.before(bar);
-}
-function add(){
- document.querySelectorAll('section[id]').forEach(sec=>{
- if(sec.id==='dashboard'||sec.id==='settings')return;
- const title=(sec.querySelector('h2,h3')?.textContent||'قائمة أطلس').trim();
- if(sec.id==='orders'){const anchor=sec.querySelector('.tablewrap');addBar(anchor,title,orderData);return;}
- sec.querySelectorAll('table').forEach(t=>{
- if(t.closest('table')!==t||!t.tHead?.rows.length)return;
- const anchor=t.closest('.tablewrap')||t;
- addBar(anchor,title,()=>tableData(t)||{headers:[],rows:[]});
- });
- });
-}
-let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;add()})};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
-new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جرد الصندوق - ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#eee}.sum{margin:12px 0;font-weight:bold}</style></head><body><h2>اطلس للكونكريت — تقرير جرد الصندوق</h2><p>الفترة: '+esc(month)+' | عدد عمليات الجرد: '+totals.count+'</p><p class="sum">إجمالي الرصيد الدفتري: '+fmt(totals.expected)+' د.ع | النقد الفعلي: '+fmt(totals.actual)+' د.ع | صافي الفرق: '+fmt(totals.difference)+' د.ع</p><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody>'+body+'</tbody></table>
 </body></html>');
  w.document.close();
 }
@@ -9495,6 +9444,58 @@ body:has(#mainApp) .main{padding-top:0!important}
  let scheduled=false;const schedule=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;add();});};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
  new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
+<style id="atlas-list-export-style">
+.atlas-list-export{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:8px 0;direction:rtl}
+.atlas-list-export button{border:1px solid #b9d9c6;background:#edf7f0;color:#16643b;border-radius:7px;padding:7px 12px;font:600 13px Tahoma,Arial;cursor:pointer}
+.atlas-list-export button[data-format="word"]{background:#edf3ff;color:#2455a0;border-color:#cbd8ef}
+@media print{.atlas-list-export{display:none!important}}
+</style>
+<script id="atlas-list-export">
+(function(){
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const action=s=>/الإجراءات|الاجراءات|الإجراء|الاجراء|العمليات|تحكم|إجراءات|اجراءات/.test(s);
+function value(el){if(!el)return '';let c=el.cloneNode(true);c.querySelectorAll('button,input,select,textarea,.atlas-row-export-group,.actions,script,style,.atlas-list-export').forEach(n=>n.remove());return c.textContent.trim().replace(/\s+/g,' ');}
+function tableData(t){
+ const heads=t.tHead?.rows;if(!heads?.length)return null;
+ const hs=Array.from(heads[heads.length-1].cells);
+ const cols=hs.map((h,i)=>({i,label:value(h)})).filter(x=>x.label&&!action(x.label));
+ if(!cols.length)return null;
+ const rows=Array.from(t.tBodies).flatMap(b=>Array.from(b.rows)).filter(r=>r.cells.length===hs.length&&!r.querySelector('td[colspan]'));
+ return {headers:cols.map(c=>c.label),rows:rows.map(r=>cols.map(c=>value(r.cells[c.i])))};
+}
+function orderData(){
+ const cards=Array.from(document.querySelectorAll('#orders #ordersBody tr.order-card'));
+ const headers=['رقم الأمر','التاريخ','اسم الزبون','العنوان','نوع الصب','المقاومة / المواصفة','الكمية التقديرية','السعر','الحالة'];
+ return {headers,rows:cards.map(r=>['no','date','customer','site','pour','grade','qty','price','status'].map(k=>value(r.querySelector('.atlas-order-'+k))))};
+}
+function save(title,headers,rows,fmt){
+ if(!rows.length){alert('لا توجد بيانات للتصدير');return;}
+ const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;direction:rtl}table{border-collapse:collapse;direction:rtl}td,th{border:1px solid #777;padding:7px;text-align:right}th{background:#e8eef4}</style></head><body><h2>أطلس للكونكريت — '+esc(title)+'</h2><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
+ const excel=fmt==='excel',blob=new Blob(['\ufeff',html],{type:excel?'application/vnd.ms-excel;charset=utf-8':'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=title.replace(/[\\/:*?"<>|]/g,'-')+'.'+(excel?'xls':'doc');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function addBar(anchor,title,getData){
+ if(!anchor||anchor.previousElementSibling?.classList.contains('atlas-list-export'))return;
+ const bar=document.createElement('div');bar.className='atlas-list-export';
+ for(const [fmt,label] of [['excel','Excel'],['word','Word']]){const b=document.createElement('button');b.type='button';b.dataset.format=fmt;b.textContent='تصدير الكل '+label;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=getData();if(d)save(title,d.headers,d.rows,fmt);});bar.appendChild(b);}
+ anchor.before(bar);
+}
+function add(){
+ document.querySelectorAll('section[id]').forEach(sec=>{
+ if(sec.id==='dashboard'||sec.id==='settings')return;
+ const title=(sec.querySelector('h2,h3')?.textContent||'قائمة أطلس').trim();
+ if(sec.id==='orders'){const anchor=sec.querySelector('.tablewrap');addBar(anchor,title,orderData);return;}
+ sec.querySelectorAll('table').forEach(t=>{
+ if(t.closest('table')!==t||!t.tHead?.rows.length)return;
+ const anchor=t.closest('.tablewrap')||t;
+ addBar(anchor,title,()=>tableData(t)||{headers:[],rows:[]});
+ });
+ });
+}
+let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;add()})};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+new MutationObserver(schedule).observe(document.documentElement,{childList:true,subtree:true});
 })();
 </script>
 </body>
