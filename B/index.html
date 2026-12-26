@@ -4005,29 +4005,42 @@ function printAtlasCashAuditReport(){
 (function(){
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const action=s=>/الإجراءات|الاجراءات|الإجراء|الاجراء|العمليات|تحكم|إجراءات|اجراءات/.test(s);
-function value(cell){let c=cell.cloneNode(true);c.querySelectorAll('button,input,select,textarea,.atlas-row-export-group,.actions,script,style').forEach(n=>n.remove());return c.textContent.trim().replace(/\s+/g,' ');}
-function exportList(table,format){
-const heads=table.tHead?.rows;if(!heads?.length)return;
-const headers=Array.from(heads[heads.length-1].cells);
-const cols=headers.map((h,i)=>({i,label:value(h)})).filter(x=>!action(x.label)&&x.label);
-if(!cols.length)return;
-const rows=Array.from(table.tBodies).flatMap(b=>Array.from(b.rows)).filter(r=>r.cells.length===headers.length&&!r.querySelector('td[colspan]'));
-if(!rows.length){alert('لا توجد حركات للتصدير');return;}
-const section=table.closest('section'),title=(section?.querySelector('h2,h3')?.textContent||'قائمة أطلس').trim();
-const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;direction:rtl}table{border-collapse:collapse;direction:rtl}td,th{border:1px solid #777;padding:7px;text-align:right;mso-number-format:"\\@"}th{background:#e8eef4}</style></head><body><h2>أطلس للكونكريت — '+esc(title)+'</h2><table><thead><tr>'+cols.map(c=>'<th>'+esc(c.label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+cols.map(c=>'<td>'+esc(r.cells[c.i]?value(r.cells[c.i]):'')+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
-const excel=format==='excel',blob=new Blob(['\ufeff',html],{type:excel?'application/vnd.ms-excel;charset=utf-8':'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=title.replace(/[\\/:*?"<>|]/g,'-')+'.'+(excel?'xls':'doc');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+function value(el){if(!el)return '';let c=el.cloneNode(true);c.querySelectorAll('button,input,select,textarea,.atlas-row-export-group,.actions,script,style,.atlas-list-export').forEach(n=>n.remove());return c.textContent.trim().replace(/\s+/g,' ');}
+function tableData(t){
+ const heads=t.tHead?.rows;if(!heads?.length)return null;
+ const hs=Array.from(heads[heads.length-1].cells);
+ const cols=hs.map((h,i)=>({i,label:value(h)})).filter(x=>x.label&&!action(x.label));
+ if(!cols.length)return null;
+ const rows=Array.from(t.tBodies).flatMap(b=>Array.from(b.rows)).filter(r=>r.cells.length===hs.length&&!r.querySelector('td[colspan]'));
+ return {headers:cols.map(c=>c.label),rows:rows.map(r=>cols.map(c=>value(r.cells[c.i])))};
+}
+function orderData(){
+ const cards=Array.from(document.querySelectorAll('#orders #ordersBody tr.order-card'));
+ const headers=['رقم الأمر','التاريخ','اسم الزبون','العنوان','نوع الصب','المقاومة / المواصفة','الكمية التقديرية','السعر','الحالة'];
+ return {headers,rows:cards.map(r=>['no','date','customer','site','pour','grade','qty','price','status'].map(k=>value(r.querySelector('.atlas-order-'+k))))};
+}
+function save(title,headers,rows,fmt){
+ if(!rows.length){alert('لا توجد بيانات للتصدير');return;}
+ const html='<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>body{font-family:Tahoma,Arial;direction:rtl}table{border-collapse:collapse;direction:rtl}td,th{border:1px solid #777;padding:7px;text-align:right}th{background:#e8eef4}</style></head><body><h2>أطلس للكونكريت — '+esc(title)+'</h2><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></body></html>';
+ const excel=fmt==='excel',blob=new Blob(['\ufeff',html],{type:excel?'application/vnd.ms-excel;charset=utf-8':'application/msword;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=title.replace(/[\\/:*?"<>|]/g,'-')+'.'+(excel?'xls':'doc');document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function addBar(anchor,title,getData){
+ if(!anchor||anchor.previousElementSibling?.classList.contains('atlas-list-export'))return;
+ const bar=document.createElement('div');bar.className='atlas-list-export';
+ for(const [fmt,label] of [['excel','Excel'],['word','Word']]){const b=document.createElement('button');b.type='button';b.dataset.format=fmt;b.textContent='تصدير الكل '+label;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const d=getData();if(d)save(title,d.headers,d.rows,fmt);});bar.appendChild(b);}
+ anchor.before(bar);
 }
 function add(){
-document.querySelectorAll('section table').forEach(table=>{
-if(!table.tHead?.rows.length||table.closest('#orders'))return;
-const heads=Array.from(table.tHead.rows[table.tHead.rows.length-1].cells);
-if(!heads.some(h=>action(h.textContent)))return;
-const wrap=table.closest('.tablewrap')||table;
-if(wrap.previousElementSibling?.classList.contains('atlas-list-export'))return;
-const bar=document.createElement('div');bar.className='atlas-list-export';
-for(const [fmt,label] of [['excel','Excel'],['word','Word']]){const b=document.createElement('button');b.type='button';b.dataset.format=fmt;b.textContent='تصدير الكل '+label;b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();exportList(table,fmt)});bar.appendChild(b);}
-wrap.before(bar);
-});
+ document.querySelectorAll('section[id]').forEach(sec=>{
+ if(sec.id==='dashboard'||sec.id==='settings')return;
+ const title=(sec.querySelector('h2,h3')?.textContent||'قائمة أطلس').trim();
+ if(sec.id==='orders'){const anchor=sec.querySelector('.tablewrap');addBar(anchor,title,orderData);return;}
+ sec.querySelectorAll('table').forEach(t=>{
+ if(t.closest('table')!==t||!t.tHead?.rows.length)return;
+ const anchor=t.closest('.tablewrap')||t;
+ addBar(anchor,title,()=>tableData(t)||{headers:[],rows:[]});
+ });
+ });
 }
 let pending=false;const schedule=()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;add()})};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
