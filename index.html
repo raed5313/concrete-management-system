@@ -9406,8 +9406,8 @@ function data(t,only){let rows=Array.from(t.rows).filter(visible);if(only){let h
 function title(t){let sec=t.closest('section,.page,.panel');let h=sec&&sec.querySelector('h2,h3');return h?h.textContent.trim():'كشف الحركات'}
 function save(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function bytes(b){return Uint8Array.from(atob(b),c=>c.charCodeAt(0))}
-async function exportFile(k,t,only){
- await load(k);let l=await logo(),rows=data(t,only),name=title(t);if(!rows.length)throw Error('لا توجد بيانات');
+async function exportFile(k,t,only,provided,nameOverride){
+ await load(k);let l=await logo(),rows=provided||data(t,only),name=nameOverride||title(t);if(!rows.length)throw Error('لا توجد بيانات');
  let count=Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.span,0)));
  if(k==='excel'){
   let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true}],pageSetup:{paperSize:9,orientation:count>6?'landscape':'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:.35,right:.35,top:.5,bottom:.5,header:.2,footer:.2}}});
@@ -9433,6 +9433,32 @@ async function exportFile(k,t,only){
   save(await d.Packer.toBlob(doc),'ATLAS-'+date().replaceAll('/','-')+'.docx');
  }
 }
+
+function parseCSV(str){
+ str=str.replace(/^\uFEFF/,'');let rows=[],row=[],v='',quoted=false;
+ for(let i=0;i<str.length;i++){let c=str[i];if(c==='"'){if(quoted&&str[i+1]==='"'){v+='"';i++}else quoted=!quoted}
+ else if(c===','&&!quoted){row.push(v);v=''}
+ else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&str[i+1]==='\n')i++;row.push(v);rows.push(row);row=[];v=''}
+ else v+=c}
+ if(v||row.length){row.push(v);rows.push(row)}
+ return rows.filter(r=>r.some(c=>c.trim())).map((r,i)=>r.map(v=>({v,head:i===0,span:1})));
+}
+const csvBlobs=new Map(),create=URL.createObjectURL.bind(URL),revoke=URL.revokeObjectURL.bind(URL);
+URL.createObjectURL=function(b){let u=create(b);if(b instanceof Blob&&/csv/i.test(b.type))csvBlobs.set(u,b);return u};
+URL.revokeObjectURL=function(u){csvBlobs.delete(u);return revoke(u)};
+const click=HTMLAnchorElement.prototype.click;
+HTMLAnchorElement.prototype.click=function(){
+ let blob=csvBlobs.get(this.href);
+ if(!blob||!(/\.csv$/i.test(this.download||'')))return click.call(this);
+ let name=this.download.replace(/\.csv$/i,'');
+ let overlay=document.createElement('div');overlay.style.cssText='position:fixed;inset:0;background:#0007;z-index:2147483647;display:flex;align-items:center;justify-content:center;direction:rtl';
+ let panel=document.createElement('div');panel.style.cssText='background:white;color:#17324d;padding:22px;border-radius:14px;max-width:90%;font:16px Tahoma;text-align:center';
+ let heading=document.createElement('p');heading.textContent='اختر صيغة التصدير';panel.appendChild(heading);
+ [['excel','Excel','#187b50'],['word','Word','#245ba8'],['cancel','إلغاء','#666']].forEach(([k,label,color])=>{
+ let b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='background:'+color+';color:white;border:0;border-radius:8px;padding:10px;margin:5px;font:600 15px Tahoma';
+ b.onclick=async()=>{overlay.remove();if(k==='cancel')return;try{let rows=parseCSV(await blob.text());await exportFile(k,null,null,rows,name)}catch(e){alert('تعذر التصدير: '+e.message)}};panel.appendChild(b)});
+ overlay.appendChild(panel);document.body.appendChild(overlay);
+};
 function tools(t,row){let w=document.createElement('span');w.className='atlas-office-tools';if(row)w.style.display='inline-flex';[['excel','Excel','#187b50'],['word','Word','#245ba8']].forEach(([k,label,color])=>{let b=document.createElement('button');b.type='button';b.textContent=row?label:'تصدير '+label;b.style.background=color;b.onclick=async()=>{b.disabled=true;try{await exportFile(k,t,row)}catch(e){alert('تعذر التصدير: '+e.message)}finally{b.disabled=false}};w.appendChild(b)});return w}
 function init(){let app=document.getElementById('mainApp');if(!app)return;
 function install(){app.querySelectorAll('table').forEach(t=>{if(!visible(t))return;if(!t.previousElementSibling?.classList.contains('atlas-office-tools'))t.before(tools(t));Array.from(t.tBodies).forEach(b=>Array.from(b.rows).forEach(r=>{let a=r.querySelector('.actions');if(a&&!a.querySelector('.atlas-office-tools'))a.appendChild(tools(t,r))}))})}
