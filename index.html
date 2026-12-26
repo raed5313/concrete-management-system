@@ -12389,3 +12389,47 @@ body.atlas-role-manager .main > header.top{display:none!important}
 </style>
 
 <!-- ATLAS syntax validation trigger -->
+
+<style id="atlas-table-export-style">.atlas-table-export{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;padding:5px;direction:rtl}.atlas-table-export button{font-size:12px!important;width:auto!important;max-width:none!important;padding:5px 9px!important}</style>
+<script id="atlas-table-export-v1">
+(function(){
+ if(window.atlasTableExportsInstalled)return;
+ window.atlasTableExportsInstalled=true;
+ function exportTable(table,kind){
+  var rows=Array.from(table.rows).filter(function(row){return row.getClientRects().length>0;});
+  if(!rows.length){alert('لا توجد بيانات للتصدير');return;}
+  var esc=function(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');};
+  var html='<html dir="rtl"><head><meta charset="UTF-8"></head><body><table border="1">';
+  rows.forEach(function(row){
+   html+='<tr>';
+   Array.from(row.cells).forEach(function(cell){
+    var clone=cell.cloneNode(true);
+    clone.querySelectorAll('button,input,select,textarea,.atlas-table-export').forEach(function(el){el.remove();});
+    var tag=cell.tagName==='TH'?'th':'td';
+    html+='<'+tag+' colspan="'+cell.colSpan+'">'+esc(clone.textContent.trim())+'</'+tag+'>';
+   });
+   html+='</tr>';
+  });
+  html+='</table></body></html>';
+  var blob=new Blob(['\ufeff',html],{type:kind==='excel'?'application/vnd.ms-excel':'application/msword'});
+  var url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='ATLAS-'+new Date().toISOString().slice(0,10)+(kind==='excel'?'.xls':'.doc');
+  document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);
+ }
+ function install(){
+  document.querySelectorAll('table').forEach(function(t){
+   if(t.closest('.atlas-table-export')||t.parentElement.querySelector(':scope > .atlas-table-export'))return;
+   var bar=document.createElement('div');bar.className='atlas-table-export';
+   [['excel','تصدير Excel'],['word','تصدير Word']].forEach(function(pair){
+    var b=document.createElement('button');b.type='button';b.className='btn';b.textContent=pair[1];
+    b.addEventListener('click',function(){try{exportTable(t,pair[0]);}catch(e){alert('تعذر التصدير');}});
+    bar.appendChild(b);
+   });
+   t.parentNode.insertBefore(bar,t);
+  });
+ }
+ var pending=false;
+ function schedule(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;install();});}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
+ new MutationObserver(function(records){if(records.some(function(r){return Array.from(r.addedNodes).some(function(n){return n.nodeType===1&&!n.classList.contains('atlas-table-export')&&!n.closest('.atlas-table-export');});}))schedule();}).observe(document.documentElement,{childList:true,subtree:true});
+})();</script>
