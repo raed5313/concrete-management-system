@@ -9406,12 +9406,13 @@ function data(t,only){let rows=Array.from(t.rows).filter(visible);if(only){let h
 function title(t){let sec=t.closest('section,.page,.panel');let h=sec&&sec.querySelector('h2,h3');return h?h.textContent.trim():'كشف الحركات'}
 function save(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function bytes(b){return Uint8Array.from(atob(b),c=>c.charCodeAt(0))}
+const numeric=v=>/^[\s\d٠-٩۰-۹,٬.٫]+(?:\s*د\.?ع)?$/.test(String(v).trim()) && /[0-9٠-٩۰-۹]/.test(String(v));
 async function exportFile(k,t,only,provided,nameOverride){
  await load(k);let l=await logo(),rows=provided||data(t,only),name=nameOverride||title(t);if(!rows.length)throw Error('لا توجد بيانات');
  let count=Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.span,0)));
  if(k==='excel'){
   let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.25,right:.25,top:.3,bottom:.3,header:.15,footer:.15}}});
-  const numeric=v=>/^[\s\d٠-٩۰-۹,٬.٫]+(?:\s*د\.?ع)?$/.test(String(v).trim()) && /[0-9٠-٩۰-۹]/.test(String(v));
+  
   const numericCols=new Set();
   rows.forEach(r=>{let col=1;r.forEach(c=>{if(!c.head&&c.span===1&&numeric(c.v))numericCols.add(col);col+=c.span})});
   for(let i=1;i<=count;i++)ws.getColumn(i).width=numericCols.has(i)?23:(count>6?16:20);
@@ -9430,7 +9431,7 @@ async function exportFile(k,t,only,provided,nameOverride){
   const mark=img(l.pale,240,Math.min(240/l.ratio,180),{floating:{horizontalPosition:{relative:d.HorizontalPositionRelativeFrom.PAGE,align:d.HorizontalPositionAlign.CENTER},verticalPosition:{relative:d.VerticalPositionRelativeFrom.PAGE,align:d.VerticalPositionAlign.CENTER},behindDocument:true,allowOverlap:true}});
   const header=new d.Header({children:[new d.Paragraph({children:[mark]})]});
   const children=[new d.Paragraph({alignment:d.AlignmentType.CENTER,children:[img(l.normal,110,Math.min(55,110/l.ratio))]}),p(company,32,true),p(address,23),p(phones,22),p(name,28,true,'187B50'),p('التاريخ: '+date(),20)];
-  let tableRows=rows.map((r,i)=>new d.TableRow({tableHeader:i===0&&r.some(c=>c.head),children:r.map(c=>new d.TableCell({columnSpan:c.span,shading:{fill:c.head?'187B50':i%2?'F0F6F3':'FFFFFF'},children:[p(c.v,20,c.head,c.head?'FFFFFF':'17324D')]}))}));
+  let tableRows=rows.map((r,i)=>new d.TableRow({tableHeader:i===0&&r.some(c=>c.head),children:r.map(c=>new d.TableCell({columnSpan:c.span,noWrap:!c.head&&numeric(c.v),shading:{fill:c.head?'187B50':i%2?'F0F6F3':'FFFFFF'},children:[p(c.v,20,c.head,c.head?'FFFFFF':'17324D')]}))}));
   children.push(new d.Table({rows:tableRows,visuallyRightToLeft:true,layout:d.TableLayoutType.AUTOFIT,width:{size:100,type:d.WidthType.PERCENTAGE}}));
   let doc=new d.Document({sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:600,bottom:600,left:550,right:550}}},headers:{default:header},footers:{default:new d.Footer({children:[p('أطلس للكونكريت',18)]})},children}]});
   save(await d.Packer.toBlob(doc),'ATLAS-'+date().replaceAll('/','-')+'.docx');
