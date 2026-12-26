@@ -1680,10 +1680,6 @@ body{display:block!important}
 
 </head>
 <body class="atlas-session-checking">
-<div id="atlasExportFixed" dir="rtl" style="position:fixed;bottom:calc(12px + env(safe-area-inset-bottom, 0px));left:12px;z-index:2147483000;display:none;gap:8px;padding:6px;background:white;border:1px solid #ccd8d1;border-radius:10px">
-<button type="button" id="atlasExcelFixed" style="background:#187b50;color:white;border:0;border-radius:7px;padding:10px;font:600 14px Arial">تصدير Excel</button>
-<button type="button" id="atlasWordFixed" style="background:#245ba8;color:white;border:0;border-radius:7px;padding:10px;font:600 14px Arial">تصدير Word</button>
-</div>
 <div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
 
 
@@ -12406,71 +12402,5 @@ body.atlas-role-manager .main > header.top{display:none!important}
 
 
 
-<style>@media print{#atlasExportFixed{display:none!important}}</style>
-<script id="atlas-export-fixed-v4">
-(function(){
- var bar=document.getElementById('atlasExportFixed');
- var logo='https://raed5313.github.io/concrete-management-system/atllas-logo.png?v=5';
- var visible=function(e){return !!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';};
- function sync(){var app=document.getElementById('mainApp');bar.style.display=app&&visible(app)?'flex':'none';}
- function esc(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
- var date=function(){return new Date().toLocaleDateString('en-GB');};
- function tableHtml(t,only){
-  var rows=only?[only]:Array.from(t.rows).filter(visible);
-  if(only&&t.tHead)rows=Array.from(t.tHead.rows).concat(rows);
-  var out='<table class="data" cellspacing="0" cellpadding="6" border="1">';
-  rows.forEach(function(row){
-   out+='<tr>';Array.from(row.cells).forEach(function(c){
-    var copy=c.cloneNode(true);copy.querySelectorAll('button,input,select,textarea,.atlas-table-export').forEach(function(n){n.remove();});
-    var tag=c.tagName==='TH'?'th':'td';
-    out+='<'+tag+' colspan="'+c.colSpan+'">'+esc(copy.textContent.trim())+'</'+tag+'>';
-   });out+='</tr>';
-  });return out+'</table>';
- }
- function title(t){var sec=t.closest('section');var h=sec&&sec.querySelector('h2,h3');return h?h.textContent.trim():'كشف الحركات';}
- function save(kind,table,row){
-  var app=document.getElementById('mainApp');
-  var tables=table?[table]:Array.from(app.querySelectorAll('table')).filter(visible);
-  if(!tables.length){alert('لا توجد جداول ظاهرة للتصدير');return;}
-  var name=table?title(table):'كشف الحركات';
-  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl"><head><meta charset="UTF-8"><title>'+esc(name)+'</title><style>'+
-  '@page AtlasPage{size:210mm 297mm;margin:14mm 12mm 15mm 12mm;mso-page-orientation:portrait}'+
-  'div.AtlasPage{page:AtlasPage}body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#172f42}'+
-  '.brand{text-align:center;border-bottom:3px solid #187b50;padding:8px}.brand img{width:155px;height:auto}.brand h2{font-size:18pt;margin:5px;color:#17324d}.info{font-size:11pt;color:#263d4d;line-height:1.5}.heading{background:#17324d;color:white;padding:8px;text-align:center;font-size:15pt}.date{font-size:10pt;text-align:left;color:#555}.data{border-collapse:collapse;width:100%;margin:10px 0;font-size:10pt;table-layout:auto}.data th{background:#187b50;color:white;font-weight:bold;border:1px solid #9cb6aa}.data td{border:1px solid #b9c9c1;padding:6px;color:#172f42}.data tr{page-break-inside:avoid}.data thead{display:table-header-group}.watermark{text-align:center;color:#d6e3dc;font-size:30pt;font-weight:bold;position:fixed;top:42%;left:25%;width:50%;z-index:-1;opacity:.12}.foot{text-align:center;border-top:1px solid #aebeb5;color:#50685b;font-size:9pt;margin-top:12px}'+
-  '@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact}.data th,.heading{background:#187b50!important;color:white!important}}'+
-  '</style></head><body><div class="AtlasPage"><div class="brand"><img src="'+logo+'" alt="ATLAS"><h2>شركة أطلس للكونكريت الجاهز والمقاولات العامة</h2><div class="info">كربلاء المقدسة — الفرع الأول: الجمالية<br><span dir="ltr">07703787978 / 07721252662</span></div></div>'+
-  '<h2 class="heading">'+esc(name)+'</h2><p class="date">تاريخ التصدير: '+esc(date())+'</p>';
-  tables.forEach(function(t){html+=tableHtml(t,row);});
-  html+='<p class="watermark" style="text-align:center;color:#d6e3dc"><img src="'+logo+'" alt="ATLAS" width="180" style="width:180px;opacity:0.12;filter:alpha(opacity=12)"></p><p class="foot">أطلس للكونكريت | '+esc(date())+'</p></div></body></html>';
-  var blob=new Blob(['\ufeff',html],{type:kind==='excel'?'application/vnd.ms-excel':'application/msword'});
-  var url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='ATLAS-'+new Date().toISOString().slice(0,10)+(kind==='excel'?'.xls':'.doc');document.body.appendChild(link);link.click();link.remove();setTimeout(function(){URL.revokeObjectURL(url);},30000);
- }
- function go(kind,t,row){try{save(kind,t,row);}catch(e){alert('تعذر التصدير');}}
- document.getElementById('atlasExcelFixed').onclick=function(){go('excel');};
- document.getElementById('atlasWordFixed').onclick=function(){go('word');};
- function init(){
-  sync();var app=document.getElementById('mainApp');if(!app)return;
-  new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style','hidden']});
-  function install(){
-   app.querySelectorAll('table').forEach(function(t){
-    if(!visible(t))return; var existing=t.previousElementSibling&&t.previousElementSibling.classList.contains('atlas-report-export');
-    var wrap=document.createElement('div');wrap.className='atlas-report-export';wrap.style.cssText='display:flex;gap:6px;justify-content:flex-end;padding:5px;direction:rtl';
-    [['excel','Excel'],['word','Word']].forEach(function(p){var btn=document.createElement('button');btn.type='button';btn.textContent='تصدير '+p[1];btn.style.cssText='font:600 12px Arial;color:white;border:0;border-radius:6px;padding:7px;background:'+(p[0]==='excel'?'#187b50':'#245ba8');btn.onclick=function(){go(p[0],t);};wrap.appendChild(btn);});
-    if(!existing)t.parentNode.insertBefore(wrap,t);
-    Array.from(t.tBodies).forEach(function(body){Array.from(body.rows).forEach(function(row){
-     if(row.querySelector('.atlas-row-export')||row.cells.length<2)return;
-     var actions=row.querySelector('.actions');if(!actions)return;
-     var group=document.createElement('span');group.className='atlas-row-export';group.style.cssText='display:inline-flex;gap:3px';
-     [['excel','Excel'],['word','Word']].forEach(function(p){
-      var btn=document.createElement('button');btn.type='button';btn.textContent=p[1];btn.title='تصدير '+p[1];btn.style.cssText='font:600 11px Arial;color:white;border:0;border-radius:5px;padding:5px;background:'+(p[0]==='excel'?'#187b50':'#245ba8');
-      btn.onclick=function(){go(p[0],t,row);};group.appendChild(btn);
-     });actions.appendChild(group);
-    });});
-   });
-  }
-  var pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(function(){pending=false;install();});}
-  new MutationObserver(function(records){if(records.some(function(r){return Array.from(r.addedNodes).some(function(n){return n.nodeType===1&&!n.closest('.atlas-report-export,.atlas-row-export');});}))schedule();}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
-  schedule();
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
-})();</script>
+
+
