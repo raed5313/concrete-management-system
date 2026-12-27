@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-37">
+<meta name="atlas-release" content="20261227-38">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1784,6 +1784,7 @@ body{display:block!important}
 <div id="atlasMainBranchLabel" class="atlas-plant-branch-label">خرسانة A</div>
 
 <div class="atlas-branch-caption" id="atlasBranchCaption" aria-label="ATLAS A"><span class="atlas-branch-a" id="atlasBranchCaptionText">ATLAS A</span><small>اطلس للكونكريت</small></div>
+<div class="atlas-sync-freshness is-pending" id="atlasSyncFreshness" role="status" aria-live="polite" aria-atomic="true">بانتظار أول مزامنة</div>
 </div>
 
 <nav class="nav" id="nav"></nav>
@@ -1798,7 +1799,6 @@ body{display:block!important}
 <div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
  <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
  <span class="atlas-live-status is-waiting" id="atlasLiveStatus" role="status" aria-live="polite"><i></i><span>جارٍ الاتصال</span></span>
- <span class="atlas-sync-freshness" id="atlasSyncFreshness" role="status">بانتظار أول مزامنة</span>
  <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
  <button type="button" class="atlas-quick-btn" id="atlasPaletteBtn" title="تغيير ألوان النظام" aria-label="تغيير ألوان النظام" aria-haspopup="dialog">🎨</button>
  <button type="button" class="atlas-quick-btn" id="atlasHomeBtn" title="الرئيسية" aria-label="الرئيسية">⌂</button>
@@ -12684,10 +12684,11 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 
-<style id="atlas-sync-freshness-v36">
-.atlas-sync-freshness{display:inline-flex;align-items:center;min-height:28px;padding:4px 9px;border:1px solid #52616d;border-radius:8px;font-size:10px;font-weight:700;color:#d4dde5;background:rgba(20,30,40,.82);white-space:nowrap}
-.atlas-sync-freshness.is-ok{border-color:#23865a;color:#8ce0b3}
-.atlas-sync-freshness.is-failed{border-color:#b84c4c;color:#ffaaaa}
-.atlas-sync-freshness.is-pending{border-color:#a77b32;color:#f4d18a}
-@media(max-width:560px){.atlas-sync-freshness{font-size:9px;padding:3px 6px;min-height:25px}}
+<style id="atlas-sync-freshness-v38">
+/* حالة المزامنة ضمن هوية الفرع، بعيداً عن شريط الأدوات المخفي */
+#mainApp .brand .atlas-sync-freshness{display:flex;align-items:center;justify-content:center;width:max-content;max-width:100%;min-height:25px;margin:8px auto 0;padding:4px 8px;border:1px solid #d4dee5;border-radius:8px;background:#f5f8fa;color:#465b69;font-size:10px;font-weight:800;line-height:1.5;text-align:center;white-space:normal;overflow-wrap:anywhere}
+#mainApp .brand .atlas-sync-freshness.is-ok{border-color:#a8ddbd;background:#eaf8f0;color:#17683c}
+#mainApp .brand .atlas-sync-freshness.is-failed{border-color:#f1b8b3;background:#fff0ef;color:#a32f27}
+#mainApp .brand .atlas-sync-freshness.is-pending{border-color:#e5d2a7;background:#fff8e8;color:#805b16}
+@media(max-width:800px){#mainApp .brand .atlas-sync-freshness{font-size:9px;padding:3px 6px;margin-top:6px}}
 </style>
