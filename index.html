@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-45">
+<meta name="atlas-release" content="20261227-46">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -12985,5 +12985,28 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 @media(prefers-reduced-motion:reduce){
  #mainApp .btn,#mainApp button:not(.atlas-icon-only-action){transition:none!important;}
+}
+</style>
+
+<style id="atlas-dashboard-refinement-v46">
+@media screen{
+ #dashboard .atlas-executive-panel{border:1px solid #d4dfe8!important;border-top:3px solid #b18a43!important;border-radius:14px!important;padding:clamp(12px,2vw,22px)!important}
+ #dashboard .atlas-executive-heading{padding-bottom:14px;border-bottom:1px solid #e3e9ee;margin-bottom:16px!important}
+ #dashboard .atlas-executive-heading h3{font-size:clamp(19px,2.3vw,25px)!important;color:#142b43!important}
+ #dashboard .atlas-eyebrow{color:#82632c!important;letter-spacing:1.2px}
+ #dashboard .atlas-executive-grid{grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))!important;gap:10px!important}
+ #dashboard .atlas-executive-card{background:#fff!important;border:1px solid #dce5ed!important;border-radius:10px!important;padding:14px!important;box-shadow:0 2px 8px rgba(20,43,67,.04)!important}
+ #dashboard .atlas-executive-card span{font-size:12px!important;line-height:1.65}
+ #dashboard .atlas-executive-card strong{font-size:clamp(19px,2.3vw,27px)!important;font-variant-numeric:tabular-nums}
+ #dashboard .atlas-executive-card small{font-size:11px!important;line-height:1.5;color:#627589!important}
+ #dashboard .atlas-weekly-production,#dashboard .atlas-management-alerts{border:1px solid #dce5ed!important;border-radius:12px!important}
+ #dashboard .atlas-weekly-head b,#dashboard .atlas-progress-title span{color:#142b43!important}
+ #dashboard .atlas-shortcuts button{border-radius:8px!important;min-height:38px;touch-action:manipulation}
+}
+@media screen and (max-width:600px){
+ #dashboard .atlas-executive-heading{flex-wrap:wrap;gap:8px}
+ #dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+ #dashboard .atlas-executive-card{padding:10px!important}
+ #dashboard .atlas-executive-card strong{font-size:17px!important}
 }
 </style>
