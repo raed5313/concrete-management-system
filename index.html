@@ -13578,4 +13578,31 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #mainApp .detail{padding:8px!important}
 }
 </style>
+
+<style id="atlas-operations-refine-v74">
+/* ATLAS v74 — unified operational screens: inventory, fuel, workshop and registers */
+#inventory>.panel,#fuel>.panel,#purchases>.panel,#spare_parts>.panel,#workshop>.panel{background:#fff!important;border:1px solid #dce5ec!important;border-radius:14px!important;box-shadow:0 5px 18px rgba(25,48,68,.055)!important;color:#24394b}
+#inventory>.panel>.head,#fuel>.panel>.head,#purchases>.panel>.head,#spare_parts>.panel>.head,#workshop>.panel>.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 2px 12px;margin-bottom:12px;border-bottom:1px solid #e7edf2}
+#inventory>.panel>.head h3,#fuel>.panel>.head h3,#purchases>.panel>.head h3,#spare_parts>.panel>.head h3,#workshop>.panel>.head h3{margin:0;color:#173650;font-size:16px;font-weight:850}
+#inventory #atlasInventorySummary .detail,#fuel #atlasFuelTotals .detail,#workshop #workshopTotals .detail{min-width:0;padding:11px!important;border:1px solid #e1e9ef;border-radius:11px;background:#f7fafc!important;color:#526679;font-size:12px;font-weight:700;gap:6px}
+#inventory #atlasInventorySummary .detail strong,#fuel #atlasFuelTotals .detail strong,#workshop #workshopTotals .detail strong{color:#173650;font-size:clamp(15px,2vw,20px);font-weight:900;overflow-wrap:anywhere}
+#inventory>.panel>.panel,#fuel>.panel>.panel{border-radius:12px!important;box-shadow:none!important;padding:12px!important}
+#inventory>.panel>.panel h3,#fuel>.panel>.panel h3{font-size:14px;font-weight:850}
+#inventory .formgrid,#fuel .formgrid,#workshop .formgrid{gap:10px}
+#inventory .field label,#fuel .field label,#workshop .field label{display:block;margin-bottom:5px;color:#43596c;font-size:12px;font-weight:800}
+#inventory .field input,#inventory .field select,#inventory .field textarea,#fuel .field input,#fuel .field select,#fuel .field textarea,#workshop .field input,#workshop .field select{min-height:39px;border:1px solid #d8e2ea;border-radius:8px;background:#fff;color:#203548}
+#inventory .tablewrap,#fuel .tablewrap,#purchases .tablewrap,#spare_parts .tablewrap,#workshop .tablewrap{max-width:100%;overflow-x:auto;border:1px solid #e0e8ee;border-radius:10px;background:#fff;overscroll-behavior-x:contain}
+#inventory table,#fuel table,#purchases table,#spare_parts table,#workshop table{border-collapse:separate;border-spacing:0;min-width:680px;width:100%}
+#inventory thead th,#fuel thead th,#purchases thead th,#spare_parts thead th,#workshop thead th{padding:10px 9px;background:#edf3f7;color:#29445b;border-bottom:1px solid #dce5ec;font-size:11px;font-weight:850;white-space:nowrap}
+#inventory tbody td,#fuel tbody td,#purchases tbody td,#spare_parts tbody td,#workshop tbody td{padding:9px;color:#30475a;border-bottom:1px solid #edf1f4;font-size:12px;vertical-align:middle}
+#inventory tbody tr:nth-child(even),#fuel tbody tr:nth-child(even),#purchases tbody tr:nth-child(even),#spare_parts tbody tr:nth-child(even),#workshop tbody tr:nth-child(even){background:#f9fbfc}
+#inventory tbody tr:hover,#fuel tbody tr:hover,#purchases tbody tr:hover,#spare_parts tbody tr:hover,#workshop tbody tr:hover{background:#f0f6fa}
+@media(max-width:700px){
+ #inventory>.panel,#fuel>.panel,#purchases>.panel,#spare_parts>.panel,#workshop>.panel{padding:10px!important;border-radius:11px!important}
+ #inventory>.panel>.head h3,#fuel>.panel>.head h3,#purchases>.panel>.head h3,#spare_parts>.panel>.head h3,#workshop>.panel>.head h3{font-size:14px}
+ #inventory #atlasInventorySummary .detail,#fuel #atlasFuelTotals .detail,#workshop #workshopTotals .detail{padding:9px!important}
+ #inventory thead th,#fuel thead th,#purchases thead th,#spare_parts thead th,#workshop thead th{padding:9px 7px;font-size:10px}
+ #inventory tbody td,#fuel tbody td,#purchases tbody td,#spare_parts tbody td,#workshop tbody td{padding:8px 7px;font-size:10px}
+}
+</style>
 </body></html>
