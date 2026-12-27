@@ -1797,6 +1797,7 @@ body{display:block!important}
 
 <div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
  <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
+ <span class="atlas-live-status is-waiting" id="atlasLiveStatus" role="status" aria-live="polite"><i></i><span>جارٍ الاتصال</span></span>
  <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
  <button type="button" class="atlas-quick-btn" id="atlasPaletteBtn" title="تغيير ألوان النظام" aria-label="تغيير ألوان النظام" aria-haspopup="dialog">🎨</button>
  <button type="button" class="atlas-quick-btn" id="atlasHomeBtn" title="الرئيسية" aria-label="الرئيسية">⌂</button>
@@ -3179,6 +3180,21 @@ data.mixes = mixesResult.data || [];
 
   if(window.atlasRealtimeSyncTimer)clearTimeout(window.atlasRealtimeSyncTimer);
   if(window.atlasSharedRealtimeTimer)clearTimeout(window.atlasSharedRealtimeTimer);
+  const setAtlasRealtimeStatus=(state,label)=>{
+    const badge=document.getElementById('atlasLiveStatus');
+    if(!badge)return;
+    badge.classList.remove('is-connected','is-waiting','is-offline','is-error');
+    badge.classList.add(state);
+    const textNode=badge.querySelector('span');
+    if(textNode)textNode.textContent=label;
+    badge.title='حالة الاتصال اللحظية بقاعدة بيانات أطلس';
+  };
+  setAtlasRealtimeStatus(navigator.onLine?'is-waiting':'is-offline',navigator.onLine?'جارٍ الاتصال':'لا يوجد اتصال بالإنترنت');
+  if(!window.atlasRealtimeStatusEventsBound){
+    window.atlasRealtimeStatusEventsBound=true;
+    window.addEventListener('online',()=>setAtlasRealtimeStatus('is-waiting','استعادة الاتصال...'));
+    window.addEventListener('offline',()=>setAtlasRealtimeStatus('is-offline','لا يوجد اتصال بالإنترنت'));
+  }
   const scheduleAtlasRealtimeSync=(payload)=>{
     if(document.visibilityState!=='visible' || !navigator.onLine) return;
     // مزامنة بيانات الصفحة فوراً بعد دمج الأحداث المتتابعة.
@@ -3213,9 +3229,11 @@ data.mixes = mixesResult.data || [];
         clearTimeout(window.atlasRealtimeRecoveryTimer);
         window.atlasRealtimeRecoveryTimer=null;
       }
+      setAtlasRealtimeStatus('is-connected','الاتصال المباشر يعمل');
       console.info('ATLAS realtime connected:',ATLAS_BRANCH_ID);
       if(navigator.onLine) scheduleAtlasRealtimeSync();
     }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+      setAtlasRealtimeStatus(navigator.onLine?'is-error':'is-offline',navigator.onLine?'الاتصال المباشر متعثر':'لا يوجد اتصال بالإنترنت');
       console.warn('ATLAS realtime connection:',status,error||'');
       // استعادة قراءة البيانات بعد انقطاع قناة Realtime؛ Supabase يتولى إعادة اتصال القناة.
       if(window.atlasRealtimeRecoveryTimer) clearTimeout(window.atlasRealtimeRecoveryTimer);
@@ -11240,6 +11258,11 @@ body:has(.atlas-quickbar){padding-top:76px}
 .atlas-palette-apply{width:100%;padding:11px;border:0;border-radius:9px;background:#168bff;color:white;font-weight:800}
 @media(max-width:650px){.atlas-quickbar{gap:6px;padding:7px;top:5px;left:6px;right:6px;width:calc(100% - 12px)}body:has(.atlas-quickbar){padding-top:92px}.atlas-quickbar-hint{width:100%;font-size:11px}.atlas-quick-btn{width:38px;height:37px}.atlas-branch-chip{margin-inline-start:auto}}
 .atlas-quickbar-hint{color:#89939b;font-size:13px;margin-inline-end:8px}
+.atlas-live-status{display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:20px;border:1px solid #d5e0e8;background:#f4f7f9;color:#536372;font-size:12px;font-weight:800;white-space:nowrap}
+.atlas-live-status i{width:8px;height:8px;border-radius:50%;background:#d39a2c;box-shadow:0 0 0 3px #d39a2c20}
+.atlas-live-status.is-connected{background:#eaf8f0;border-color:#a8ddbd;color:#17683c}.atlas-live-status.is-connected i{background:#20a35a;box-shadow:0 0 0 3px #20a35a20}
+.atlas-live-status.is-offline,.atlas-live-status.is-error{background:#fff0ef;border-color:#f1b8b3;color:#a32f27}.atlas-live-status.is-offline i,.atlas-live-status.is-error i{background:#d94b42;box-shadow:0 0 0 3px #d94b4220}
+@media(max-width:650px){.atlas-live-status{font-size:11px;padding:6px 9px}}
 .atlas-quick-btn{width:42px;height:40px;border:1px solid #d3dbe2;border-radius:11px;background:#f5f7f9;color:#253746;font-size:21px;cursor:pointer}
 .atlas-quick-btn:active{transform:scale(.96)}
 .atlas-branch-chip{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:22px;background:#e8f3ff;border:1px solid #9cc9f3;color:#1764a8;font-size:14px;font-weight:800;white-space:nowrap}
