@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-25">
+<meta name="atlas-release" content="20261227-26">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3180,13 +3180,13 @@ data.mixes = mixesResult.data || [];
   if(window.atlasRealtimeSyncTimer)clearTimeout(window.atlasRealtimeSyncTimer);
   if(window.atlasSharedRealtimeTimer)clearTimeout(window.atlasSharedRealtimeTimer);
   const scheduleAtlasRealtimeSync=(payload)=>{
-    if(document.visibilityState!=='visible') return;
-    clearTimeout(window.atlasRealtimeSyncTimer);
+    if(document.visibilityState!=='visible' || !navigator.onLine) return;
+    // دمج الأحداث المتتابعة دون تأجيل المزامنة باستمرار أثناء كثرة الحركات.
+    if(window.atlasRealtimeSyncTimer) return;
     window.atlasRealtimeSyncTimer=setTimeout(()=>{
-      if(!navigator.onLine)return;
-      syncCloudData();
-      
-    },600);
+      window.atlasRealtimeSyncTimer=null;
+      if(document.visibilityState==='visible' && navigator.onLine) syncCloudData();
+    },350);
   };
   let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-' + ATLAS_BRANCH_ID.toLowerCase() + '-' + currentRole);
   const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","cashbox_requests","audit_logs","user_profiles","atlas_change_history"];
