@@ -8166,6 +8166,57 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
 }
 </style>
 
+
+<style id="atlas-orders-command-v78">
+/* ATLAS v78 — order workspace visual refinement */
+#orders>.panel{
+ background:#fff!important;border:1px solid #dce5ec!important;border-radius:14px!important;
+ box-shadow:0 5px 18px rgba(25,48,68,.055)!important;color:#263d50
+}
+#orders>.panel>.head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:2px 2px 12px;margin-bottom:12px;border-bottom:1px solid #e6edf2
+}
+#orders>.panel>.head h3{margin:0;color:#173650;font-size:15px;font-weight:850}
+#orders .orders-filterbar{
+ display:flex;align-items:end;gap:9px;flex-wrap:wrap;padding:12px;
+ margin:10px 0 12px;background:#f5f8fa;border:1px solid #e1e9ef;border-radius:11px
+}
+#orders .orders-filter-field{display:flex;flex:1 1 135px;min-width:120px;flex-direction:column;gap:5px}
+#orders .orders-filter-field label{font-size:10px;font-weight:800;color:#40596d}
+#orders .orders-filter-field input,#orders .orders-filter-field select{
+ width:100%;min-height:36px;padding:7px 9px;border:1px solid #d4dfe7;
+ border-radius:7px;background:#fff;color:#263d50;font-size:11px;outline:none
+}
+#orders .orders-filter-field input:focus,#orders .orders-filter-field select:focus{
+ border-color:#5486a8;box-shadow:0 0 0 2px rgba(84,134,168,.12)
+}
+#orders .orders-filterbar>.btn{min-height:35px;padding:7px 11px;border-radius:7px;font-size:10px;white-space:nowrap}
+#orders .atlas-order-color-legend{
+ display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap;padding:9px 11px;
+ margin:0 0 12px;background:#fbfcfd;border:1px solid #e7edf1;border-radius:9px
+}
+#orders .atlas-order-color-legend .atlas-legend-title{font-size:10px;font-weight:850;color:#29465d}
+#orders .atlas-order-color-legend .atlas-legend-item{font-size:10px;color:#53697a}
+#orders .tablewrap{max-width:100%;overflow-x:auto;border:1px solid #e0e8ee;border-radius:10px;overscroll-behavior-x:contain}
+#orders .tablewrap table{min-width:900px;width:100%;border-collapse:separate;border-spacing:0;background:#fff}
+#orders .tablewrap th{padding:10px 8px;background:#edf3f7;color:#29445b;border-bottom:1px solid #dce5ec;font-size:10px;font-weight:850;white-space:nowrap}
+#orders .tablewrap td{padding:8px;color:#30475a;border-bottom:1px solid #edf1f4;font-size:10px;vertical-align:middle;white-space:nowrap}
+#orders .tablewrap tbody tr:nth-child(even){background:#f9fbfc}
+#orders .tablewrap tbody tr:hover{background:#f0f6fa}
+#orders .tablewrap .btn{min-height:29px;padding:5px 8px;border-radius:7px;font-size:10px;white-space:nowrap}
+@media(max-width:700px){
+ #orders>.panel{padding:10px!important;border-radius:11px!important}
+ #orders>.panel>.head h3{font-size:14px}
+ #orders .orders-filterbar{padding:9px;gap:7px}
+ #orders .orders-filter-field{flex:1 1 calc(50% - 8px);min-width:0}
+ #orders .orders-filter-search{flex-basis:100%}
+ #orders .orders-filterbar>.btn{flex:1 1 auto;min-height:34px}
+ #orders .atlas-order-color-legend{gap:7px 10px;padding:8px}
+ #orders .tablewrap th,#orders .tablewrap td{padding:8px 7px;font-size:9px}
+}
+</style>
+
 </body></html>`);
 w.document.close();
 }
