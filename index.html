@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-71">
+<meta name="atlas-release" content="20261227-72">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -1917,6 +1917,32 @@ body{display:block!important}
   #orders #ordersBody tr.order-card{border-radius:8px 8px 0 0!important}
   #orders #ordersBody tr.order-card td:before{color:#58758b!important}
   #orders #ordersBody .atlas-load-list{padding:4px!important}
+}
+</style>
+
+<style id="atlas-load-cards-compact-v72">
+/* تصغير خفيف ومدروس لبطاقة الحمولات */
+#orders #ordersBody .atlas-load-list{padding:4px!important;border-radius:7px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-heading{min-height:31px!important;margin-bottom:5px!important;padding:3px 32px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-heading strong{font-size:13px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-check{width:29px!important;font-size:17px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-row{min-height:32px!important;gap:5px!important;padding:2px 4px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-seq{font-size:11px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-driver{font-size:11.5px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-vehicle{padding:2px 5px!important;font-size:10.5px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty,
+#orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty bdi{font-size:14px!important;min-width:48px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-print,
+#orders #ordersBody .atlas-load-list .atlas-load-edit,
+#orders #ordersBody .atlas-load-list .atlas-load-delete{flex-basis:22px!important;width:22px!important;height:23px!important;font-size:16px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-total{min-height:27px!important;padding:4px 2px!important;gap:7px!important}
+#orders #ordersBody .atlas-load-list .atlas-load-total>strong,
+#orders #ordersBody .atlas-load-list .atlas-load-total>strong bdi{font-size:17px!important}
+#orders #ordersBody .atlas-load-list .atlas-register-load{min-height:29px!important;margin-top:2px!important;padding:3px 7px!important;font-size:13px!important}
+@media(max-width:520px){
+ #orders #ordersBody .atlas-load-list .atlas-load-row{min-height:30px!important;gap:3px!important;padding:2px 3px!important}
+ #orders #ordersBody .atlas-load-list .atlas-load-driver{font-size:10.5px!important;min-width:46px!important}
+ #orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty{font-size:13px!important;min-width:44px!important}
 }
 </style>
 </head>
