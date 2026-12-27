@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-59">
+<meta name="atlas-release" content="20261227-60">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -8450,10 +8450,26 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
   document.body.classList.remove('atlas-session-checking');
   if (window.atlasMarkStartupReady) window.atlasMarkStartupReady();
   try {
-    const sessionRequest = supabaseClient.auth.getSession();
-    const sessionTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('استغرق استعادة الجلسة وقتاً أطول من المعتاد. تحقق من الاتصال ثم أعد المحاولة.')), 10000));
-    const { data: sessionData, error } = await Promise.race([sessionRequest, sessionTimeout]);
-    if (error) throw error;
+    // أعد محاولة قراءة الجلسة مرة واحدة عند تعثر التخزين المحلي أو قفل المصادقة مؤقتاً.
+    let sessionData = null;
+    let lastSessionError = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const sessionRequest = supabaseClient.auth.getSession();
+        const sessionTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('استغرقت قراءة الجلسة أكثر من 12 ثانية.')), 12000));
+        const sessionResult = await Promise.race([sessionRequest, sessionTimeout]);
+        if (sessionResult.error) throw sessionResult.error;
+        sessionData = sessionResult.data || null;
+        lastSessionError = null;
+        break;
+      } catch (sessionError) {
+        lastSessionError = sessionError;
+        const message = String(sessionError && sessionError.message || '');
+        if (/invalid refresh token|refresh token.*not found|session_not_found|jwt expired|invalid token/i.test(message) || attempt === 1) break;
+        await new Promise(resolve => setTimeout(resolve, 700));
+      }
+    }
+    if (lastSessionError) throw lastSessionError;
     if (sessionData && sessionData.session && sessionData.session.user) {
       await activateUserSession(sessionData.session.user);
     }
