@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-53">
+<meta name="atlas-release" content="20261227-54">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13166,4 +13166,34 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #suppliers .head .btn,#supplier_payments .head .btn{width:100%}
  #suppliers table,#supplier_payments table{min-width:650px}
 }
+
+/* ATLAS v54 — Workshop, maintenance and spare-parts presentation */
+@media screen{
+ #maintenance .panel,#spare_parts .panel,#workshop .panel{background:#fff;border:1px solid #d8e2ea;border-radius:14px;box-shadow:0 5px 18px rgba(19,43,65,.055);padding:14px}
+ #maintenance .head,#spare_parts .head,#workshop .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 13px;margin-bottom:13px;border-bottom:1px solid #e4ebf1}
+ #maintenance .head h3,#spare_parts .head h3,#workshop .head h3{margin:0;color:#173650;font-size:17px;font-weight:850;letter-spacing:.1px}
+ #maintenance .head .btn,#spare_parts .head .btn,#workshop .head .btn{min-height:40px;border-radius:9px;padding-inline:16px;font-weight:800}
+ #maintenance .tablewrap,#spare_parts .tablewrap,#workshop .tablewrap{width:100%;max-width:100%;overflow-x:auto;border:1px solid #dce5ed;border-radius:10px;background:#fff;overscroll-behavior-x:contain}
+ #maintenance table,#spare_parts table,#workshop table{width:100%;border-collapse:separate;border-spacing:0;min-width:760px}
+ #maintenance thead th,#spare_parts thead th,#workshop thead th{position:sticky;top:0;background:#eaf0f5;color:#203b54;font-size:12px;font-weight:850;white-space:nowrap;padding:11px 10px;border-bottom:1px solid #d7e1e9}
+ #maintenance tbody td,#spare_parts tbody td,#workshop tbody td{padding:10px;border-bottom:1px solid #e9eef2;color:#263b4d;vertical-align:middle;font-size:13px}
+ #maintenance tbody tr:nth-child(even),#spare_parts tbody tr:nth-child(even),#workshop tbody tr:nth-child(even){background:#f8fafc}
+ #maintenance tbody tr:hover,#spare_parts tbody tr:hover,#workshop tbody tr:hover{background:#f0f5f9}
+ #workshop .formgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px!important;padding:14px!important;margin:0 0 12px;background:#f5f8fb;border:1px solid #e1e9ef;border-radius:11px}
+ #workshop .field label{display:block;color:#29465f;font-size:12px;font-weight:800;margin-bottom:6px}
+ #workshop .field input,#workshop .field select{width:100%;min-height:42px;border:1px solid #cbd8e2;border-radius:8px;background:#fff;color:#1b3449;padding:8px 10px}
+ #workshop #workshopTotals{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:12px 0}
+ #workshop #workshopTotals .detail{border:1px solid #dce5ed;border-radius:10px;background:linear-gradient(180deg,#fff,#f7f9fb);padding:12px;color:#496176;font-size:12px}
+ #workshop #workshopTotals .detail strong{display:block;color:#173650;font-size:17px;font-weight:900;margin-top:6px}
+ #workshop> .panel>p{margin:12px 0;padding:10px 12px;background:#f5f8fb;border-inline-start:3px solid #b18a43;border-radius:7px;color:#586d7d;font-size:12px}
+}
+@media screen and (max-width:700px){
+ #maintenance .panel,#spare_parts .panel,#workshop .panel{padding:10px!important;border-radius:11px}
+ #maintenance .head,#spare_parts .head,#workshop .head{align-items:stretch}
+ #maintenance .head .btn,#spare_parts .head .btn,#workshop .head .btn{width:100%;min-height:42px}
+ #workshop .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px!important;padding:10px!important}
+ #workshop #workshopTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #maintenance table,#spare_parts table,#workshop table{min-width:700px}
+}
+@media screen and (max-width:380px){#workshop .formgrid{grid-template-columns:1fr}}
 </style>
