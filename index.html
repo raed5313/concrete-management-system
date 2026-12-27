@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="atlas-release" content="20261227-20">
+<meta name="atlas-release" content="20261227-21">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -4052,6 +4052,29 @@ function printAtlasCashAuditReport(){
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',check,{once:true});else check();
 })();
 </script>
+<style id="atlas-vip-20261227">
+/* هوية أطلس المؤسسية — الواجهة الداخلية فقط */
+@media screen {
+#mainApp {--vip-ink:#182d40;--vip-gold:#b68a50;--vip-line:#dce3e9;--vip-paper:#f4f6f8}
+#mainApp .side{background:linear-gradient(165deg,#172c40,#233e52)!important;color:#fff!important;border-inline-end:1px solid #b68a50!important}
+#mainApp .side .brand{border-bottom:1px solid rgba(211,175,118,.48);padding-bottom:12px}
+#mainApp .side .atlas-branch-caption{color:#e9c58e!important}
+#mainApp .side .user-info{border-top:1px solid rgba(255,255,255,.17);padding:10px}
+#mainApp #nav .atlas-role-group{background:rgba(255,255,255,.07)!important;color:#fff!important;border:1px solid rgba(220,190,146,.34)!important;border-radius:10px!important;min-height:40px;transition:background .15s}
+#mainApp #nav .atlas-role-group[aria-expanded="true"]{background:#334b5d!important;border-color:#d0a76e!important}
+#mainApp #nav .atlas-role-submenu{border-inline-start-color:#c79c61!important}
+#mainApp #nav .atlas-role-submenu button{border-radius:8px!important}
+#mainApp .main{background:var(--vip-paper)!important;color:var(--vip-ink)!important}
+#mainApp .main .card,#mainApp .main .tablewrap,#mainApp .main .panel{border:1px solid var(--vip-line)!important;border-radius:14px!important;box-shadow:0 3px 12px rgba(24,45,64,.055)!important}
+#mainApp .main .tablewrap{background:#fff!important}
+#mainApp .main table thead th{background:#233e52!important;color:#fff!important;border-color:#41576a!important}
+#mainApp .main table tbody tr:nth-child(even) td{background-color:#f5f7f9}
+#mainApp .main input:not([type=checkbox]):not([type=radio]),#mainApp .main select,#mainApp .main textarea{border-color:#cbd5df;border-radius:8px}
+#mainApp .main h2,#mainApp .main h3{color:var(--vip-ink)}
+@media (max-width:760px){#mainApp .main .card,#mainApp .main .tablewrap,#mainApp .main .panel{border-radius:10px!important}}
+@media (prefers-reduced-motion:reduce){#mainApp #nav .atlas-role-group{transition:none}}
+}
+</style>
 </body></html>');
  w.document.close();
 }
