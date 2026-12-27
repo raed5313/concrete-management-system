@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-44">
+<meta name="atlas-release" content="20261227-45">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -12954,4 +12954,36 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #mainApp .panel,#mainApp .stat{border-radius:10px!important}
 }
 
+</style>
+
+<style id="atlas-ui-consistency-v45">
+/* ATLAS v45 — unified screen interaction and readability layer */
+@media screen{
+ #mainApp .panel{min-width:0;}
+ #mainApp .panel>h3,#mainApp .panel>.head h3{letter-spacing:.05px;line-height:1.55;}
+ #mainApp .btn,#mainApp button:not(.atlas-icon-only-action){touch-action:manipulation;transition:background-color .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;}
+ #mainApp .btn:active,#mainApp #nav button:active{transform:translateY(1px);}
+ #mainApp .tablewrap{max-width:100%;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#9aaaba #edf1f4;}
+ #mainApp .tablewrap::-webkit-scrollbar{height:8px;width:8px;}
+ #mainApp .tablewrap::-webkit-scrollbar-track{background:#edf1f4;border-radius:8px;}
+ #mainApp .tablewrap::-webkit-scrollbar-thumb{background:#9aaaba;border:2px solid #edf1f4;border-radius:8px;}
+ #mainApp .formgrid{align-items:start;}
+ #mainApp .field{min-width:0;}
+ #mainApp .field input,#mainApp .field select,#mainApp .field textarea{min-height:40px;max-width:100%;}
+ #mainApp .modal{overscroll-behavior:contain;}
+ #mainApp .modal .panel{overscroll-behavior:contain;}
+ #mainApp .actions{row-gap:7px;}
+ #mainApp :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #b18a43!important;outline-offset:2px!important;}
+}
+@media screen and (max-width:760px){
+ #mainApp .formgrid,#mainApp .details{grid-template-columns:minmax(0,1fr)!important;}
+ #mainApp .formgrid>.full,#mainApp .details>.full{grid-column:1/-1!important;}
+ #mainApp .modal{align-items:start!important;padding:8px!important;}
+ #mainApp .modal .panel{width:100%!important;max-height:calc(100dvh - 16px)!important;border-radius:12px!important;}
+ #mainApp .tablewrap{border-radius:8px!important;}
+ #mainApp .actions{gap:5px!important;}
+}
+@media(prefers-reduced-motion:reduce){
+ #mainApp .btn,#mainApp button:not(.atlas-icon-only-action){transition:none!important;}
+}
 </style>
