@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-55">
+<meta name="atlas-release" content="20261227-56">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13219,3 +13219,54 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #employees table,#attendance table,#payroll table,#advances table,#bonuses table,#fines table{min-width:680px}
 }
 </style>
+
+<style id="atlas-v56-customer-accounts-premium">
+/* ATLAS v56 — customer, account and financial statement presentation */
+#customers .panel{padding:clamp(12px,2vw,20px);border-radius:16px;background:linear-gradient(145deg,rgba(20,43,67,.98),rgba(13,29,44,.98));border:1px solid rgba(201,164,92,.24);box-shadow:0 12px 30px rgba(0,0,0,.13)}
+#customers .head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(201,164,92,.2)}
+#customers .head h3,#accounts .panel>h3{margin:0;color:#f4e6c5;font-weight:900;letter-spacing:.1px}
+#customers .panel{overflow:hidden}
+#customers .panel>table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0 6px}
+#customers .panel>table thead th{padding:12px 10px;background:#1c3852;color:#e9d8b2;font-size:11px;font-weight:900;white-space:nowrap;border-top:1px solid rgba(201,164,92,.22);border-bottom:1px solid rgba(201,164,92,.22)}
+#customers .panel>table thead th:first-child{border-radius:0 9px 9px 0}
+#customers .panel>table thead th:last-child{border-radius:9px 0 0 9px}
+#customers .panel>table tbody tr{background:rgba(255,255,255,.035);transition:background .18s ease}
+#customers .panel>table tbody tr:hover{background:rgba(201,164,92,.09)}
+#customers .panel>table tbody td{padding:11px 9px;color:#e6edf4;border-bottom:1px solid rgba(255,255,255,.055);font-size:11px;vertical-align:middle;white-space:nowrap}
+#customers .panel>table tbody td:first-child{font-weight:900;color:#fff}
+#customers .panel>table tbody td:nth-child(4){color:#d9c18e;font-weight:800}
+#customers .panel>table tbody td:nth-child(5){color:#76d6ae;font-weight:800}
+#customers .panel>table tbody td:nth-child(6){color:#ffb1a8;font-weight:900}
+#customers .panel>table tbody td:last-child .actions{display:flex;gap:5px;flex-wrap:nowrap}
+#customers .panel>table tbody td:last-child .btn{min-height:30px;padding:5px 8px;border-radius:7px;font-size:10px;white-space:nowrap}
+#accounts .panel{padding:clamp(13px,2vw,20px);border-radius:16px;border:1px solid rgba(201,164,92,.24);background:linear-gradient(145deg,rgba(20,43,67,.98),rgba(13,29,44,.98))}
+#accounts .panel>h3{padding-bottom:13px;margin-bottom:14px;border-bottom:1px solid rgba(201,164,92,.2)}
+#accounts .details{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#accounts .detail{min-width:0;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:13px;border-radius:12px;background:linear-gradient(150deg,#1a344c,#12283b);border:1px solid rgba(201,164,92,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#accounts .detail strong{display:block;color:#e5c98d;font-size:clamp(15px,2vw,21px);font-weight:900;line-height:1.4;overflow-wrap:anywhere}
+#wallet #atlasWalletStatementSummary{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+#wallet #atlasWalletStatementSummary .detail{min-width:0;padding:12px;border-radius:11px;background:linear-gradient(145deg,#19354d,#11283b);border:1px solid rgba(201,164,92,.18)}
+#wallet #atlasWalletStatementSummary .detail strong{font-size:16px;font-weight:900;overflow-wrap:anywhere}
+#wallet #atlasLedgerRows tr:hover{background:rgba(201,164,92,.07)}
+#wallet #atlasLedgerRows td{padding:10px 8px;line-height:1.6}
+#wallet .tablewrap:has(#atlasLedgerRows){border:1px solid rgba(201,164,92,.2);border-radius:12px;background:rgba(7,18,28,.22)}
+@media(max-width:760px){
+ #customers .panel{padding:11px}
+ #customers .head{align-items:stretch}
+ #customers .head h3{font-size:14px}
+ #customers .head .btn{min-height:34px;padding:7px 10px;font-size:11px}
+ #customers .panel>table{min-width:760px}
+ #accounts .details{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #accounts .detail{min-height:78px;padding:10px}
+ #accounts .detail strong{font-size:16px}
+ #wallet #atlasWalletStatementSummary{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:360px){
+ #accounts .details{grid-template-columns:1fr 1fr}
+ #accounts .detail strong{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){
+ #customers .panel>table tbody tr{transition:none}
+}
+</style>
+
