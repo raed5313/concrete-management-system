@@ -8129,6 +8129,52 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
 }
 </style>
 
+
+<style id="atlas-customer-finance-v77">
+/* ATLAS v77 — customer balances, invoices and receipts */
+#customers>.panel,#invoices>.panel,#receipts>.panel,#expenses>.panel{
+ background:#fff!important;border:1px solid #dce5ec!important;border-radius:14px!important;
+ box-shadow:0 5px 18px rgba(25,48,68,.055)!important;color:#263d50
+}
+#customers>.panel>.head,#invoices>.panel>.head,#receipts>.panel>.head,#expenses>.panel>.head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:2px 2px 12px;margin-bottom:12px;border-bottom:1px solid #e6edf2
+}
+#customers>.panel>.head h3,#invoices>.panel>.head h3,#receipts>.panel>.head h3,#expenses>.panel>.head h3{
+ margin:0;color:#173650;font-size:15px;font-weight:850
+}
+#customers table,#invoices table,#receipts table,#expenses table{
+ display:block;width:100%;max-width:100%;min-width:0;overflow-x:auto;
+ border:1px solid #e0e8ee;border-radius:10px;border-collapse:separate;border-spacing:0;
+ background:#fff;overscroll-behavior-x:contain
+}
+#customers table thead,#customers table tbody,#invoices table thead,#invoices table tbody,
+#receipts table thead,#receipts table tbody,#expenses table thead,#expenses table tbody{min-width:700px}
+#customers th,#invoices th,#receipts th,#expenses th{
+ padding:10px 9px;background:#edf3f7;color:#29445b;border-bottom:1px solid #dce5ec;
+ font-size:11px;font-weight:850;white-space:nowrap
+}
+#customers td,#invoices td,#receipts td,#expenses td{
+ padding:9px;color:#30475a;border-bottom:1px solid #edf1f4;font-size:11px;vertical-align:middle;white-space:nowrap
+}
+#customers tbody tr:nth-child(even),#invoices tbody tr:nth-child(even),
+#receipts tbody tr:nth-child(even),#expenses tbody tr:nth-child(even){background:#f9fbfc}
+#customers tbody tr:hover,#invoices tbody tr:hover,#receipts tbody tr:hover,
+#expenses tbody tr:hover{background:#f0f6fa}
+#customers td:nth-child(1),#invoices td:nth-child(2),#receipts td:nth-child(2){font-weight:800;color:#173d59}
+#customers td:nth-child(6),#invoices td:nth-child(6){font-weight:900;color:#a33c35}
+#receipts tfoot td{background:#f7fafc;border-top:1px solid #e0e8ee}
+#customers .btn,#invoices .btn,#receipts .btn,#expenses .btn{
+ min-height:30px;padding:6px 9px;border-radius:7px;font-size:10px;white-space:nowrap
+}
+@media(max-width:700px){
+ #customers>.panel,#invoices>.panel,#receipts>.panel,#expenses>.panel{padding:10px!important;border-radius:11px!important}
+ #customers>.panel>.head h3,#invoices>.panel>.head h3,#receipts>.panel>.head h3,#expenses>.panel>.head h3{font-size:14px}
+ #customers th,#invoices th,#receipts th,#expenses th{padding:9px 7px;font-size:10px}
+ #customers td,#invoices td,#receipts td,#expenses td{padding:8px 7px;font-size:10px}
+}
+</style>
+
 </body></html>`);
 w.document.close();
 }
