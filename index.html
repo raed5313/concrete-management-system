@@ -1679,10 +1679,28 @@ body{display:block!important}
 </style>
 
 </head>
-<body class="atlas-session-checking">
-<div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
+<body>
+<div hidden id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
 
 
+<script id="atlas-startup-recovery">
+(function(){
+  var ready=false;
+  window.atlasMarkStartupReady=function(){ready=true;};
+  function release(){
+    document.body.classList.remove('atlas-session-checking');
+    var overlay=document.getElementById('atlas-session-startup');
+    if(overlay) overlay.remove();
+  }
+  release();
+  setTimeout(function(){
+    if(ready) return;
+    release();
+    var msg=document.getElementById('loginError');
+    if(msg && !msg.textContent) msg.textContent='تعذر إكمال تحميل النظام. تحقق من الإنترنت ثم أعد فتح الصفحة.';
+  },12000);
+})();
+</script>
 <!-- شاشة تسجيل الدخول — هوية أطلس -->
 <div id="loginScreen" class="atlas-login">
   <div class="atlas-login-visual" aria-hidden="true">
@@ -8299,7 +8317,8 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
    لا يتم تسجيل الخروج عند التحديث، والخروج يتم فقط من زر تسجيل الخروج. */
 (async function restoreSadaSession(){
   // أخفِ شاشة الدخول أثناء فحص الجلسة المحفوظة لمنع ظهورها لحظة تحديث الصفحة.
-  document.body.classList.add('atlas-session-checking');
+  document.body.classList.remove('atlas-session-checking');
+  if (window.atlasMarkStartupReady) window.atlasMarkStartupReady();
   try {
     const sessionRequest = supabaseClient.auth.getSession();
     const sessionTimeout = new Promise((_, reject) => setTimeout(() => reject(new Error('استغرق استعادة الجلسة وقتاً أطول من المعتاد. تحقق من الاتصال ثم أعد المحاولة.')), 10000));
