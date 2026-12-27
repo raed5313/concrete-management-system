@@ -13614,4 +13614,24 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #inventory tbody td,#fuel tbody td,#purchases tbody td,#spare_parts tbody td,#workshop tbody td{padding:8px 7px;font-size:10px}
 }
 </style>
+
+<style id="atlas-fleet-directory-v75">
+/* ATLAS v75 — driver and fleet registers */
+#drivers>.panel,#vehicles>.panel{background:#fff;border:1px solid #dce5ec;border-radius:14px;box-shadow:0 5px 18px rgba(25,48,68,.055);color:#263d50}
+#drivers>.panel>.head,#vehicles>.panel>.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 2px 12px;margin-bottom:12px;border-bottom:1px solid #e6edf2}
+#drivers>.panel>.head h3,#vehicles>.panel>.head h3{margin:0;color:#173650;font-size:16px;font-weight:850}
+#drivers table,#vehicles table{display:block;width:100%;max-width:100%;min-width:560px;overflow-x:auto;border-collapse:separate;border-spacing:0;border:1px solid #e1e8ee;border-radius:10px;background:#fff;overscroll-behavior-x:contain}
+#drivers table tr:first-child,#vehicles table tr:first-child{background:#edf3f7}
+#drivers table tr:first-child td,#vehicles table tr:first-child td{color:#29445b;font-weight:850;background:#edf3f7;border-bottom:1px solid #dce5ec}
+#drivers table td,#vehicles table td{padding:10px 9px;color:#30475a;border-bottom:1px solid #edf1f4;font-size:12px;vertical-align:middle;white-space:nowrap}
+#drivers table tr:nth-child(even):not(:first-child),#vehicles table tr:nth-child(even):not(:first-child){background:#f9fbfc}
+#drivers table tr:hover:not(:first-child),#vehicles table tr:hover:not(:first-child){background:#f0f6fa}
+#drivers table .btn,#vehicles table .btn{min-height:30px;padding:6px 9px;border-radius:7px;font-size:10px;white-space:nowrap}
+@media(max-width:700px){
+ #drivers>.panel,#vehicles>.panel{padding:10px!important;border-radius:11px}
+ #drivers>.panel>.head h3,#vehicles>.panel>.head h3{font-size:14px}
+ #drivers>.panel>.head .btn,#vehicles>.panel>.head .btn{min-height:36px;padding:7px 10px;font-size:11px}
+ #drivers table td,#vehicles table td{padding:8px 7px;font-size:10px}
+}
+</style>
 </body></html>
