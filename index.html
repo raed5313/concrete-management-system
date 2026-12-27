@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-26">
+<meta name="atlas-release" content="20261227-27">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3200,8 +3200,14 @@ data.mixes = mixesResult.data || [];
     if(status==='SUBSCRIBED'){
       console.info('ATLAS realtime connected:',ATLAS_BRANCH_ID);
       if(navigator.onLine) scheduleAtlasRealtimeSync();
-    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'){
+    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
       console.warn('ATLAS realtime connection:',status,error||'');
+      // استعادة قراءة البيانات بعد انقطاع قناة Realtime؛ Supabase يتولى إعادة اتصال القناة.
+      if(window.atlasRealtimeRecoveryTimer) clearTimeout(window.atlasRealtimeRecoveryTimer);
+      window.atlasRealtimeRecoveryTimer=setTimeout(()=>{
+        window.atlasRealtimeRecoveryTimer=null;
+        if(document.visibilityState==='visible'&&navigator.onLine) syncCloudData();
+      },2000);
     }
   });
 }
