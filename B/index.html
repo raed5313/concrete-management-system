@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-51">
+<meta name="atlas-release" content="20261227-52">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13127,5 +13127,23 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #inventory #atlasInventorySummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
  #inventory #atlasInventorySummary .detail{padding:9px;font-size:12px}
  #inventory #atlasInventorySummary .detail strong{font-size:19px}
+}
+</style>
+
+<style id="atlas-fuel-v52">
+@media screen{
+ #fuel #atlasFuelTotals .detail{background:#fff;border:1px solid #d6e0e8;border-radius:10px;padding:14px;color:#30475e}
+ #fuel #atlasFuelTotals .detail strong{display:block;font-size:clamp(20px,2.5vw,27px);font-variant-numeric:tabular-nums;color:#18354e}
+ #fuel #atlasFuelTotals .detail:nth-child(1){border-top:3px solid #25835d}
+ #fuel #atlasFuelTotals .detail:nth-child(2){border-top:3px solid #b45349}
+ #fuel #atlasFuelTotals .detail:nth-child(3){border-top:3px solid #b18a43}
+ #fuel .panel:has(#fuelInQty),#fuel .panel:has(#fuelOutQty){border-radius:12px}
+ #fuel .formgrid input,#fuel .formgrid select,#fuel .formgrid textarea{background:#fff;color:#182e44;border:1px solid #c7d4df;border-radius:8px;min-height:40px;box-sizing:border-box}
+ #fuel .formgrid .field{min-width:0}
+}
+@media screen and (max-width:600px){
+ #fuel #atlasFuelTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #fuel #atlasFuelTotals .detail{padding:8px;font-size:11px}
+ #fuel #atlasFuelTotals .detail strong{font-size:16px}
 }
 </style>
