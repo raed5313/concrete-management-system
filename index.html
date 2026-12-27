@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-52">
+<meta name="atlas-release" content="20261227-53">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13136,5 +13136,25 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #fuel #atlasFuelTotals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
  #fuel #atlasFuelTotals .detail{padding:8px;font-size:11px}
  #fuel #atlasFuelTotals .detail strong{font-size:16px}
+}
+</style>
+
+<style id="atlas-suppliers-v53">
+@media screen{
+ #suppliers .panel,#supplier_payments .panel{border:1px solid #d6e0e8;border-radius:13px}
+ #suppliers .head,#supplier_payments .head{gap:10px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e4eaf0;margin-bottom:12px}
+ #suppliers .head h3,#supplier_payments .head h3{color:#18354e;font-weight:850}
+ #suppliers .head .btn,#supplier_payments .head .btn{min-height:39px;border-radius:8px}
+ #suppliers .tablewrap,#supplier_payments .tablewrap{border:1px solid #dce5ed;border-radius:9px;overflow-x:auto;max-width:100%;overscroll-behavior-x:contain}
+ #suppliers table,#supplier_payments table{min-width:680px;width:100%;border-collapse:separate;border-spacing:0}
+ #suppliers thead th,#supplier_payments thead th{background:#eaf0f5;color:#233d56;font-weight:800;white-space:nowrap}
+ #suppliers tbody td,#supplier_payments tbody td{border-bottom:1px solid #e8edf1;vertical-align:middle}
+ #suppliers tbody tr:nth-child(even),#supplier_payments tbody tr:nth-child(even){background:#f8fafc}
+ #supplier_payments> .panel>p{padding:9px 12px;background:#f3f6f9;border-inline-start:3px solid #b18a43;border-radius:6px;line-height:1.8}
+}
+@media screen and (max-width:600px){
+ #suppliers .panel,#supplier_payments .panel{padding:10px!important}
+ #suppliers .head .btn,#supplier_payments .head .btn{width:100%}
+ #suppliers table,#supplier_payments table{min-width:650px}
 }
 </style>
