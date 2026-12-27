@@ -9420,7 +9420,7 @@ async function exportFile(k,t,only,provided,nameOverride){
  await load(k);let l=await logo(),rows=provided||data(t,only),name=nameOverride||title(t);if(!rows.length)throw Error('لا توجد بيانات');
  let count=Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.span,0)));
  if(k==='excel'){
-  let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true,zoomScale:80}],pageSetup:{paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.25,right:.25,top:.3,bottom:.3,header:.15,footer:.15}}});
+  let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true,zoomScale:80}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.25,right:.25,top:.3,bottom:.3,header:.15,footer:.15}}});
   
   const numericCols=new Set();
   rows.forEach(r=>{let col=1;r.forEach(c=>{if(!c.head&&c.span===1&&numeric(c.v))numericCols.add(col);col+=c.span})});
@@ -9442,7 +9442,7 @@ async function exportFile(k,t,only,provided,nameOverride){
   const children=[new d.Paragraph({alignment:d.AlignmentType.CENTER,spacing:{before:0,after:30},children:[img(l.normal,85,Math.min(42,85/l.ratio))]}),p(company,26,true),p(address,19),p(phones,18),p(name,22,true,'187B50'),p('التاريخ: '+date(),16)];
   let tableRows=rows.map((r,i)=>new d.TableRow({tableHeader:i===0&&r.some(c=>c.head),children:r.map(c=>new d.TableCell({columnSpan:c.span,noWrap:!c.head&&numeric(c.v),shading:{fill:c.head?'187B50':i%2?'F0F6F3':'FFFFFF'},margins:{top:45,bottom:45,left:90,right:90},children:[p(c.v,16,c.head,c.head?'FFFFFF':'17324D')]}))}));
   children.push(new d.Table({rows:tableRows,visuallyRightToLeft:true,layout:d.TableLayoutType.AUTOFIT,alignment:d.AlignmentType.CENTER,width:{size:Math.min(100,Math.max(55,count*13)),type:d.WidthType.PERCENTAGE}}));
-  let doc=new d.Document({sections:[{properties:{page:{size:{width:16838,height:11906,orientation:d.PageOrientation.LANDSCAPE},margin:{top:420,bottom:420,left:420,right:420}}},headers:{default:header},footers:{default:new d.Footer({children:[p('أطلس للكونكريت',18)]})},children}]});
+  let doc=new d.Document({sections:[{properties:{page:{size:{width:11906,height:16838,orientation:d.PageOrientation.PORTRAIT},margin:{top:420,bottom:420,left:420,right:420}}},headers:{default:header},footers:{default:new d.Footer({children:[p('أطلس للكونكريت',18)]})},children}]});
   save(await d.Packer.toBlob(doc),'ATLAS-'+date().replaceAll('/','-')+'.docx');
  }
 }
