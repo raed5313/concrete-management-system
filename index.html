@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-33">
+<meta name="atlas-release" content="20261227-34">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12635,4 +12635,27 @@ body.atlas-role-manager .main > header.top{display:none!important}
 #mainApp #nav .atlas-role-submenu{padding:3px 8px 5px 0;border-inline-start:2px solid #c77c45;margin:0 8px 5px 0}
 #mainApp #nav .atlas-role-submenu[hidden]{display:none!important}
 #mainApp #nav .atlas-role-submenu button{font-size:12px!important;min-height:34px!important;padding:6px 10px!important;margin:2px 0!important}
+</style>
+
+<style id="atlas-role-menu-accessibility-v34">
+/* تحسين لمس قوائم المدير والمحاسب وإظهار التركيز بلوحة المفاتيح */
+#mainApp #nav .atlas-role-group{
+ min-height:44px!important;
+ touch-action:manipulation;
+}
+#mainApp #nav .atlas-role-submenu button{
+ min-height:42px!important;
+ touch-action:manipulation;
+}
+#mainApp #nav .atlas-role-group:focus-visible,
+#mainApp #nav .atlas-role-submenu button:focus-visible{
+ outline:3px solid #e2b85f!important;
+ outline-offset:2px!important;
+ position:relative;
+ z-index:1;
+}
+@media(prefers-reduced-motion:reduce){
+ #mainApp #nav .atlas-role-group,
+ #mainApp #nav .atlas-role-submenu button{scroll-behavior:auto!important;transition:none!important}
+}
 </style>
