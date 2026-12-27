@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-64">
+<meta name="atlas-release" content="20261227-65">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -1693,6 +1693,56 @@ body{display:block!important}
 @media print{
  #mainApp aside.side{display:none!important}
  #mainApp .main{width:100%!important;max-width:100%!important;margin:0!important}
+}
+</style>
+
+
+<style id="atlas-official-sidebar-v65">
+/* الهوية الرسمية: شريط جانبي كحلي هادئ مع تمييز ذهبي، دون توهج أو تدرجات لامعة */
+@media screen {
+  #mainApp aside.side,.app .side{
+    background:#142b43!important;
+    color:#f4f7fb!important;
+    border-left:1px solid #29445e!important;
+    box-shadow:none!important;
+  }
+  #mainApp aside.side .brand,.app .side .brand{
+    background:#fff!important;color:#18324a!important;
+    border:1px solid #dce5ed!important;box-shadow:none!important;
+  }
+  #mainApp aside.side .user-info,.app .side .user-info{
+    background:#1b3854!important;color:#edf4fa!important;
+    border:1px solid #35536d!important;box-shadow:none!important;
+  }
+  #mainApp aside.side .user-info span{color:#f0cf7a!important}
+  #mainApp aside.side nav#nav>button,
+  #mainApp aside.side nav#nav>a,
+  .app .side .nav button{
+    background:#1b3854!important;color:#edf3f8!important;
+    border:1px solid #35536d!important;border-radius:8px!important;
+    box-shadow:none!important;text-shadow:none!important;
+    font-size:13.5px!important;font-weight:600!important;
+  }
+  #mainApp aside.side nav#nav>button:hover,
+  #mainApp aside.side nav#nav>a:hover,
+  .app .side .nav button:hover{
+    background:#254764!important;border-color:#66839a!important;
+    box-shadow:none!important;transform:none!important;
+  }
+  #mainApp aside.side nav#nav>button.active,
+  #mainApp aside.side nav#nav>a.active,
+  .app .side .nav button.active{
+    background:#f6edda!important;color:#263b50!important;
+    border:1px solid #d8b96c!important;
+    box-shadow:inset -3px 0 0 #b58a32!important;font-weight:800!important;
+  }
+  #mainApp aside.side .side-logout-footer,
+  .app .side .side-logout-footer{background:#142b43!important}
+  #mainApp aside.side .side-logout-footer button,
+  .app .side .side-logout-footer button{
+    background:#fff1f1!important;color:#963a45!important;
+    border:1px solid #e4bfc3!important;box-shadow:none!important;
+  }
 }
 </style>
 
