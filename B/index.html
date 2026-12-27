@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-35">
+<meta name="atlas-release" content="20261227-36">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1799,6 +1799,7 @@ body{display:block!important}
 <div class="atlas-quickbar" id="atlasQuickbar" aria-label="شريط أدوات أطلس">
  <div class="atlas-quickbar-hint">اضغط ★ لحفظ الصفحة كاختصار</div>
  <span class="atlas-live-status is-waiting" id="atlasLiveStatus" role="status" aria-live="polite"><i></i><span>جارٍ الاتصال</span></span>
+ <span class="atlas-sync-freshness" id="atlasSyncFreshness" role="status">بانتظار أول مزامنة</span>
  <button type="button" class="atlas-quick-btn" id="atlasFavoriteBtn" title="حفظ الصفحة" aria-label="حفظ الصفحة">☆</button>
  <button type="button" class="atlas-quick-btn" id="atlasPaletteBtn" title="تغيير ألوان النظام" aria-label="تغيير ألوان النظام" aria-haspopup="dialog">🎨</button>
  <button type="button" class="atlas-quick-btn" id="atlasHomeBtn" title="الرئيسية" aria-label="الرئيسية">⌂</button>
@@ -2917,6 +2918,24 @@ async function initSystem(){
   let sadaSyncRunning = false;
   let sadaSyncPending = false;
 
+  window.atlasSetSyncFreshness = function(state){
+    const node=document.getElementById('atlasSyncFreshness');
+    if(!node)return;
+    node.classList.remove('is-ok','is-failed','is-pending');
+    node.classList.add(state==='ok'?'is-ok':state==='failed'?'is-failed':'is-pending');
+    if(state==='ok'){
+      const time=new Date().toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true});
+      node.textContent='آخر مزامنة ناجحة: '+time;
+      node.title='آخر قراءة ناجحة لجميع بيانات أطلس السحابية';
+    }else if(state==='failed'){
+      node.textContent='تعذر إكمال المزامنة';
+      node.title='تحقق من الاتصال وحاول مجدداً';
+    }else{
+      node.textContent='جارٍ تحديث البيانات';
+      node.title='تتم قراءة بيانات النظام من قاعدة البيانات';
+    }
+  };
+
   async function syncCloudData(){
     if (sadaSyncRunning) { sadaSyncPending = true; return; }
     sadaSyncRunning = true;
@@ -3097,8 +3116,10 @@ data.mixes = mixesResult.data || [];
       data.inventory = [...legacyInventory, ...(data.inventory_items||[])];
       render();
       saveAtlasUiCache();
+      if(typeof window.atlasSetSyncFreshness==='function') window.atlasSetSyncFreshness('ok');
 
     } catch(err) {
+      if(typeof window.atlasSetSyncFreshness==='function') window.atlasSetSyncFreshness('failed');
       console.error('Supabase sync:', err);
       const cloudTableNames = {"concrete_orders":"أوامر التجهيز","loads":"الحمولات","customers":"العملاء","drivers":"السائقون","vehicles":"الآليات","concrete_mix_recipes":"الخلطات","wallet_accounts":"الحسابات","wallet_transactions":"حركات الحسابات","company_app_data":"البيانات المركزية","company_operational_records":"السجلات التشغيلية","audit_logs":"سجل المتابعة"};
       const detail = String(err && err.message || err || 'خطأ غير معروف');
@@ -12667,4 +12688,12 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #mainApp #nav .atlas-role-group,
  #mainApp #nav .atlas-role-submenu button{scroll-behavior:auto!important;transition:none!important}
 }
+</style>
+
+<style id="atlas-sync-freshness-v36">
+.atlas-sync-freshness{display:inline-flex;align-items:center;min-height:28px;padding:4px 9px;border:1px solid #52616d;border-radius:8px;font-size:10px;font-weight:700;color:#d4dde5;background:rgba(20,30,40,.82);white-space:nowrap}
+.atlas-sync-freshness.is-ok{border-color:#23865a;color:#8ce0b3}
+.atlas-sync-freshness.is-failed{border-color:#b84c4c;color:#ffaaaa}
+.atlas-sync-freshness.is-pending{border-color:#a77b32;color:#f4d18a}
+@media(max-width:560px){.atlas-sync-freshness{font-size:9px;padding:3px 6px;min-height:25px}}
 </style>
