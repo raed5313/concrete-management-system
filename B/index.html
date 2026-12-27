@@ -3270,6 +3270,27 @@ if(isPlant){
  return;
 }
 $('mainApp').classList.remove('atlas-plant-role');
+if(currentRole==='manager'||currentRole==='accountant'){
+ const groups=[
+ ['أوامر التجهيز والعمليات',['orders','plants','mixes','concrete_returns','reports']],
+ ['الصندوق والحسابات',['wallet','accounts','invoices','receipts','vouchers','expenses']],
+ ['العملاء',['customers']],
+ ['الموظفون والرواتب',['employees','attendance','payroll','advances','bonuses','fines']],
+ ['الآليات والنقل',['drivers','vehicles','fuel']],
+ ['المخزن والمشتريات',['inventory','purchases','suppliers','supplier_payments','spare_parts']],
+ ['الصيانة والورشة',['maintenance','workshop']],
+ ['المتابعة والجرد',['audit','monthly_audit']],
+ ['الإعدادات',['settings']]
+ ];
+ const items=new Map(menuList);
+ let html=items.has('dashboard')?'<button data-page="dashboard">الرئيسية</button>':'';
+ for(const [label,keys] of groups){
+  const allowed=keys.filter(k=>items.has(k));if(!allowed.length)continue;
+  html+=`<button type="button" class="atlas-role-group" data-nav-group="grp-${keys[0]}" aria-expanded="false"><span>${label}</span><span>⌄</span></button><div class="atlas-role-submenu" data-nav-submenu="grp-${keys[0]}" hidden>${allowed.map(k=>`<button data-page="${k}">${items.get(k)}</button>`).join('')}</div>`;
+ }
+ nav.innerHTML=html;
+ return;
+}
 nav.innerHTML = menuList.map(([k,v],i)=>
 `<button data-page="${k}" class="${i===0?'active':''}">${v}</button>`
 ).join('');
@@ -3312,6 +3333,13 @@ $('pageTitle').textContent = foundItem ? String(foundItem[1] || '').replace(/^[^
 document.querySelectorAll('[data-page]').forEach(b=>
 b.classList.toggle('active', b.dataset.page===p)
 );
+const activeNav=$('nav').querySelector('[data-page="'+p+'"]');
+const activeSub=activeNav?.closest('.atlas-role-submenu');
+if(activeSub){
+ activeSub.hidden=false;
+ const groupBtn=activeSub.previousElementSibling;
+ if(groupBtn)groupBtn.setAttribute('aria-expanded','true');
+}
 render();
 if(location.hash !== '#'+p) history.replaceState(null,'','#'+p);
 try { if(currentUserId) localStorage.setItem(atlasLastPageKey(), p); } catch(e) {}
@@ -12488,3 +12516,10 @@ body.atlas-role-manager .main > header.top{display:none!important}
 
 
 
+
+<style id="atlas-role-group-menu">
+#mainApp #nav .atlas-role-group{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #64748b;border-radius:8px;margin:4px 0;padding:9px 10px;font-weight:700}
+#mainApp #nav .atlas-role-submenu{padding:3px 8px 5px 0;border-inline-start:2px solid #c77c45;margin:0 8px 5px 0}
+#mainApp #nav .atlas-role-submenu[hidden]{display:none!important}
+#mainApp #nav .atlas-role-submenu button{font-size:12px!important;min-height:34px!important;padding:6px 10px!important;margin:2px 0!important}
+</style>
