@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-34">
+<meta name="atlas-release" content="20261227-35">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3352,7 +3352,7 @@ if(currentRole==='manager'||currentRole==='accountant'){
  let html=items.has('dashboard')?'<button data-page="dashboard">الرئيسية</button>':'';
  for(const [label,keys] of groups){
   const allowed=keys.filter(k=>items.has(k));if(!allowed.length)continue;
-  html+=`<button type="button" class="atlas-role-group" data-nav-group="grp-${keys[0]}" aria-expanded="false" aria-controls="atlas-submenu-${keys[0]}"><span class="atlas-role-group-label">${label}</span><span class="atlas-role-group-count" aria-label="${allowed.length} أقسام">${allowed.length}</span><span class="atlas-role-group-arrow" aria-hidden="true">⌄</span></button><div class="atlas-role-submenu" id="atlas-submenu-${keys[0]}" data-nav-submenu="grp-${keys[0]}" hidden>${allowed.map(k=>`<button data-page="${k}">${items.get(k)}</button>`).join('')}</div>`;
+  html+=`<button type="button" class="atlas-role-group" data-nav-group="grp-${keys[0]}" aria-expanded="false" aria-controls="atlas-submenu-${keys[0]}"><span class="atlas-role-group-label">${label}</span><span class="atlas-role-group-count" aria-label="${allowed.length} أقسام">${allowed.length}</span><span class="atlas-role-group-arrow" aria-hidden="true">⌄</span></button><div class="atlas-role-submenu" id="atlas-submenu-${keys[0]}" data-nav-submenu="grp-${keys[0]}" role="group" aria-label="${label}" hidden>${allowed.map(k=>`<button data-page="${k}">${items.get(k)}</button>`).join('')}</div>`;
  }
  nav.innerHTML=html;
  return;
