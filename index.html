@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-47">
+<meta name="atlas-release" content="20261227-48">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13050,5 +13050,23 @@ body.atlas-role-manager .main > header.top{display:none!important}
 @media screen and (max-width:600px){
  #orders #ordersBody .atlas-load-list{padding:5px!important}
  #orders #ordersBody .atlas-load-row{min-height:32px!important}
+}
+</style>
+
+<style id="atlas-orders-filter-v48">
+@media screen {
+ #orders .orders-filterbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;padding:14px;background:#f3f6f9;border:1px solid #d6e0e8;border-radius:12px;margin-block:12px}
+ #orders .orders-filter-field{display:flex;flex-direction:column;gap:5px;flex:1 1 135px;min-width:0}
+ #orders .orders-filter-field label{font-size:12px;font-weight:700;color:#30475e}
+ #orders .orders-filter-search{flex:2 1 220px}
+ #orders .orders-filter-field input,#orders .orders-filter-field select{background:#fff;color:#182e44;border:1px solid #c7d4df;border-radius:8px;min-height:40px;width:100%;box-sizing:border-box}
+ #orders .orders-filterbar>.btn{min-height:40px;border-radius:8px}
+ #orders .atlas-order-color-legend{display:flex;flex-wrap:wrap;align-items:center;gap:7px 14px;padding:8px 4px}
+ #orders .atlas-legend-item{display:inline-flex;align-items:center;gap:5px;font-size:12px}
+}
+@media screen and (max-width:600px){
+ #orders .orders-filterbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
+ #orders .orders-filter-search{grid-column:1/-1}
+ #orders .orders-filterbar>.btn{min-width:0;padding-inline:8px}
 }
 </style>
