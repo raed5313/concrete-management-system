@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-65">
+<meta name="atlas-release" content="20261227-66">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -1743,6 +1743,90 @@ body{display:block!important}
   .app .side .side-logout-footer button{
     background:#fff1f1!important;color:#963a45!important;
     border:1px solid #e4bfc3!important;box-shadow:none!important;
+  }
+}
+</style>
+
+
+<style id="atlas-financial-light-consistency-v66">
+/* v66 — توحيد السجلات المالية مع الهوية الفاتحة، مع إبقاء ألوان أنواع الحركات */
+@media screen {
+  #customers .panel,
+  #accounts .panel,
+  #invoices .panel,
+  #receipts .panel {
+    background:#fff!important;
+    color:#203448!important;
+    border:1px solid #dce5ed!important;
+    border-radius:13px!important;
+    box-shadow:0 2px 8px rgba(25,48,68,.055)!important;
+  }
+  #customers .head,
+  #invoices .head,
+  #receipts .head,
+  #accounts .panel>h3 {
+    border-bottom:1px solid #e7edf2!important;
+  }
+  #customers .head h3,
+  #invoices .head h3,
+  #receipts .head h3,
+  #accounts .panel>h3 {
+    color:#203b54!important;
+  }
+  #customers .panel>table thead th,
+  #invoices .panel>table thead th,
+  #receipts .panel>table thead th {
+    background:#edf3f7!important;color:#29465f!important;
+    border-color:#dce5ed!important;
+  }
+  #customers .panel>table tbody tr,
+  #invoices .panel>table tbody tr,
+  #receipts .panel>table tbody tr {
+    background:#fff!important;
+  }
+  #customers .panel>table tbody tr:nth-child(even),
+  #invoices .panel>table tbody tr:nth-child(even),
+  #receipts .panel>table tbody tr:nth-child(even) {
+    background:#f8fafc!important;
+  }
+  #customers .panel>table tbody tr:hover,
+  #invoices .panel>table tbody tr:hover,
+  #receipts .panel>table tbody tr:hover {
+    background:#f0f5f8!important;
+  }
+  #customers .panel>table tbody td,
+  #invoices .panel>table tbody td,
+  #receipts .panel>table tbody td {
+    color:#34495b!important;border-bottom:1px solid #e8eef2!important;
+  }
+  #customers .panel>table tbody td:first-child,
+  #invoices .panel>table tbody td:first-child,
+  #receipts .panel>table tbody td:first-child {
+    color:#203b54!important;font-weight:850!important;
+  }
+  #customers .panel>table tbody td:nth-child(4),
+  #invoices .panel>table tbody td:nth-child(4),
+  #receipts .panel>table tbody td:nth-child(4) {
+    color:#9a742d!important;font-weight:850!important;
+  }
+  #customers .panel>table tbody td:nth-child(5){color:#16805c!important}
+  #customers .panel>table tbody td:nth-child(6){color:#bd4852!important}
+  #accounts .detail,
+  #wallet #atlasWalletStatementSummary .detail {
+    background:#f5f8fa!important;color:#294258!important;
+    border:1px solid #e0e8ee!important;box-shadow:none!important;
+  }
+  #accounts .detail strong,
+  #wallet #atlasWalletStatementSummary .detail strong {
+    color:#9a742d!important;
+  }
+  #wallet .tablewrap:has(#atlasLedgerRows) {
+    background:#fff!important;border:1px solid #dce5ed!important;
+  }
+  #wallet #atlasLedgerRows td{color:#34495b!important}
+  #receipts #atlasUnlinkedReceiptsSummary{
+    background:#fff8e9!important;color:#75571e!important;
+    border:1px solid #ead9b2!important;
   }
 }
 </style>
