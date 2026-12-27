@@ -19,16 +19,17 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-43">
+<meta name="atlas-release" content="20261227-44">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#090d12">
+<meta name="theme-color" content="#142b43">
+<meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ATLAS">
 <link id="atlasRoleManifest" rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/atlas.svg">
 <link id="atlasAppleTouchIcon" rel="apple-touch-icon" href="./icons/atlas-manager-192.png">
-<title>أطلس للكونكريت | نظام إدارة الخرسانة الجاهزة</title>
+<title>نظام أطلس الرسمي للإدارة والتشغيل | أطلس للكونكريت</title>
 <style>
 :root{--bg:#090d12;--p:#111a22;--line:#29404d;--cyan:#42d8e8;--gold:#e4b84f;--muted:#93a7b3;--white:#f3f7fa}
 *{box-sizing:border-box}
@@ -1762,7 +1763,7 @@ body{display:block!important}
         <div><div class="atlas-login-name">ATLAS</div><div class="atlas-login-ar">أطلس للكونكريت الجاهز</div></div>
       </div>
       <div class="atlas-login-rule"></div>
-      <div class="atlas-login-subtitle"><span>◈</span> نظام إدارة الكونكريت الجاهز</div>
+      <div class="atlas-login-subtitle"><span>◈</span> منظومة الإدارة والتشغيل — أطلس للكونكريت</div>
       <h2 id="roleEntryTitle">تسجيل الدخول إلى نظام أطلس</h2>
       <p id="roleEntryHint" class="muted atlas-login-hint">أدخل بيانات حسابك للدخول إلى النظام، وستظهر لك الصفحات حسب صلاحياتك.</p>
       <form id="loginForm" onsubmit="handleLogin(event)">
@@ -1771,7 +1772,7 @@ body{display:block!important}
         <button type="submit">تسجيل الدخول <span>←</span></button>
         <div id="loginError" class="login-error" role="alert" aria-live="assertive" aria-atomic="true"></div>
       </form>
-      <div class="atlas-login-footer"><span>أطلس للكونكريت — ATLAS</span><span id="roleEntryFooter">النظام الرئيسي — ATLAS</span></div>
+      <div class="atlas-login-footer"><span>أطلس للكونكريت — ATLAS</span><span id="roleEntryFooter">نظام الإدارة والتشغيل</span></div>
     </div>
   </div>
 </div>
@@ -12862,4 +12863,95 @@ body.atlas-role-manager .main > header.top{display:none!important}
 @media(max-width:760px){#mainApp #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#mainApp #dashboard .stats>.stat{min-height:88px!important;padding:12px 11px!important;font-size:12px!important}#mainApp #dashboard .stats>.stat strong{font-size:23px!important}#mainApp #dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#mainApp #dashboard .atlas-executive-card{padding:11px 10px!important}#mainApp #dashboard .atlas-executive-card>span{font-size:10px!important;min-height:30px!important}#mainApp #dashboard .atlas-executive-card>strong{font-size:18px!important}#mainApp #dashboard .atlas-executive-bottom{display:grid!important;grid-template-columns:1fr!important}#mainApp #dashboard .layout{grid-template-columns:1fr!important}#mainApp #dashboard .atlas-followup-panel,#mainApp #dashboard .atlas-monthly-panel,#mainApp #dashboard .atlas-customer-ledger{padding:11px!important}}
 @media(max-width:380px){#mainApp #dashboard .atlas-executive-card>strong{font-size:16px!important}#mainApp #dashboard .atlas-executive-heading h3{font-size:17px!important}}
 @media(prefers-reduced-motion:reduce){#mainApp #dashboard .stats>.stat{transition:none!important}}
+</style>
+<style id="atlas-institutional-identity-v44">
+
+/* ATLAS v44 — institutional identity; screen-only presentation */
+@media screen{
+ :root{--atlas-official-navy:#142b43;--atlas-official-navy-2:#1d3b58;--atlas-official-gold:#b18a43;--atlas-official-bg:#f2f5f8;--atlas-official-line:#d9e1e8;--atlas-official-ink:#203247}
+ body{font-family:Tahoma,Arial,sans-serif}
+ #mainApp{background:var(--atlas-official-bg)!important;color:var(--atlas-official-ink)!important}
+ #mainApp .side{
+  background:linear-gradient(180deg,#142b43 0%,#102338 100%)!important;
+  border-inline-start:1px solid #29445d!important;
+  box-shadow:0 8px 28px rgba(16,35,56,.12)!important
+ }
+ #mainApp .side .brand{padding:12px 10px 14px!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
+ #mainApp .side .atlas-branch-caption{color:#fff!important}
+ #mainApp .side .atlas-branch-caption small{color:#d7c49d!important}
+ #mainApp .side .atlas-sync-freshness{font-size:10px!important}
+ #mainApp #nav button,#mainApp #nav a{
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:8px!important;color:#e9eff5!important;
+  background:rgba(255,255,255,.045)!important;
+  font-weight:600!important
+ }
+ #mainApp #nav button.active,#mainApp #nav a.active{
+  color:#fff!important;background:rgba(177,138,67,.2)!important;
+  border-color:rgba(218,185,120,.65)!important;
+  box-shadow:inset -3px 0 0 #c6a365!important
+ }
+ #mainApp .user-info{background:#1a3651!important;border-color:#3a536b!important;color:#fff!important}
+ #mainApp .user-info span{color:#f0d9a9!important}
+ #mainApp .side-logout-footer{background:#102338!important}
+ #mainApp .main{background:var(--atlas-official-bg)!important;padding:clamp(12px,1.8vw,22px)!important}
+ #mainApp .atlas-quickbar{
+  background:#fff!important;border:1px solid var(--atlas-official-line)!important;
+  border-bottom:3px solid var(--atlas-official-gold)!important;
+  border-radius:10px!important;box-shadow:0 3px 12px rgba(25,45,65,.045)!important
+ }
+ #mainApp .atlas-quickbar-hint{color:#66788a!important}
+ #mainApp .atlas-quick-btn{background:#f5f7f9!important;border:1px solid #dbe3ea!important;color:#29445d!important}
+ #mainApp .atlas-branch-chip{background:#edf2f6!important;color:#203b56!important;border:1px solid #d8e1e9!important}
+ #mainApp .panel,#mainApp .stat,.atlas-palette-card{
+  background:#fff!important;border:1px solid var(--atlas-official-line)!important;
+  border-radius:12px!important;box-shadow:0 3px 13px rgba(23,43,63,.045)!important
+ }
+ #mainApp .panel h3,#mainApp .page-title,#mainApp h2{
+  color:var(--atlas-official-navy)!important;font-weight:850!important
+ }
+ #mainApp .muted,#mainApp .sub{color:#697b8d!important}
+ #mainApp input:not([type="checkbox"]):not([type="radio"]),
+ #mainApp select,#mainApp textarea{
+  background:#fff!important;color:#1e3042!important;
+  border:1px solid #cbd6df!important;border-radius:7px!important;
+  box-shadow:inset 0 1px 2px rgba(20,43,67,.025)!important
+ }
+ #mainApp input:focus,#mainApp select:focus,#mainApp textarea:focus{
+  border-color:#9a7b45!important;outline:2px solid rgba(177,138,67,.15)!important
+ }
+ #mainApp label{color:#40566b!important;font-weight:650!important}
+ #mainApp .nav button.active{background:#1c3b58!important}
+ #mainApp .btn:not(.primary):not(.danger):not(.gold){
+  background:#edf2f6!important;color:#203b56!important;
+  border:1px solid #cbd7e1!important
+ }
+ #mainApp .btn.primary{background:#1d5d76!important;color:#fff!important;border-color:#1d5d76!important}
+ #mainApp .btn.gold{background:#f7f0e2!important;color:#765a25!important;border-color:#d7c08f!important}
+ #mainApp .tablewrap{border:1px solid #dbe3e9!important;border-radius:9px!important;background:#fff!important}
+ #mainApp table:not(.report-table){border-collapse:separate!important;border-spacing:0!important}
+ #mainApp table:not(.report-table) th{
+  background:#eaf0f5!important;color:#233d56!important;
+  border-bottom:1px solid #cbd6df!important;font-weight:850!important
+ }
+ #mainApp table:not(.report-table) td{border-bottom:1px solid #e8edf1!important;color:#293d50!important}
+ #mainApp table:not(.report-table) tbody tr:nth-child(even){background:#f8fafc!important}
+ #mainApp table:not(.report-table) tbody tr:hover{background:#f0f5f8!important}
+ #mainApp .modal .panel,#mainApp .modal-content{
+  background:#fff!important;border:1px solid #d6e0e8!important;
+  box-shadow:0 18px 55px rgba(15,35,55,.2)!important
+ }
+ #loginScreen .atlas-login-card{
+  border:1px solid rgba(190,163,111,.55)!important;
+  box-shadow:0 22px 70px rgba(4,15,25,.32)!important
+ }
+ #loginScreen .atlas-login-rule{background:linear-gradient(90deg,transparent,#b18a43,transparent)!important}
+ #loginScreen .atlas-login-subtitle{color:#b18a43!important;font-weight:800!important}
+}
+@media screen and (max-width:760px){
+ #mainApp .main{padding:9px!important}
+ #mainApp .atlas-quickbar{border-radius:8px!important}
+ #mainApp .panel,#mainApp .stat{border-radius:10px!important}
+}
+
 </style>
