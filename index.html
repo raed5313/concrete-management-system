@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-28">
+<meta name="atlas-release" content="20261227-31">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3368,6 +3368,13 @@ if(group){
  const name=group.dataset.navGroup;
  const submenu=document.querySelector('[data-nav-submenu="'+name+'"]');
  const expanded=group.getAttribute('aria-expanded')==='true';
+ // قوائم المدير والمحاسب تعمل كقائمة أكورديون: مجموعة واحدة مفتوحة في كل مرة.
+ $('nav').querySelectorAll('[data-nav-group]').forEach(other=>{
+  if(other===group)return;
+  other.setAttribute('aria-expanded','false');
+  const otherMenu=document.querySelector('[data-nav-submenu="'+other.dataset.navGroup+'"]');
+  if(otherMenu)otherMenu.hidden=true;
+ });
  group.setAttribute('aria-expanded',String(!expanded));
  if(submenu)submenu.hidden=expanded;
  return;
