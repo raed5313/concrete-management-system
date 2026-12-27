@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-69">
+<meta name="atlas-release" content="20261227-70">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -1844,6 +1844,27 @@ body{display:block!important}
   #customers .panel>table tbody td,#invoices .panel>table tbody td,#receipts .panel>table tbody td { padding:9px 8px!important; font-size:10.5px!important; }
 }
 </style>
+
+<style id="atlas-dashboard-professional-polish-v70">
+/* واجهة تنفيذية أكثر ترتيباً مع الحفاظ على ألوان المؤشرات الحالية */
+#dashboard .stats .stat{position:relative;min-width:0;background:#fff!important;border:1px solid #e1e8ef!important;border-inline-start:3px solid #1b7a70!important;border-radius:12px!important;box-shadow:0 3px 12px rgba(24,48,72,.055)!important;color:#526477!important;transition:box-shadow .18s ease,border-color .18s ease}
+#dashboard .stats .stat:nth-child(2){border-inline-start-color:#3978b8!important}
+#dashboard .stats .stat:nth-child(3){border-inline-start-color:#29936d!important}
+#dashboard .stats .stat:nth-child(4){border-inline-start-color:#c18a35!important}
+#dashboard .stats .stat strong{margin-top:7px;color:#183b56!important;font-variant-numeric:tabular-nums;letter-spacing:.1px}
+#dashboard .atlas-executive-panel{border-color:#dce5ed!important;box-shadow:0 5px 18px rgba(19,43,66,.055)!important}
+#dashboard .atlas-executive-card{background:#fbfcfe!important;border-color:#e3eaf1!important;transition:background .18s ease,border-color .18s ease}
+#dashboard .atlas-executive-card:nth-child(1){border-inline-start:3px solid #285d83!important}
+#dashboard .atlas-executive-card:nth-child(2){border-inline-start:3px solid #16805f!important}
+#dashboard .atlas-executive-card:nth-child(3){border-inline-start:3px solid #bd7b2d!important}
+#dashboard .atlas-executive-card:nth-child(4){border-inline-start:3px solid #7953a4!important}
+#dashboard .atlas-executive-card:nth-child(5){border-inline-start:3px solid #c05c55!important}
+#dashboard .atlas-weekly-production,#dashboard .atlas-management-alerts,#dashboard .atlas-branch-performance,#dashboard .atlas-followup-panel,#dashboard .atlas-monthly-panel,#dashboard .atlas-customer-ledger{border-radius:12px!important;border-color:#e1e8ef!important;box-shadow:0 2px 9px rgba(24,48,72,.035)!important}
+#dashboard .atlas-weekly-head b,#dashboard .atlas-followup-head b{color:#203d56!important;letter-spacing:.05px}
+#dashboard .atlas-shortcuts button{min-height:34px;border-color:#d5e0e9!important;border-radius:8px!important;box-shadow:0 1px 2px rgba(20,40,60,.04)}
+#dashboard .atlas-shortcuts button:focus-visible,#dashboard .atlas-ledger-controls button:focus-visible{outline:2px solid #248477;outline-offset:2px}
+@media(max-width:520px){#dashboard .stats .stat{border-radius:10px!important;box-shadow:0 2px 8px rgba(24,48,72,.045)!important}#dashboard .atlas-executive-card{background:#fff!important}}
+</style>
 </head>
 <body>
 <div hidden id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
@@ -2041,8 +2062,6 @@ body{display:block!important}
  <div id="atlasBranchPerformance" class="atlas-branch-performance"><div class="atlas-weekly-head"><div><b>مقارنة أداء المعملين A وB</b><small>إنتاج الحمولات المسجلة خلال الشهر المحدد</small></div><strong id="atlasBranchTotal">0 م³</strong></div><div class="atlas-branch-grid"><div class="atlas-branch-card"><div><b>معمل A</b><strong id="atlasBranchAQty">0 م³</strong></div><div class="atlas-branch-track"><i id="atlasBranchABar"></i></div><small id="atlasBranchADetail">0 حمولة</small></div><div class="atlas-branch-card"><div><b>معمل B</b><strong id="atlasBranchBQty">0 م³</strong></div><div class="atlas-branch-track"><i id="atlasBranchBBar"></i></div><small id="atlasBranchBDetail">0 حمولة</small></div></div></div>
  <div id="atlasBranchReconciliation" class="atlas-followup-panel" style="margin-top:14px"><div class="atlas-followup-head"><div><b>مراجعة توزيع الحمولات للأوامر المشتركة A وB</b><small>مراجعة قراءة فقط حسب الحمولات المسجلة في قاعدة بيانات الفرع الحالي</small></div><span id="atlasBranchReconStatus">جارٍ الفحص</span></div><div class="atlas-monthly-grid" style="margin:10px 0"><div><small>أوامر مشتركة لها حمولات مسجلة</small><strong id="atlasReconSharedCount">0</strong></div><div><small>حمولات بلا أمر مطابق</small><strong id="atlasReconOrphanCount">0</strong></div><div><small>معرّفات نقل مكررة</small><strong id="atlasReconDuplicateCount">0</strong></div><div><small>حمولات الشهر قيد المراجعة</small><strong id="atlasReconLoadCount">0</strong></div></div><div class="tablewrap"><table><thead><tr><th>رقم الأمر</th><th>العميل</th><th>كمية A م³</th><th>كمية B م³</th><th>إجمالي المجهز</th><th>المتبقي من المطلوب</th></tr></thead><tbody id="atlasBranchReconRows"><tr><td colspan="6">لا توجد بيانات للمراجعة</td></tr></tbody></table></div><small style="display:block;margin-top:8px;color:#64748b">هذه المراجعة لا تعدّل الأوامر أو الحمولات ولا تنقل البيانات بين قواعد البيانات. تعتمد فقط على السجلات التي وصلت إلى الفرع الحالي.</small></div>
  <div class="atlas-customer-ledger"><div><b>كشف حساب العملاء</b><small>استعراض الرصيد وطباعة كشف تفصيلي للعميل</small></div><div class="atlas-ledger-controls"><select id="atlasLedgerCustomer" aria-label="اختيار العميل"><option value="">اختر العميل</option></select><button type="button" onclick="atlasPrintSelectedCustomerStatement()">طباعة كشف الحساب</button></div><div id="atlasLedgerSummary" class="atlas-ledger-summary"><span>اختر عميلاً لعرض ملخص حسابه</span></div><div id="atlasLedgerDetails" class="atlas-ledger-details"><p>تفاصيل أوامر التجهيز والحمولات والقبوضات تظهر بعد اختيار العميل.</p></div></div>
- <div class="atlas-followup-panel"><div class="atlas-followup-head"><div><b>متابعة مستحقات العملاء</b><small>الأرصدة المتبقية من قيمة الكميات المجهزة فعلياً بعد القبوضات المرتبطة</small></div><span id="atlasReceivableCount">0 عميل</span></div><div class="tablewrap"><table><thead><tr><th>العميل</th><th>قيمة المجهز</th><th>المقبوض المرتبط</th><th>المستحق</th></tr></thead><tbody id="atlasReceivableRows"><tr><td colspan="4">لا توجد مستحقات حالياً</td></tr></tbody></table></div></div>
- <div class="atlas-monthly-panel"><div class="atlas-followup-head"><div><b>الملخص المالي الشهري</b><small id="atlasMonthlyLabel">الشهر الحالي</small></div><label class="atlas-month-picker-label" for="atlasMonthlyPeriod">اختيار الشهر <input id="atlasMonthlyPeriod" type="month" onchange="render()"></label></div><div class="atlas-monthly-grid"><div><small>قيمة التجهيز خلال الشهر</small><strong id="atlasMonthSales">0</strong></div><div><small>القبوضات خلال الشهر</small><strong id="atlasMonthReceipts">0</strong></div><div><small>قبوضات غير مرتبطة</small><strong id="atlasMonthUnlinked">0</strong></div><div><small>المصروفات خلال الشهر</small><strong id="atlasMonthExpenses">0</strong></div><div><small>صافي الحركة النقدية</small><strong id="atlasMonthNet">0</strong></div></div></div>
 </div>
 <div class="layout">
 <div class="panel">
