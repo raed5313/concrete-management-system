@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-46">
+<meta name="atlas-release" content="20261227-47">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13017,5 +13017,47 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #dashboard .atlas-executive-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
  #dashboard .atlas-executive-card{padding:10px!important}
  #dashboard .atlas-executive-card strong{font-size:17px!important}
+}
+</style>
+
+<style id="atlas-order-workspace-v47">
+@media screen {
+ #orders #ordersBody .atlas-order-field,
+ #orders #ordersBody .atlas-order-admixture,
+ #orders #ordersBody .atlas-order-actions {
+   border-radius:9px!important;
+   box-shadow:inset 0 1px 0 rgba(255,255,255,.18)!important;
+ }
+ #orders #ordersBody .atlas-order-field strong,
+ #orders #ordersBody .atlas-order-admixture strong,
+ #orders #ordersBody .atlas-load-qty {
+   font-variant-numeric:tabular-nums;
+ }
+ #orders #ordersBody .atlas-load-list{
+   border-radius:10px!important;
+   padding:6px!important;
+ }
+ #orders #ordersBody .atlas-load-row{
+   border-radius:6px!important;
+   min-height:34px!important;
+   margin-block:3px!important;
+ }
+ #orders #ordersBody .atlas-load-heading{
+   padding-block:5px!important;
+ }
+ #orders #ordersBody .atlas-order-actions button,
+ #orders #ordersBody .atlas-register-load{
+   border-radius:7px!important;
+   touch-action:manipulation;
+ }
+ #orders #ordersBody .atlas-order-actions button:focus-visible,
+ #orders #ordersBody .atlas-register-load:focus-visible{
+   outline:2px solid #b18a43!important;
+   outline-offset:2px;
+ }
+}
+@media screen and (max-width:600px){
+ #orders #ordersBody .atlas-load-list{padding:5px!important}
+ #orders #ordersBody .atlas-load-row{min-height:32px!important}
 }
 </style>
