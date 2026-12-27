@@ -8313,6 +8313,35 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
 }
 </style>
 
+
+<style id="atlas-plant-operations-v81">
+/* ATLAS v81 — plant operations and load register visual refinement */
+#plants>.panel{background:#fff;border:1px solid #dbe5ec;border-radius:14px;box-shadow:0 6px 20px rgba(24,48,68,.055);padding:clamp(12px,1.8vw,18px);color:#263d50}
+#plants>.panel>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 13px;margin-bottom:13px;border-bottom:1px solid #e6edf2}
+#plants>.panel>.head h3{margin:0;color:#173650;font-size:17px;font-weight:900;letter-spacing:.1px}
+#plants>.panel>.head .actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#plants>.panel>.head .actions .muted{color:#52677a;font-size:12px;font-weight:750}
+#plants #printDateFilter{min-height:36px!important;background:#fff!important;color:#20394f!important;border:1px solid #d4dfe7!important;border-radius:8px!important;padding:7px 9px!important}
+#plants .tablewrap{max-width:100%;overflow-x:auto;border:1px solid #e0e8ee;border-radius:11px;background:#fff;overscroll-behavior-x:contain}
+#plants table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
+#plants thead th{position:sticky;top:0;z-index:1;padding:11px 9px;background:#edf3f7;color:#29445b;border-bottom:1px solid #dce5ec;font-size:11px;font-weight:900;white-space:nowrap}
+#plants tbody td{padding:10px 9px;color:#30475a;border-bottom:1px solid #edf1f4;font-size:12px;vertical-align:middle;white-space:nowrap}
+#plants tbody tr:nth-child(even){background:#f8fafc}
+#plants tbody tr:hover{background:#eef6fa}
+#plants tbody td:first-child{color:#173e5c;font-weight:900}
+#plants tbody td:last-child .btn{min-height:31px;padding:6px 10px;border-radius:8px;font-size:10px;font-weight:850}
+@media(max-width:700px){
+ #plants>.panel{padding:10px!important;border-radius:11px}
+ #plants>.panel>.head{align-items:stretch}
+ #plants>.panel>.head h3{font-size:14px}
+ #plants>.panel>.head .actions{display:grid;grid-template-columns:1fr 1fr;justify-content:stretch;gap:7px}
+ #plants>.panel>.head .actions .muted{grid-column:1/-1}
+ #plants #printDateFilter{width:100%;min-width:0}
+ #plants>.panel>.head .actions .btn{min-height:36px;padding:7px 8px;font-size:10px}
+ #plants thead th{padding:9px 7px;font-size:10px}
+ #plants tbody td{padding:8px 7px;font-size:10px}
+}
+</style>
 </body></html>`);
 w.document.close();
 }
