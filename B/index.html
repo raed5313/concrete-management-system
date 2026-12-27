@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-49">
+<meta name="atlas-release" content="20261227-50">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13092,5 +13092,23 @@ body.atlas-role-manager .main > header.top{display:none!important}
 @media screen and (max-width:760px){
  #mainApp #atlasQuickbar{flex-wrap:wrap}
  #mainApp #atlasQuickbar .atlas-quick-btn{min-width:38px;min-height:38px}
+}
+</style>
+
+<style id="atlas-reports-v50">
+@media screen{
+ #reports .report-shell{border:1px solid #d6e0e8;border-radius:14px;padding:clamp(10px,2vw,20px);background:#f5f8fa}
+ #reports .report-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+ #reports .report-kpi{background:#fff;border:1px solid #dce5ed;border-top:3px solid #b18a43;border-radius:10px;padding:14px;min-width:0}
+ #reports .report-kpi span{color:#50667a;font-size:12px;line-height:1.6}
+ #reports .report-kpi strong{color:#18354e;font-size:clamp(20px,2.5vw,28px);font-variant-numeric:tabular-nums}
+ #reports .head .actions{display:flex;flex-wrap:wrap;gap:8px}
+ #reports .head .actions button{min-height:38px;border-radius:8px}
+}
+@media screen and (max-width:600px){
+ #reports .report-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #reports .report-kpi{padding:9px}
+ #reports .head .actions{width:100%}
+ #reports .head .actions button{flex:1 1 auto}
 }
 </style>
