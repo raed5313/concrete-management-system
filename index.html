@@ -4131,38 +4131,7 @@ function printAtlasCashAuditReport(){
  let w=null;try{w=window.open('','_blank');}catch(e){}
  if(!w){toast('تعذر فتح صفحة الطباعة؛ اسمح بالنوافذ المنبثقة ثم أعد المحاولة');return;}
  w.onload=()=>w.print();
- w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جرد الصندوق - ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#eee}.sum{margin:12px 0;font-weight:bold}</style></head><body><h2>اطلس للكونكريت — تقرير جرد الصندوق</h2><p>الفترة: '+esc(month)+' | عدد عمليات الجرد: '+totals.count+'</p><p class="sum">إجمالي الرصيد الدفتري: '+fmt(totals.expected)+' د.ع | النقد الفعلي: '+fmt(totals.actual)+' د.ع | صافي الفرق: '+fmt(totals.difference)+' د.ع</p><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody>'+body+'</tbody></table><style id="atlas-v58-vouchers-expenses-premium">
-/* ATLAS v58 — financial vouchers archive and operating expenses */
-@media screen{
- #vouchers .panel,#expenses .panel{padding:clamp(12px,2vw,20px);border:1px solid #d9e2e9;border-radius:15px;background:linear-gradient(155deg,#fff 0%,#f7f9fb 100%);box-shadow:0 7px 22px rgba(20,43,65,.055);min-width:0}
- #vouchers .head,#expenses .head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 2px 13px;margin-bottom:13px;border-bottom:1px solid #e2e9ef}
- #vouchers .head h3,#expenses .head h3{margin:0;color:#173650;font-size:16px;font-weight:900;letter-spacing:.1px}
- #vouchers .head .muted,#vouchers .panel>p.muted{color:#687b8b;font-size:12px;line-height:1.8}
- #vouchers .tablewrap,#expenses .tablewrap{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;border:1px solid #dce5ec;border-radius:11px;background:#fff}
- #vouchers table,#expenses table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
- #vouchers thead th,#expenses thead th{padding:12px 10px;background:#eaf0f5;color:#203d56;font-size:11px;font-weight:900;white-space:nowrap;border-bottom:1px solid #d7e1e9}
- #vouchers tbody td,#expenses tbody td{padding:11px 10px;color:#30475a;font-size:12px;line-height:1.65;border-bottom:1px solid #e9eef2;vertical-align:middle}
- #vouchers tbody tr:nth-child(even),#expenses tbody tr:nth-child(even){background:#f8fafc}
- #vouchers tbody tr:hover,#expenses tbody tr:hover{background:#f0f5f8}
- #vouchers tbody td:first-child{color:#173e5c;font-weight:900;font-variant-numeric:tabular-nums}
- #vouchers tbody td:nth-child(6),#expenses tbody td:nth-child(2){color:#a4772e;font-weight:900;font-variant-numeric:tabular-nums}
- #vouchers tbody td:last-child{white-space:nowrap}
- #vouchers tbody td:last-child .btn,#expenses tbody td:last-child .btn{min-height:32px;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:800}
- #vouchers .panel>p.muted{margin:0 0 13px;padding:10px 12px;background:#f5f8fa;border-inline-start:3px solid #b18a43;border-radius:8px}
- #expenses .head .btn,#vouchers .head .btn{min-height:38px;border-radius:9px;font-weight:850}
-}
-@media screen and (max-width:700px){
- #vouchers .panel,#expenses .panel{padding:10px;border-radius:12px}
- #vouchers .head,#expenses .head{align-items:stretch}
- #vouchers .head h3,#expenses .head h3{font-size:14px}
- #vouchers .head .btn,#expenses .head .btn{width:100%;min-height:40px}
- #vouchers table,#expenses table{min-width:720px}
- #vouchers thead th,#expenses thead th{padding:10px 8px;font-size:10px}
- #vouchers tbody td,#expenses tbody td{padding:9px 8px;font-size:10px}
-}
-@media(prefers-reduced-motion:reduce){#vouchers tbody tr,#expenses tbody tr{transition:none!important}}
-</style>
-<style id="atlas-v59-fleet-drivers-premium">/* ATLAS v59 — fleet and driver administration */@media screen{#drivers>.panel,#vehicles>.panel{padding:clamp(12px,2vw,20px);border:1px solid #dce5ec;border-radius:15px;background:linear-gradient(150deg,#fff 0%,#f7f9fb 100%);box-shadow:0 7px 22px rgba(20,43,65,.055);min-width:0}#drivers>.panel>.head,#vehicles>.panel>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 14px;margin-bottom:14px;border-bottom:1px solid #e1e8ee}#drivers .head h3,#vehicles .head h3{margin:0;color:#173650;font-size:16px;font-weight:900}#drivers .head .btn,#vehicles .head .btn{min-height:39px;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:850;box-shadow:0 3px 9px rgba(20,43,65,.08)}#drivers table,#vehicles table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dfe7ed;border-radius:11px;overflow:hidden}#drivers table thead th,#vehicles table thead th{padding:12px 10px;background:#eaf0f5;color:#203d56;font-size:11px;font-weight:900;white-space:nowrap;border-bottom:1px solid #d7e1e9}#drivers table tbody td,#vehicles table tbody td{padding:11px 10px;color:#30475a;font-size:12px;line-height:1.65;border-bottom:1px solid #e9eef2;vertical-align:middle}#drivers table tbody tr:nth-child(even),#vehicles table tbody tr:nth-child(even){background:#f8fafc}#drivers table tbody tr:hover,#vehicles table tbody tr:hover{background:#f0f5f8}#drivers table tbody td:first-child,#vehicles table tbody td:first-child{color:#173e5c;font-weight:900}#drivers table tbody td:last-child,#vehicles table tbody td:last-child{white-space:nowrap}#drivers table .btn,#vehicles table .btn{min-height:31px;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:800}#drivers table input,#vehicles table input,#drivers table select,#vehicles table select{max-width:100%;min-width:0;border:1px solid #d6e0e8;border-radius:7px;padding:7px 8px;background:#fff;color:#233c50}}@media screen and (max-width:700px){#drivers>.panel,#vehicles>.panel{padding:10px;border-radius:12px}#drivers>.panel>.head,#vehicles>.panel>.head{align-items:stretch}#drivers .head h3,#vehicles .head h3{font-size:14px}#drivers .head .btn,#vehicles .head .btn{width:100%;min-height:41px}#drivers table,#vehicles table{min-width:600px}#drivers table thead th,#vehicles table thead th{padding:10px 8px;font-size:10px}#drivers table tbody td,#vehicles table tbody td{padding:9px 8px;font-size:10px}}@media(prefers-reduced-motion:reduce){#drivers table tbody tr,#vehicles table tbody tr{transition:none!important}}</style>
+ w.document.write('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تقرير جرد الصندوق - ATLAS</title><style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,Arial,sans-serif;color:#111;font-size:12px}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #777;padding:7px;text-align:center}th{background:#eee}.sum{margin:12px 0;font-weight:bold}</style></head><body><h2>اطلس للكونكريت — تقرير جرد الصندوق</h2><p>الفترة: '+esc(month)+' | عدد عمليات الجرد: '+totals.count+'</p><p class="sum">إجمالي الرصيد الدفتري: '+fmt(totals.expected)+' د.ع | النقد الفعلي: '+fmt(totals.actual)+' د.ع | صافي الفرق: '+fmt(totals.difference)+' د.ع</p><table><thead><tr><th>ت</th><th>التاريخ</th><th>الحساب</th><th>الرصيد الدفتري</th><th>النقد الفعلي</th><th>الفرق</th><th>المستخدم</th><th>ملاحظات</th></tr></thead><tbody>'+body+'</tbody></table>
 </body></html>');
  w.document.close();
 }
@@ -9811,6 +9780,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  #mainApp .modal .panel{border-radius:13px!important}
 }
 </style>
+<style id="atlas-v58-vouchers-expenses-premium">
+/* ATLAS v58 — financial vouchers archive and operating expenses */
+@media screen{
+ #vouchers .panel,#expenses .panel{padding:clamp(12px,2vw,20px);border:1px solid #d9e2e9;border-radius:15px;background:linear-gradient(155deg,#fff 0%,#f7f9fb 100%);box-shadow:0 7px 22px rgba(20,43,65,.055);min-width:0}
+ #vouchers .head,#expenses .head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 2px 13px;margin-bottom:13px;border-bottom:1px solid #e2e9ef}
+ #vouchers .head h3,#expenses .head h3{margin:0;color:#173650;font-size:16px;font-weight:900;letter-spacing:.1px}
+ #vouchers .head .muted,#vouchers .panel>p.muted{color:#687b8b;font-size:12px;line-height:1.8}
+ #vouchers .tablewrap,#expenses .tablewrap{max-width:100%;overflow:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;border:1px solid #dce5ec;border-radius:11px;background:#fff}
+ #vouchers table,#expenses table{width:100%;min-width:760px;border-collapse:separate;border-spacing:0}
+ #vouchers thead th,#expenses thead th{padding:12px 10px;background:#eaf0f5;color:#203d56;font-size:11px;font-weight:900;white-space:nowrap;border-bottom:1px solid #d7e1e9}
+ #vouchers tbody td,#expenses tbody td{padding:11px 10px;color:#30475a;font-size:12px;line-height:1.65;border-bottom:1px solid #e9eef2;vertical-align:middle}
+ #vouchers tbody tr:nth-child(even),#expenses tbody tr:nth-child(even){background:#f8fafc}
+ #vouchers tbody tr:hover,#expenses tbody tr:hover{background:#f0f5f8}
+ #vouchers tbody td:first-child{color:#173e5c;font-weight:900;font-variant-numeric:tabular-nums}
+ #vouchers tbody td:nth-child(6),#expenses tbody td:nth-child(2){color:#a4772e;font-weight:900;font-variant-numeric:tabular-nums}
+ #vouchers tbody td:last-child{white-space:nowrap}
+ #vouchers tbody td:last-child .btn,#expenses tbody td:last-child .btn{min-height:32px;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:800}
+ #vouchers .panel>p.muted{margin:0 0 13px;padding:10px 12px;background:#f5f8fa;border-inline-start:3px solid #b18a43;border-radius:8px}
+ #expenses .head .btn,#vouchers .head .btn{min-height:38px;border-radius:9px;font-weight:850}
+}
+@media screen and (max-width:700px){
+ #vouchers .panel,#expenses .panel{padding:10px;border-radius:12px}
+ #vouchers .head,#expenses .head{align-items:stretch}
+ #vouchers .head h3,#expenses .head h3{font-size:14px}
+ #vouchers .head .btn,#expenses .head .btn{width:100%;min-height:40px}
+ #vouchers table,#expenses table{min-width:720px}
+ #vouchers thead th,#expenses thead th{padding:10px 8px;font-size:10px}
+ #vouchers tbody td,#expenses tbody td{padding:9px 8px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#vouchers tbody tr,#expenses tbody tr{transition:none!important}}
+</style>
+<style id="atlas-v59-fleet-drivers-premium">/* ATLAS v59 — fleet and driver administration */@media screen{#drivers>.panel,#vehicles>.panel{padding:clamp(12px,2vw,20px);border:1px solid #dce5ec;border-radius:15px;background:linear-gradient(150deg,#fff 0%,#f7f9fb 100%);box-shadow:0 7px 22px rgba(20,43,65,.055);min-width:0}#drivers>.panel>.head,#vehicles>.panel>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:2px 2px 14px;margin-bottom:14px;border-bottom:1px solid #e1e8ee}#drivers .head h3,#vehicles .head h3{margin:0;color:#173650;font-size:16px;font-weight:900}#drivers .head .btn,#vehicles .head .btn{min-height:39px;padding:8px 14px;border-radius:9px;font-size:12px;font-weight:850;box-shadow:0 3px 9px rgba(20,43,65,.08)}#drivers table,#vehicles table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border:1px solid #dfe7ed;border-radius:11px;overflow:hidden}#drivers table thead th,#vehicles table thead th{padding:12px 10px;background:#eaf0f5;color:#203d56;font-size:11px;font-weight:900;white-space:nowrap;border-bottom:1px solid #d7e1e9}#drivers table tbody td,#vehicles table tbody td{padding:11px 10px;color:#30475a;font-size:12px;line-height:1.65;border-bottom:1px solid #e9eef2;vertical-align:middle}#drivers table tbody tr:nth-child(even),#vehicles table tbody tr:nth-child(even){background:#f8fafc}#drivers table tbody tr:hover,#vehicles table tbody tr:hover{background:#f0f5f8}#drivers table tbody td:first-child,#vehicles table tbody td:first-child{color:#173e5c;font-weight:900}#drivers table tbody td:last-child,#vehicles table tbody td:last-child{white-space:nowrap}#drivers table .btn,#vehicles table .btn{min-height:31px;padding:6px 9px;border-radius:8px;font-size:10px;font-weight:800}#drivers table input,#vehicles table input,#drivers table select,#vehicles table select{max-width:100%;min-width:0;border:1px solid #d6e0e8;border-radius:7px;padding:7px 8px;background:#fff;color:#233c50}}@media screen and (max-width:700px){#drivers>.panel,#vehicles>.panel{padding:10px;border-radius:12px}#drivers>.panel>.head,#vehicles>.panel>.head{align-items:stretch}#drivers .head h3,#vehicles .head h3{font-size:14px}#drivers .head .btn,#vehicles .head .btn{width:100%;min-height:41px}#drivers table,#vehicles table{min-width:600px}#drivers table thead th,#vehicles table thead th{padding:10px 8px;font-size:10px}#drivers table tbody td,#vehicles table tbody td{padding:9px 8px;font-size:10px}}@media(prefers-reduced-motion:reduce){#drivers table tbody tr,#vehicles table tbody tr{transition:none!important}}</style>
 </body>
 
 <style id="atlas-order-card-loads-layout-20261128">
