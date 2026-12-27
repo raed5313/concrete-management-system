@@ -3181,12 +3181,22 @@ data.mixes = mixesResult.data || [];
   if(window.atlasSharedRealtimeTimer)clearTimeout(window.atlasSharedRealtimeTimer);
   const scheduleAtlasRealtimeSync=(payload)=>{
     if(document.visibilityState!=='visible' || !navigator.onLine) return;
-    // دمج الأحداث المتتابعة دون تأجيل المزامنة باستمرار أثناء كثرة الحركات.
-    if(window.atlasRealtimeSyncTimer) return;
-    window.atlasRealtimeSyncTimer=setTimeout(()=>{
-      window.atlasRealtimeSyncTimer=null;
-      if(document.visibilityState==='visible' && navigator.onLine) syncCloudData();
-    },350);
+    // مزامنة بيانات الصفحة فوراً بعد دمج الأحداث المتتابعة.
+    if(!window.atlasRealtimeSyncTimer){
+      window.atlasRealtimeSyncTimer=setTimeout(()=>{
+        window.atlasRealtimeSyncTimer=null;
+        if(document.visibilityState==='visible' && navigator.onLine) syncCloudData();
+      },350);
+    }
+    // أوامر التجهيز والحمولات المشتركة تحتاج تمريراً فورياً بين الفرعين؛
+    // قناة Realtime في فرع آخر لا ترى أحداث قاعدة هذا الفرع مباشرة.
+    const changedTable=payload && payload.table;
+    if((changedTable==='loads'||changedTable==='concrete_orders') && !window.atlasSharedRealtimeTimer){
+      window.atlasSharedRealtimeTimer=setTimeout(()=>{
+        window.atlasSharedRealtimeTimer=null;
+        if(document.visibilityState==='visible' && navigator.onLine) syncSharedLoadsToOtherBranch();
+      },450);
+    }
   };
   let atlasRealtimeChannel=supabaseClient.channel('atlas-live-sync-branch-' + ATLAS_BRANCH_ID.toLowerCase() + '-' + currentRole);
   const atlasRealtimeTables=["concrete_orders","loads","customers","drivers","vehicles","concrete_mix_recipes","concrete_order_mix_recipes","company_app_data","company_operational_records","wallet_accounts","wallet_transactions","cashbox_requests","audit_logs","user_profiles","atlas_change_history"];
