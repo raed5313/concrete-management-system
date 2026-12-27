@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-48">
+<meta name="atlas-release" content="20261227-49">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13077,5 +13077,20 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #orders .orders-filterbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px}
  #orders .orders-filter-search{grid-column:1/-1}
  #orders .orders-filterbar>.btn{min-width:0;padding-inline:8px}
+}
+</style>
+
+<style id="atlas-navigation-v49">
+@media screen{
+ #mainApp #nav button,#mainApp #nav a{box-sizing:border-box;line-height:1.45;touch-action:manipulation}
+ #mainApp #nav button.active,#mainApp #nav a.active{border-inline-start:3px solid #d0ab67!important}
+ #mainApp #atlasQuickbar{gap:6px;align-items:center}
+ #mainApp #atlasQuickbar .atlas-quick-btn{min-width:36px;min-height:36px;border-radius:8px;touch-action:manipulation}
+ #mainApp #atlasQuickbar .atlas-quick-btn:focus-visible,#mainApp #nav button:focus-visible{outline:2px solid #c6a365!important;outline-offset:2px}
+ #mainApp .user-info{font-weight:600}
+}
+@media screen and (max-width:760px){
+ #mainApp #atlasQuickbar{flex-wrap:wrap}
+ #mainApp #atlasQuickbar .atlas-quick-btn{min-width:38px;min-height:38px}
 }
 </style>
