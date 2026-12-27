@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-56">
+<meta name="atlas-release" content="20261227-57">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
@@ -13269,4 +13269,33 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #customers .panel>table tbody tr{transition:none}
 }
 </style>
+
+<style id="atlas-v57-invoices-receipts-premium">
+/* ATLAS v57 — invoice and receipt registers */
+#invoices .panel,#receipts .panel{padding:clamp(12px,2vw,19px);border-radius:16px;border:1px solid rgba(201,164,92,.24);background:linear-gradient(145deg,#142b43,#102338);box-shadow:0 12px 28px rgba(0,0,0,.12);overflow:hidden}
+#invoices .head,#receipts .head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid rgba(201,164,92,.22)}
+#invoices .head h3,#receipts .head h3{margin:0;color:#f0dfba;font-size:16px;font-weight:900}
+#invoices .head .btn,#receipts .head .btn{min-height:36px;padding:8px 13px;border-radius:9px;font-size:11px;font-weight:900}
+#invoices .panel>table,#receipts .panel>table{display:block;width:100%;max-width:100%;overflow-x:auto;border-collapse:separate;border-spacing:0;scrollbar-width:thin;scrollbar-color:#b99a60 #172d42}
+#invoices .panel>table{min-width:720px}
+#receipts .panel>table{min-width:760px}
+#invoices .panel>table thead th,#receipts .panel>table thead th{padding:12px 10px;background:#203d57;color:#f1dfb8;border-bottom:1px solid rgba(201,164,92,.3);font-size:11px;font-weight:900;white-space:nowrap}
+#invoices .panel>table tbody td,#receipts .panel>table tbody td{padding:11px 10px;color:#e8eef4;border-bottom:1px solid rgba(255,255,255,.075);font-size:11px;white-space:nowrap;vertical-align:middle}
+#invoices .panel>table tbody tr:nth-child(even),#receipts .panel>table tbody tr:nth-child(even){background:rgba(255,255,255,.025)}
+#invoices .panel>table tbody tr:hover,#receipts .panel>table tbody tr:hover{background:rgba(201,164,92,.085)}
+#invoices .panel>table tbody td:first-child,#receipts .panel>table tbody td:first-child{color:#f1d79e;font-weight:900}
+#invoices .panel>table tbody td:nth-child(4),#receipts .panel>table tbody td:nth-child(4){font-weight:900;color:#e5c98d}
+#invoices .panel>table tbody td:last-child .btn,#receipts .panel>table tbody td:last-child .btn{min-height:31px;padding:6px 10px;border-radius:8px;font-size:10px;white-space:nowrap}
+#receipts .panel>table tfoot td{padding:0;border:0;background:transparent}
+#receipts #atlasUnlinkedReceiptsSummary{margin-top:12px!important;padding:12px 14px!important;border:1px solid rgba(201,164,92,.23);border-radius:11px;background:rgba(201,164,92,.075);color:#ead9b7;font-size:12px;font-weight:800}
+@media(max-width:760px){
+ #invoices .panel,#receipts .panel{padding:10px}
+ #invoices .head h3,#receipts .head h3{font-size:14px}
+ #invoices .panel>table,#receipts .panel>table{margin:0}
+ #invoices .panel>table thead th,#receipts .panel>table thead th{padding:10px 8px;font-size:10px}
+ #invoices .panel>table tbody td,#receipts .panel>table tbody td{padding:10px 8px;font-size:10px}
+ #receipts #atlasUnlinkedReceiptsSummary{font-size:11px;line-height:1.8}
+}
+</style>
+
 
