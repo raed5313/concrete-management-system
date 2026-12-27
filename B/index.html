@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-36">
+<meta name="atlas-release" content="20261227-37">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2921,12 +2921,15 @@ async function initSystem(){
   window.atlasSetSyncFreshness = function(state){
     const node=document.getElementById('atlasSyncFreshness');
     if(!node)return;
+    node.setAttribute('aria-atomic','true');
     node.classList.remove('is-ok','is-failed','is-pending');
     node.classList.add(state==='ok'?'is-ok':state==='failed'?'is-failed':'is-pending');
     if(state==='ok'){
-      const time=new Date().toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true});
+      const now=new Date();
+      const time=now.toLocaleTimeString('ar-IQ',{hour:'2-digit',minute:'2-digit',hour12:true});
+      const date=now.toLocaleDateString('ar-IQ',{year:'numeric',month:'2-digit',day:'2-digit'});
       node.textContent='آخر مزامنة ناجحة: '+time;
-      node.title='آخر قراءة ناجحة لجميع بيانات أطلس السحابية';
+      node.title='آخر قراءة ناجحة لجميع بيانات أطلس السحابية بتاريخ '+date+' الساعة '+time;
     }else if(state==='failed'){
       node.textContent='تعذر إكمال المزامنة';
       node.title='تحقق من الاتصال وحاول مجدداً';
