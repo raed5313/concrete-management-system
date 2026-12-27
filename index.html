@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-41">
+<meta name="atlas-release" content="20261227-42">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -9714,6 +9714,69 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 }
 @media(max-width:420px){#mainApp .main>header.top{align-items:flex-start!important}#mainApp .main>header.top .actions{width:100%!important;justify-content:flex-start!important}#mainApp .main>header.top .actions .btn{font-size:10px!important;padding:7px 9px!important}}
 @media(prefers-reduced-motion:reduce){#mainApp .nav button,#mainApp .btn{transition:none!important}}
+</style>
+
+<style id="atlas-workspace-polish-v42">
+/* ATLAS VIP workspace refinement: forms, filters, tables and dialogs */
+#mainApp .formgrid{gap:13px!important;align-items:end!important}
+#mainApp .formgrid>.field,#mainApp .formgrid>.form-group{min-width:0!important}
+#mainApp .field label,#mainApp .formgrid label{display:block!important;margin:0 0 6px!important;font-size:12px!important;line-height:1.5!important}
+#mainApp .field input,#mainApp .field select,#mainApp .field textarea,
+#mainApp .formgrid input,#mainApp .formgrid select,#mainApp .formgrid textarea{min-height:39px!important;padding:9px 11px!important;font-size:13px!important;line-height:1.45!important}
+#mainApp .field textarea,#mainApp .formgrid textarea{min-height:82px!important;resize:vertical}
+#mainApp .orders-filterbar,#mainApp .report-filters,#mainApp .atlas-audit-filters,
+#mainApp .atlas-returns-search,#mainApp .atlas-returns-form{
+ background:#f8fafc!important;border:1px solid #e0e7ed!important;border-radius:12px!important;
+ padding:12px!important;gap:10px!important;margin-bottom:12px!important;
+}
+#mainApp .orders-filter-field,#mainApp .report-customer-filter{min-width:0!important}
+#mainApp .orders-filter-search,#mainApp .report-search{min-width:0!important}
+#mainApp .orders-filter-search input,#mainApp .report-search input{width:100%!important;min-height:39px!important}
+#mainApp .tablewrap,#mainApp .report-table-wrap,#mainApp .driver-stats-table-scroll{
+ max-width:100%!important;overflow:auto!important;overscroll-behavior-inline:contain!important;
+ -webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important;
+ scrollbar-color:#b6c5d1 #edf2f6!important;
+}
+#mainApp .tablewrap table:not(.order-loadbox table),
+#mainApp .report-table{min-width:100%!important}
+#mainApp .tablewrap table:not(.order-loadbox table) thead th,
+#mainApp .report-table thead th{
+ position:sticky!important;top:0!important;z-index:2!important;
+ box-shadow:0 1px 0 #d8e2e9!important;
+}
+#mainApp .tablewrap table:not(.order-loadbox table) td,
+#mainApp .report-table td{vertical-align:middle!important;line-height:1.55!important}
+#mainApp .tablewrap table:not(.order-loadbox table) tbody tr:last-child td,
+#mainApp .report-table tbody tr:last-child td{border-bottom:0!important}
+#mainApp .panel>h3:first-child,#mainApp .panel>h2:first-child{
+ display:flex;align-items:center;gap:9px;
+ padding-bottom:10px!important;margin-bottom:12px!important;
+ border-bottom:1px solid #e7edf1!important;
+}
+#mainApp .panel>h3:first-child:before,#mainApp .panel>h2:first-child:before{
+ content:"";display:block;flex:0 0 4px;width:4px;height:20px;border-radius:5px;background:#c69a4b;
+}
+#mainApp .modal{padding:12px!important}
+#mainApp .modal .panel{max-width:min(980px,100%)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;overscroll-behavior:contain!important;border-radius:16px!important}
+#mainApp .modal .panel .formgrid{margin-top:8px!important}
+#mainApp .modal .panel .actions{gap:7px!important;flex-wrap:wrap!important}
+#mainApp .atlas-returns-form-title,#mainApp .atlas-returns-search-title{color:#1b3b52!important;font-weight:850!important}
+#mainApp .atlas-returns-form-actions,#mainApp .atlas-returns-search-actions{display:flex!important;gap:7px!important;flex-wrap:wrap!important;align-items:center!important}
+@media(max-width:800px){
+ #mainApp .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ #mainApp .formgrid>.field{min-width:0!important}
+ #mainApp .orders-filterbar,#mainApp .report-filters,#mainApp .atlas-audit-filters,
+ #mainApp .atlas-returns-search,#mainApp .atlas-returns-form{padding:9px!important;gap:8px!important}
+ #mainApp .tablewrap table:not(.order-loadbox table),#mainApp .report-table{min-width:620px!important}
+ #mainApp .modal{padding:7px!important;align-items:center!important}
+ #mainApp .modal .panel{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 14px)!important;padding:12px!important}
+ #mainApp .panel>h3:first-child,#mainApp .panel>h2:first-child{font-size:15px!important}
+}
+@media(max-width:420px){
+ #mainApp .formgrid{grid-template-columns:minmax(0,1fr)!important}
+ #mainApp .formgrid .field{width:100%!important}
+ #mainApp .modal .panel{border-radius:13px!important}
+}
 </style>
 </body>
 
