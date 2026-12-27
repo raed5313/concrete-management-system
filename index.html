@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-31">
+<meta name="atlas-release" content="20261227-32">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3403,12 +3403,22 @@ pageSections.forEach(el=>{
 let foundItem = menuList.find(x=>x[0]===p);
 
 $('pageTitle').textContent = foundItem ? String(foundItem[1] || '').replace(/^[^\w\u0600-\u06FF]+/,'').trim() : 'لوحة التحكم';
-document.querySelectorAll('[data-page]').forEach(b=>
-b.classList.toggle('active', b.dataset.page===p)
-);
+document.querySelectorAll('[data-page]').forEach(b=>{
+ const isActive=b.dataset.page===p;
+ b.classList.toggle('active',isActive);
+ if(isActive)b.setAttribute('aria-current','page');
+ else b.removeAttribute('aria-current');
+});
 const activeNav=$('nav').querySelector('[data-page="'+p+'"]');
-const activeSub=activeNav?.closest('.atlas-role-submenu');
+const activeSub=activeNav?.closest('.atlas-role-submenu,.atlas-plant-submenu');
 if(activeSub){
+ // أبقِ مجموعة الصفحة الحالية مفتوحة وأغلق بقية المجموعات حتى عند فتح رابط مباشر أو استعادة آخر صفحة.
+ $('nav').querySelectorAll('[data-nav-group]').forEach(groupBtn=>{
+  const groupMenu=document.querySelector('[data-nav-submenu="'+groupBtn.dataset.navGroup+'"]');
+  const isCurrent=groupMenu===activeSub;
+  groupBtn.setAttribute('aria-expanded',String(isCurrent));
+  if(groupMenu)groupMenu.hidden=!isCurrent;
+ });
  activeSub.hidden=false;
  const groupBtn=activeSub.previousElementSibling;
  if(groupBtn)groupBtn.setAttribute('aria-expanded','true');
