@@ -19,7 +19,7 @@
   window.addEventListener('error',function(){window.setTimeout(recover,1000);});
 })();
 </script>
-<meta name="atlas-release" content="20261227-24">
+<meta name="atlas-release" content="20261227-25">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d12">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -8430,6 +8430,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
     let atlasUpdateRegistration = null;
     const atlasCanReloadForUpdate = () => {
       if (document.visibilityState !== "visible") return false;
+      if (document.body.classList.contains("atlas-session-checking") || document.getElementById("atlas-session-startup")) return false;
       const active = document.activeElement;
       if (active && (active.matches("input,textarea,select,[contenteditable='true']") ||
           active.isContentEditable)) return false;
