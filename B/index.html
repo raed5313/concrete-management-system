@@ -5182,6 +5182,7 @@ let totalLoadQty = ls.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
 const qtyA = ls.filter(l => !isBBranchLoad(l)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
 const qtyB = ls.filter(isBBranchLoad).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
 const isSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId) || ls.some(l=>!!l.sourceLoadId));
+const isActiveSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId));
 const unitPrice = Number(o.price)||0;
 const valueA = qtyA*unitPrice;
 const valueB = qtyB*unitPrice;
@@ -5194,7 +5195,7 @@ const valueB = qtyB*unitPrice;
  }, {}));
 let isOrderClosed = ['مكتمل ومجهز','مقفل','مكتمل'].includes(String(o.status||'').trim());
 let hasInvoice = data.invoices.some(inv => String(inv.orderNo || '') === String(o.no)) || data.receipts.some(rec => String(rec.orderNo || '') === String(o.no) && Number(rec.amount || 0) > 0);
-let stateClass = isSharedOrder ? (isOrderClosed ? 'order-locked' : 'order-open') : (hasInvoice ? 'order-invoiced' : isOrderClosed ? 'order-locked' : 'order-open');
+let stateClass = isActiveSharedOrder ? (isOrderClosed ? 'order-locked' : 'order-open') : (hasInvoice ? 'order-invoiced' : isOrderClosed ? 'order-locked' : 'order-open');
 
 let statusBadge = isSharedOrder && isOrderClosed ? '<span style="color:#0756a6;font-weight:1000">🔒 مقفل</span>' : o.status==='قيد التجهيز' ? '<span class="badge-alert">جديد / قيد التجهيز</span>' :
                   o.status==='قيد العمل' ? '<span style="color:#e4b84f;font-weight:bold">⏳ جاري العمل</span>' :
@@ -5204,7 +5205,7 @@ let canManageOrder = isManager || isPlant;
 let canPrintOnly = isAccountant;
 
 return `
-<tr class="${stateClass} order-card ${isSharedOrder ? "shared-order-card" : ""}">
+<tr class="${stateClass} order-card ${isActiveSharedOrder ? "shared-order-card" : ""}">
 <td colspan="11" class="atlas-order-cell">
  <div class="atlas-order-layout">
   <div class="atlas-order-field atlas-order-no"><small>رقم الأمر</small><strong>${isSharedOrder ? (o.sourceBranch === 'B' ? '<span style="color:#16813a;font-size:27px;font-weight:1000;line-height:1">B</span>/' : '<span style="color:#e00020;font-size:27px;font-weight:1000;line-height:1">A</span>/') : ""}${esc(String(o.no).replace(/^B-/,""))}</strong>${o.sourceBranch === "A" && o.sourceOrderId ? '<span style="display:inline-block;color:#e00020;font-size:13px;font-weight:900;margin-top:4px">مرسل من فرع A</span>' : o.sourceBranch === "B" && o.sourceOrderId ? '<span style="display:inline-block;color:#16813a;font-size:13px;font-weight:900;margin-top:4px">مرسل من فرع B</span>' : ""}</div>
