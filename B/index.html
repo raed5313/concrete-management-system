@@ -14779,3 +14779,112 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #payroll tbody td,#advances tbody td,#bonuses tbody td,#fines tbody td{padding:8px 7px;font-size:10px}
 }
 </style>
+
+
+<style id="atlas-inventory-fuel-premium-v100">
+/* ATLAS v100 — warehouse and fuel workspaces, presentation only */
+#inventory,#fuel{color:#172536}
+#inventory>.panel,#fuel>.panel{
+ background:#fff;border:1px solid #e1e9f0;border-radius:15px;
+ box-shadow:0 5px 18px rgba(25,48,72,.045);overflow:hidden
+}
+#inventory>.panel>.head,#fuel>.panel>.head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:14px 16px;margin:0 0 10px;border-bottom:1px solid #e8edf3;
+ background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)
+}
+#inventory>.panel>.head h3,#fuel>.panel>.head h3{
+ margin:0;color:#18354f;font-size:16px;font-weight:850
+}
+#inventory>.panel>.head .btn,#fuel>.panel>.head .btn{
+ min-height:35px;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;box-shadow:none
+}
+#inventory #atlasInventorySummary,#fuel #atlasFuelTotals{
+ display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;
+ margin:12px!important;padding:0
+}
+#fuel #atlasFuelTotals{grid-template-columns:repeat(3,minmax(0,1fr))}
+#inventory #atlasInventorySummary .detail,#fuel #atlasFuelTotals .detail{
+ display:flex;flex-direction:column;justify-content:space-between;gap:8px;
+ min-width:0;min-height:76px;padding:11px;border:1px solid #e2eaf1;
+ border-radius:10px;background:#f8fafc;color:#53697d;font-size:11px;font-weight:750
+}
+#inventory #atlasInventorySummary .detail strong,#fuel #atlasFuelTotals .detail strong{
+ display:block;color:#183d59;font-size:clamp(17px,2vw,22px);font-weight:850;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere
+}
+#inventory #atlasInventorySummary .detail:nth-child(1){border-top:3px solid #3977a7}
+#inventory #atlasInventorySummary .detail:nth-child(2){border-top:3px solid #d18a43}
+#inventory #atlasInventorySummary .detail:nth-child(3){border-top:3px solid #c65b5b}
+#inventory #atlasInventorySummary .detail:nth-child(4){border-top:3px solid #26966b}
+#inventory #atlasInventorySummary .detail:nth-child(5){border-top:3px solid #6c7eaa}
+#fuel #atlasFuelTotals .detail:nth-child(1){border-top:3px solid #26966b}
+#fuel #atlasFuelTotals .detail:nth-child(2){border-top:3px solid #c65b5b}
+#fuel #atlasFuelTotals .detail:nth-child(3){border-top:3px solid #3977a7}
+#inventory>.panel>.panel,#fuel>.panel>.panel{
+ border-radius:12px!important;box-shadow:0 2px 9px rgba(25,48,72,.035)
+}
+#inventory>.panel>.panel h3,#fuel>.panel>.panel h3{
+ font-size:14px;font-weight:850;padding-bottom:8px;border-bottom:1px solid rgba(30,55,75,.1)
+}
+#inventory .formgrid,#fuel .formgrid{gap:10px}
+#inventory .field label,#fuel .field label{color:#425a70;font-size:11px;font-weight:750}
+#inventory input,#inventory select,#inventory textarea,
+#fuel input,#fuel select,#fuel textarea{
+ min-height:39px;padding:8px 10px;border:1px solid #d7e1ea;border-radius:8px;
+ background:#fff;color:#20364a;font-size:12px
+}
+#inventory textarea,#fuel textarea{min-height:68px}
+#inventory .btn,#fuel .btn{
+ min-height:31px;padding:6px 10px;border-radius:8px;font-size:10.5px;font-weight:800;box-shadow:none
+}
+#inventory .tablewrap,#fuel .tablewrap{
+ max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+ margin:0 10px 12px;border:1px solid #e1e8ef;border-radius:10px;background:#fff;
+ scrollbar-width:thin
+}
+#inventory table,#fuel table{
+ width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:12px
+}
+#inventory thead th,#fuel thead th{
+ position:sticky;top:0;z-index:2;padding:10px 9px;
+ color:#29445e;background:#edf3f8;border-bottom:1px solid #d9e3ec;
+ font-weight:850;text-align:center;white-space:nowrap
+}
+#inventory tbody td,#fuel tbody td{
+ padding:9px 8px;color:#2b4053;border-bottom:1px solid #edf1f5;
+ text-align:center;vertical-align:middle;white-space:nowrap
+}
+#inventory tbody tr:nth-child(even),#fuel tbody tr:nth-child(even){background:#fafcfe}
+#inventory tbody tr:hover,#fuel tbody tr:hover{background:#f0f6fb}
+#inventory tbody tr:last-child td,#fuel tbody tr:last-child td{border-bottom:0}
+#inventory tbody td:last-child,#fuel tbody td:last-child{font-variant-numeric:tabular-nums}
+#inventory .panel[style*="background:#f0faf4"]{background:#f3faf6!important;border-color:#cfe7d8!important}
+#fuel .panel[style*="background:#f0faf4"]{background:#f3faf6!important;border-color:#cfe7d8!important}
+#fuel .panel[style*="background:#fff7f7"]{background:#fff7f7!important;border-color:#f0d5d5!important}
+@media(max-width:760px){
+ #inventory>.panel,#fuel>.panel{border-radius:12px}
+ #inventory>.panel>.head,#fuel>.panel>.head{padding:11px 12px;margin-bottom:8px}
+ #inventory>.panel>.head h3,#fuel>.panel>.head h3{font-size:14px}
+ #inventory>.panel>.head .btn,#fuel>.panel>.head .btn{min-height:32px;padding:6px 9px;font-size:10px}
+ #inventory #atlasInventorySummary{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #fuel #atlasFuelTotals{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #inventory #atlasInventorySummary .detail,#fuel #atlasFuelTotals .detail{
+  min-height:69px;padding:8px;font-size:9.5px
+ }
+ #inventory #atlasInventorySummary .detail strong,#fuel #atlasFuelTotals .detail strong{font-size:17px}
+ #inventory>.panel>.panel,#fuel>.panel>.panel{margin:9px 8px!important;padding:10px!important}
+ #inventory .formgrid,#fuel .formgrid{gap:8px}
+ #inventory .field label,#fuel .field label{font-size:10px}
+ #inventory input,#inventory select,#inventory textarea,
+ #fuel input,#fuel select,#fuel textarea{min-height:36px;padding:7px 8px;font-size:11px}
+ #inventory .tablewrap,#fuel .tablewrap{margin:0 7px 9px}
+ #inventory thead th,#fuel thead th{padding:8px 7px;font-size:10px}
+ #inventory tbody td,#fuel tbody td{padding:7px 6px;font-size:10px}
+}
+@media(max-width:360px){
+ #fuel #atlasFuelTotals{grid-template-columns:1fr}
+ #fuel #atlasFuelTotals .detail{min-height:58px}
+}
+</style>
+
