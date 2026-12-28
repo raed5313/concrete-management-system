@@ -14204,3 +14204,42 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #fuel .formgrid .field.full{grid-column:auto}
 }
 </style>
+
+
+<style id="atlas-dashboard-premium-v89">
+@media screen{
+ #dashboard .stats{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px!important;margin:0 0 14px!important}
+ #dashboard .stats .stat{min-width:0!important;background:#fff!important;border:1px solid #d9e2ea!important;border-top:3px solid #b18a43!important;border-radius:11px!important;padding:13px 14px!important;color:#53677a!important;box-shadow:0 2px 9px rgba(20,43,67,.045)!important;line-height:1.55!important}
+ #dashboard .stats .stat strong{display:block!important;margin-top:5px!important;color:#18354e!important;font-size:clamp(20px,2.2vw,27px)!important;font-weight:850!important;font-variant-numeric:tabular-nums!important}
+ #dashboard .layout{display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(260px,.85fr)!important;gap:12px!important;align-items:start!important}
+ #dashboard .layout>.panel{min-width:0!important;border:1px solid #d9e2ea!important;border-radius:12px!important;background:#fff!important;box-shadow:0 3px 12px rgba(20,43,67,.04)!important;padding:14px!important}
+ #dashboard .layout>.panel>h3{margin:0 0 12px!important;padding-bottom:9px!important;border-bottom:1px solid #e6ebf0!important;color:#18354e!important;font-size:15px!important;font-weight:850!important}
+ #dashboard .layout .tablewrap{max-width:100%!important;overflow-x:auto!important;border:1px solid #e3e9ef!important;border-radius:8px!important}
+ #dashboard .layout table{min-width:460px!important;width:100%!important;border-collapse:separate!important;border-spacing:0!important}
+ #dashboard .layout th{background:#edf2f6!important;color:#29445d!important;white-space:nowrap!important}
+ #dashboard .layout td{border-bottom:1px solid #e9eef2!important}
+ #dashboard .layout tbody tr:nth-child(even){background:#f8fafc!important}
+ #dashboard .atlas-executive-panel{background:#f7f9fb!important}
+ #dashboard .atlas-executive-bottom{gap:10px!important}
+ #dashboard .atlas-progress-card,#dashboard .atlas-shortcuts{border:1px solid #dce5ed!important;border-radius:10px!important;background:#fff!important;padding:12px!important}
+ #dashboard .atlas-customer-ledger{border:1px solid #dce5ed!important;border-radius:10px!important;background:#fff!important;padding:12px!important}
+ #dashboard .atlas-ledger-controls{gap:8px!important;flex-wrap:wrap!important}
+ #dashboard .atlas-ledger-controls select{min-width:180px!important;min-height:39px!important;border:1px solid #c7d4df!important;border-radius:8px!important;background:#fff!important;color:#182e44!important}
+ #dashboard .atlas-ledger-controls button{min-height:39px!important;border-radius:8px!important}
+}
+@media screen and (max-width:760px){
+ #dashboard .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #dashboard .stats .stat{padding:9px 10px!important;font-size:12px!important}
+ #dashboard .stats .stat strong{font-size:19px!important}
+ #dashboard .layout{grid-template-columns:minmax(0,1fr)!important;gap:9px!important}
+ #dashboard .layout>.panel{padding:10px!important}
+ #dashboard .atlas-executive-panel{padding:10px!important}
+ #dashboard .atlas-ledger-controls select,#dashboard .atlas-ledger-controls button{width:100%!important;min-width:0!important}
+}
+@media screen and (max-width:360px){
+ #dashboard .stats{gap:5px!important}
+ #dashboard .stats .stat{padding:8px!important;font-size:11px!important}
+ #dashboard .stats .stat strong{font-size:17px!important}
+}
+</style>
+
