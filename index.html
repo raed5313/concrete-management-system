@@ -6,7 +6,7 @@
 (function(){
   function recover(){
     var app=document.getElementById('mainApp'), login=document.getElementById('loginScreen');
-    if(!document.body) return;
+    if(!document.body || document.body.classList.contains('atlas-session-checking')) return;
     document.body.classList.remove('atlas-session-checking');
     var overlay=document.getElementById('atlas-session-startup'); if(overlay) overlay.remove();
     if(app && !app.classList.contains('hidden')) return;
@@ -2160,8 +2160,8 @@ body{display:block!important}
 </style>
 
 </head>
-<body>
-<div hidden id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
+<body class="atlas-session-checking">
+<div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
 
 
 <script id="atlas-startup-recovery">
@@ -2173,7 +2173,7 @@ body{display:block!important}
     var overlay=document.getElementById('atlas-session-startup');
     if(overlay) overlay.remove();
   }
-  release();
+  if (!document.body.classList.contains('atlas-session-checking')) release();
   setTimeout(function(){
     if(ready) return;
     release();
@@ -9436,8 +9436,7 @@ toast('تم مسح وإعادة ضبط النظام بنجاح');
    يشمل ذلك الروابط المخصصة role=plant/accountant/manager؛ ويُتحقق من تطابق الدور والفرع داخل activateUserSession.
    لا يتم تسجيل الخروج عند التحديث، والخروج يتم فقط من زر تسجيل الخروج. */
 (async function restoreSadaSession(){
-  // أخفِ شاشة الدخول أثناء فحص الجلسة المحفوظة لمنع ظهورها لحظة تحديث الصفحة.
-  document.body.classList.remove('atlas-session-checking');
+  // تبقى شاشة الدخول مخفية وشاشة بدء ATLAS ظاهرة حتى اكتمال التحقق من الجلسة والصلاحيات.
   if (window.atlasMarkStartupReady) window.atlasMarkStartupReady();
   try {
     const sessionRequest = supabaseClient.auth.getSession();
