@@ -14577,3 +14577,75 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 \n
+
+
+<style id="atlas-finance-documents-premium-v97">
+/* ATLAS v97 — invoice, receipt and voucher archive presentation only */
+#invoices,#receipts,#vouchers,#expenses{color:#172536}
+#invoices>.panel,#receipts>.panel,#vouchers>.panel,#expenses>.panel{
+ background:#fff;border:1px solid #e1e9f0;border-radius:15px;
+ box-shadow:0 5px 18px rgba(25,48,72,.045);overflow:hidden
+}
+#invoices .head,#receipts .head,#vouchers .head,#expenses .head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:14px 16px;margin:0 0 10px;border-bottom:1px solid #e8edf3;
+ background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)
+}
+#invoices .head h3,#receipts .head h3,#vouchers .head h3,#expenses .head h3{
+ margin:0;color:#18354f;font-size:16px;font-weight:850
+}
+#invoices .head .btn,#receipts .head .btn,#vouchers .head .btn,#expenses .head .btn{
+ min-height:35px;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;box-shadow:none
+}
+#invoices .tablewrap,#receipts .tablewrap,#vouchers .tablewrap,#expenses .tablewrap{
+ max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;
+ margin:0 12px 13px;border:1px solid #e1e8ef;border-radius:10px;background:#fff
+}
+#invoices table,#receipts table,#vouchers table,#expenses table{
+ width:100%;min-width:720px;border-collapse:separate;border-spacing:0;font-size:12px
+}
+#vouchers table{min-width:980px}
+#invoices thead th,#receipts thead th,#vouchers thead th,#expenses thead th{
+ position:sticky;top:0;z-index:2;padding:11px 9px;background:#edf3f8;color:#29445e;
+ border-bottom:1px solid #d9e3ec;font-weight:850;white-space:nowrap;text-align:center
+}
+#invoices tbody td,#receipts tbody td,#vouchers tbody td,#expenses tbody td{
+ padding:10px 9px;color:#2b4053;border-bottom:1px solid #edf1f5;
+ vertical-align:middle;text-align:center;white-space:nowrap
+}
+#invoices tbody tr:nth-child(even),#receipts tbody tr:nth-child(even),
+#vouchers tbody tr:nth-child(even),#expenses tbody tr:nth-child(even){background:#fafcfe}
+#invoices tbody tr:hover,#receipts tbody tr:hover,#vouchers tbody tr:hover,
+#expenses tbody tr:hover{background:#f0f6fb}
+#invoices tbody tr:last-child td,#receipts tbody tr:last-child td,
+#vouchers tbody tr:last-child td,#expenses tbody tr:last-child td{border-bottom:0}
+#invoices tbody td:nth-child(4),#invoices tbody td:nth-child(5),#invoices tbody td:nth-child(6),
+#receipts tbody td:nth-child(4),#vouchers tbody td:nth-child(6),#expenses tbody td:nth-child(2){
+ font-variant-numeric:tabular-nums;font-weight:800
+}
+#invoices tbody td:nth-child(6){color:#b45336}
+#receipts tbody td:nth-child(4){color:#14734e}
+#vouchers tbody td:nth-child(6){color:#1d5d83}
+#invoices .btn,#receipts .btn,#vouchers .btn,#expenses .btn{
+ min-height:29px;padding:5px 9px;border-radius:7px;font-size:10.5px;box-shadow:none
+}
+#receipts tfoot td{background:#f5f8fb;border-top:1px solid #e1e8ef;color:#42586d;font-weight:750}
+#vouchers> .panel>p.muted{margin:0 13px 11px;padding:10px 12px;border-right:3px solid #7394ad;
+ border-radius:7px;background:#f5f8fb;color:#52677a;font-size:11.5px;line-height:1.8}
+#invoices input,#invoices select,#receipts input,#receipts select,
+#vouchers input,#vouchers select,#expenses input,#expenses select,#expenses textarea{
+ border:1px solid #d7e1ea;border-radius:8px;background:#fff;color:#20364a
+}
+@media(max-width:700px){
+ #invoices>.panel,#receipts>.panel,#vouchers>.panel,#expenses>.panel{border-radius:12px}
+ #invoices .head,#receipts .head,#vouchers .head,#expenses .head{padding:11px 12px;margin-bottom:8px}
+ #invoices .head h3,#receipts .head h3,#vouchers .head h3,#expenses .head h3{font-size:14px}
+ #invoices .head .btn,#receipts .head .btn,#vouchers .head .btn,#expenses .head .btn{
+  min-height:32px;padding:6px 9px;font-size:10px
+ }
+ #invoices .tablewrap,#receipts .tablewrap,#vouchers .tablewrap,#expenses .tablewrap{margin:0 8px 10px}
+ #invoices thead th,#receipts thead th,#vouchers thead th,#expenses thead th{padding:9px 7px;font-size:10px}
+ #invoices tbody td,#receipts tbody td,#vouchers tbody td,#expenses tbody td{padding:8px 7px;font-size:10px}
+ #vouchers> .panel>p.muted{margin:0 9px 9px;font-size:10.5px}
+}
+</style>
