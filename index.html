@@ -15429,3 +15429,51 @@ body.atlas-role-manager .main > header.top{display:none!important}
 #orders #ordersBody .atlas-load-total>strong bdi{color:#075eb5!important;font-weight:950!important}
 #orders #ordersBody .load-details summary{font-weight:900!important}
 </style>
+
+
+<style id="atlas-load-cards-compact-v110">
+/* ATLAS v110 — تصغير بطاقة الحمولات بدرجة بسيطة مع الحفاظ على وضوح التفاصيل */
+#orders #ordersBody .order-loadbox.atlas-load-list{
+  padding:7px!important;
+  border-radius:8px!important;
+}
+#orders #ordersBody .order-loadbox .atlas-load-row{
+  padding-top:4px!important;
+  padding-bottom:4px!important;
+  gap:7px!important;
+}
+#orders #ordersBody .atlas-load-list .atlas-load-seq,
+#orders #ordersBody .atlas-load-list .atlas-load-driver{
+  font-size:10.5px!important;
+}
+#orders #ordersBody .atlas-load-list .atlas-load-vehicle{
+  padding:2px 4px!important;
+  font-size:10px!important;
+}
+#orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty,
+#orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty bdi{
+  font-size:13px!important;
+  min-width:45px!important;
+}
+#orders #ordersBody .atlas-load-list .atlas-load-print,
+#orders #ordersBody .atlas-load-list .atlas-load-edit,
+#orders #ordersBody .atlas-load-list .atlas-load-delete{
+  flex-basis:21px!important;width:21px!important;height:22px!important;
+}
+#orders #ordersBody .order-loadbox .atlas-load-total{
+  margin-top:5px!important;padding-top:6px!important;
+}
+#orders #ordersBody .atlas-load-list .atlas-load-total>strong,
+#orders #ordersBody .atlas-load-list .atlas-load-total>strong bdi{
+  font-size:15px!important;
+}
+#orders #ordersBody .atlas-load-list .atlas-register-load{
+  min-height:27px!important;padding:3px 7px!important;font-size:12px!important;
+}
+@media(max-width:520px){
+  #orders #ordersBody .order-loadbox.atlas-load-list{padding:6px!important}
+  #orders #ordersBody .atlas-load-list .atlas-load-row{gap:3px!important;padding:2px 3px!important}
+  #orders #ordersBody .atlas-load-list .atlas-load-driver{font-size:10px!important}
+  #orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty{font-size:12px!important;min-width:42px!important}
+}
+</style>
