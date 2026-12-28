@@ -14404,3 +14404,117 @@ body.atlas-role-manager .main > header.top{display:none!important}
 @media(max-width:900px){#orders .orders-filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}#orders .orders-filter-search{grid-column:1/-1}#orders .orders-filterbar>.btn{width:100%}}
 @media(max-width:520px){#orders>.panel{padding:10px;border-radius:12px}#orders .orders-filterbar{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:9px}#orders .orders-filter-field label{font-size:10px}#orders .orders-filterbar input,#orders .orders-filterbar select{min-height:35px;font-size:11px}#orders .orders-filterbar>.btn{min-height:34px;padding:6px 7px;font-size:10px}#orders .atlas-order-color-legend{gap:7px 10px;padding:8px}#orders .atlas-legend-item{font-size:9.5px}}
 </style>
+
+
+<style id="atlas-people-attendance-premium-v95">
+/* ATLAS v95 — refinement of employee and attendance workspaces; presentation only */
+#employees, #attendance{
+  color:#172536;
+}
+#employees .panel, #attendance .panel{
+  background:#fff;
+  border:1px solid #e3eaf1;
+  border-radius:15px;
+  box-shadow:0 5px 18px rgba(25,48,72,.045);
+  overflow:hidden;
+}
+#employees .head, #attendance .head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 17px;
+  margin:0 0 12px;
+  border-bottom:1px solid #e8edf3;
+  background:linear-gradient(180deg,#fff 0%,#f8fafc 100%);
+}
+#employees .head h3, #attendance .head h3{
+  margin:0;
+  color:#18324b;
+  font-size:17px;
+  font-weight:800;
+  letter-spacing:.1px;
+}
+#employees .head .btn, #attendance .head .btn{
+  min-height:36px;
+  padding:7px 13px;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:750;
+  box-shadow:none;
+}
+#employees table, #attendance table{
+  width:100%;
+  border-collapse:separate;
+  border-spacing:0;
+  font-size:12px;
+}
+#employees thead th, #attendance thead th{
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:11px 10px;
+  color:#314b64;
+  background:#edf3f8;
+  border-bottom:1px solid #dbe5ee;
+  font-weight:800;
+  white-space:nowrap;
+  text-align:center;
+}
+#employees tbody td, #attendance tbody td{
+  padding:10px 9px;
+  color:#26394b;
+  border-bottom:1px solid #edf1f5;
+  text-align:center;
+  vertical-align:middle;
+  white-space:nowrap;
+}
+#employees tbody tr:nth-child(even), #attendance tbody tr:nth-child(even){
+  background:#fafcfe;
+}
+#employees tbody tr:hover, #attendance tbody tr:hover{
+  background:#f0f6fb;
+}
+#employees tbody td:last-child, #attendance tbody td:last-child{
+  white-space:nowrap;
+}
+#employees .tablewrap, #attendance .tablewrap{
+  max-width:100%;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:thin;
+}
+#employees table{min-width:760px}
+#attendance table{min-width:650px}
+#employees .btn, #attendance .btn{
+  min-height:30px;
+  padding:5px 9px;
+  border-radius:8px;
+  font-size:11px;
+  box-shadow:none;
+}
+#employees input, #employees select, #attendance input, #attendance select, #attendance textarea{
+  border-color:#d7e1ea;
+  border-radius:9px;
+  background:#fff;
+}
+@media(max-width:700px){
+  #employees .panel, #attendance .panel{border-radius:12px}
+  #employees .head, #attendance .head{
+    align-items:center;
+    padding:11px 12px;
+    gap:8px;
+    margin-bottom:8px;
+  }
+  #employees .head h3, #attendance .head h3{font-size:14px}
+  #employees .head .btn, #attendance .head .btn{
+    min-height:32px;
+    padding:6px 9px;
+    font-size:10px;
+    white-space:nowrap;
+  }
+  #employees thead th, #attendance thead th{padding:9px 8px;font-size:10px}
+  #employees tbody td, #attendance tbody td{padding:8px 7px;font-size:10px}
+}
+</style>
+\n
