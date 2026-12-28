@@ -14166,3 +14166,50 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 </body></html>
+
+<style id="atlas-fuel-premium-v88">
+@media screen{
+ #fuel>.panel{padding:clamp(11px,1.5vw,19px);border:1px solid #d7e1e9;border-radius:15px;background:#f8fafc;box-shadow:0 5px 18px rgba(25,48,70,.045)}
+ #fuel>.panel>.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:2px 2px 13px;border-bottom:1px solid #e1e8ee;margin-bottom:14px}
+ #fuel>.panel>.head h3{font-size:clamp(16px,1.5vw,20px);font-weight:850;color:#173650}
+ #fuel #atlasFuelTotals .detail{min-width:0;border-radius:11px;box-shadow:0 2px 7px rgba(20,45,65,.035);font-weight:700}
+ #fuel>.panel>.panel{padding:clamp(10px,1.3vw,16px)!important;border-radius:12px!important;box-shadow:0 2px 8px rgba(20,45,65,.035)}
+ #fuel>.panel>.panel h3{font-size:15px;font-weight:850;margin-bottom:12px}
+ #fuel .formgrid{gap:10px 12px}
+ #fuel .formgrid .field label{display:block;margin-bottom:5px;font-size:12px;font-weight:750;color:#334b60}
+ #fuel .formgrid input,#fuel .formgrid select,#fuel .formgrid textarea{width:100%;padding:8px 10px;font-size:13px;min-height:39px;outline-color:#7298b5}
+ #fuel .formgrid textarea{min-height:58px}
+ #fuel .btn{min-height:35px;padding:7px 12px;border-radius:8px;font-weight:750}
+ #fuel h3:not(.head h3){font-size:14px;font-weight:850;color:#24435b;margin:17px 2px 9px}
+ #fuel .tablewrap{border:1px solid #dce5ec;border-radius:10px;background:#fff;overflow:auto;overscroll-behavior-x:contain}
+ #fuel table{border-collapse:separate;border-spacing:0;min-width:650px}
+ #fuel table thead th{position:sticky;top:0;z-index:1;background:#eaf0f5;color:#29445a;font-size:11px;font-weight:850;white-space:nowrap;padding:10px 9px}
+ #fuel table tbody td{padding:9px;font-size:12px;border-bottom:1px solid #edf1f4}
+ #fuel table tbody tr:nth-child(even){background:#f8fafc}
+ #fuel table tbody tr:last-child td{border-bottom:0}
+ #fuel #atlasFuelAnalysisTotals .detail{border:1px solid #dce5ec;border-radius:9px;background:#fff;padding:10px}
+ #fuel #atlasFuelAnalysisTotals .detail strong{font-size:18px;color:#183b56}
+ #fuel .muted{font-size:11px;color:#66798a}
+}
+@media screen and (max-width:700px){
+ #fuel>.panel{padding:10px!important;border-radius:12px}
+ #fuel>.panel>.head{align-items:flex-start}
+ #fuel #atlasFuelTotals{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #fuel #atlasFuelTotals .detail{padding:7px 5px;font-size:10px;line-height:1.5}
+ #fuel #atlasFuelTotals .detail strong{font-size:14px;overflow-wrap:anywhere}
+ #fuel>.panel>.panel{margin:10px 0!important;padding:10px!important}
+ #fuel .formgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #fuel .formgrid .field.full{grid-column:1/-1}
+ #fuel .formgrid .field label{font-size:11px}
+ #fuel .formgrid input,#fuel .formgrid select{min-height:37px;font-size:12px;padding:7px}
+ #fuel .btn{font-size:11px;min-height:33px;padding:6px 9px}
+ #fuel #atlasFuelAnalysisTotals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #fuel .tablewrap{margin-bottom:10px}
+}
+@media screen and (max-width:380px){
+ #fuel #atlasFuelTotals .detail{font-size:9px}
+ #fuel #atlasFuelTotals .detail strong{font-size:12px}
+ #fuel .formgrid{grid-template-columns:1fr}
+ #fuel .formgrid .field.full{grid-column:auto}
+}
+</style>
