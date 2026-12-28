@@ -2450,7 +2450,7 @@ body{display:block!important}
 <div class="orders-filter-field"><label for="ordersStatusFilter">الحالة</label><select id="ordersStatusFilter"><option value="">الكل</option><option>قيد التجهيز</option><option>قيد العمل</option><option>مكتمل ومجهز</option><option>تم التسجيل</option></select></div>
 <div class="orders-filter-field orders-filter-search"><label for="ordersGeneralSearch">البحث العام</label><input type="search" id="ordersGeneralSearch" placeholder="رقم الأمر أو اسم العميل أو الموقع أو الصب"></div>
 <button type="button" class="btn primary" onclick="render()">⌕ بحث</button>
-<button type="button" class="btn atlas-orders-print-icon" onclick="window.print()" title="طباعة أوامر التجهيز" aria-label="طباعة أوامر التجهيز"><span aria-hidden="true">⎙</span></button>
+<button type="button" class="btn atlas-orders-print-icon" onclick="window.print()" title="طباعة أوامر التجهيز" aria-label="طباعة أوامر التجهيز"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7zM18 11h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <button type="button" class="btn" onclick="clearOrdersFilters()">مسح</button>
 </div>
 <div class="atlas-order-color-legend" aria-label="دلالة ألوان أوامر التجهيز">
@@ -15557,9 +15557,9 @@ body.atlas-role-manager .main > header.top{display:none!important}
   background:#edf2f6!important;color:#17324d!important;
   font-size:0!important;box-shadow:none!important;
  }
- .orders-filterbar .atlas-orders-print-icon span{
-  display:block!important;font-family:Arial,sans-serif!important;
-  font-size:25px!important;line-height:1!important;color:#17324d!important;
+ .orders-filterbar .atlas-orders-print-icon svg{
+  display:block!important;width:23px!important;height:23px!important;
+  color:#17324d!important;flex:0 0 23px!important;
  }
  .orders-filterbar .atlas-orders-print-icon:hover,
  .orders-filterbar .atlas-orders-print-icon:active{
