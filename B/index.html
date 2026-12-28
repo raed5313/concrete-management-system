@@ -5455,7 +5455,7 @@ function printConcreteReturnsReport(){
  }).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
  const total=rows.reduce((n,r)=>n+(Number(r.quantity)||0),0);
  const body=rows.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.date||'—')+'</td><td style="color:#e87516;font-weight:700">'+esc(r.resistance||'—')+'</td><td style="color:#159447;font-weight:700">'+esc(r.supplied_to||'—')+'</td><td style="color:#1875d1;font-weight:700">'+esc(r.returned_from||'—')+'</td><td style="color:#d62828;font-weight:700">'+fmt(Number(r.quantity||0).toFixed(2))+'</td><td>'+esc(r.driver_vehicle||'—')+'</td><td>'+esc(r.notes||'—')+'</td></tr>').join('');
- const html='<div class="r atlas-returns-print"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف رواجع الكونكريت</div><p>الفترة: '+esc(from||'—')+' إلى '+esc(to||'—')+'</p><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى</th><th>مسترجع من</th><th>الكمية م³</th><th>السائق / الخلاطة</th><th>ملاحظات</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">لا توجد سجلات</td></tr>')+'</tbody></table><h3>عدد الحالات: '+rows.length+' — إجمالي الأمتار المسترجعة: '+fmt(total.toFixed(2))+' م³</h3><div class="atlas-return-signatures" style="display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:flex-start!important;gap:8mm;width:100%;margin:3mm 0 0!important;padding:2mm 3mm 0;min-height:16mm;page-break-inside:avoid;break-inside:avoid;flex-shrink:0;position:relative;z-index:2;text-align:center;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;color:#111;border-top:1px solid #777"><div style="display:block!important;width:46%!important;min-height:20mm">توقيع المعمل<div style="display:block!important;width:100%;height:12mm;margin-top:2mm;border-bottom:1.5px solid #111"></div></div><div style="display:block!important;width:46%!important;min-height:20mm">توقيع المدير<div style="display:block!important;width:100%;height:12mm;margin-top:2mm;border-bottom:1.5px solid #111"></div></div></div></div>';
+ const html='<div class="r atlas-returns-print"><div class="head"><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف رواجع الكونكريت</div><p>الفترة: '+esc(from||'—')+' إلى '+esc(to||'—')+'</p><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>المقاومة</th><th>مجهّز إلى</th><th>مسترجع من</th><th>الكمية م³</th><th>السائق / الخلاطة</th><th>ملاحظات</th></tr></thead><tbody>'+(body||'<tr><td colspan="8">لا توجد سجلات</td></tr>')+'</tbody></table><h3>عدد الحالات: '+rows.length+' — إجمالي الأمتار المسترجعة: '+fmt(total.toFixed(2))+' م³</h3><div class="atlas-return-signatures" style="display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:flex-start!important;gap:8mm;width:100%;margin:3mm 0 0!important;padding:2mm 3mm 0;min-height:16mm;page-break-inside:avoid;break-inside:avoid;flex-shrink:0;position:relative;z-index:2;text-align:center;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;color:#111;border-top:1px solid #777"><div style="display:block!important;width:46%!important;min-height:20mm">توقيع المعمل<div style="display:block!important;width:100%;height:12mm;margin-top:2mm;border-bottom:1.5px solid #111"></div></div><div style="display:block!important;width:46%!important;min-height:20mm">توقيع المدير<div style="display:block!important;width:100%;height:12mm;margin-top:2mm;border-bottom:1.5px solid #111"></div></div></div></div>';
  printDocA4('كشف رواجع الكونكريت',html);
 }
 
@@ -5678,7 +5678,7 @@ function printOperationalRecord(type,id){
   const advRows=adv.length?adv.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.date||'—')+'</td><td>'+esc(x.notes||'—')+'</td><td>'+money(x.amount)+'</td><td>'+money(x.deducted)+'</td><td>'+money(x.remaining??(Number(x.amount||0)-Number(x.deducted||0)))+'</td></tr>').join(''):'<tr><td colspan="6">لا توجد سلف مسجلة لهذا الشهر</td></tr>';
   const fineRows=fines.length?fines.map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(x.date||'—')+'</td><td>'+esc(x.reason||'—')+'</td><td>'+esc(x.notes||'—')+'</td><td>'+money(x.amount)+'</td></tr>').join(''):'<tr><td colspan="5">لا توجد غرامات مسجلة لهذا الشهر</td></tr>';
   const details=[['الموظف',r.employee],['الشهر',month],['الراتب الأساسي',money(r.base_salary)],['المكافآت',money(r.bonuses_total)],['إجمالي السلف المستقطعة',money(r.advances_deducted)],['إجمالي الغرامات',money(r.fines_total)],['صافي المستحق',money(r.net_due)],['المبلغ المستلم',money(r.paid)],['المتبقي',money(r.remaining)]].map(x=>'<tr><td>'+esc(x[0])+'</td><td>'+esc(x[1]??'—')+'</td></tr>').join('');
-  const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف راتب الموظف</div><table class="data">'+details+'</table><h3>تفاصيل جميع السلف خلال الشهر</h3><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>ملاحظات</th><th>مبلغ السلفة</th><th>المستقطع</th><th>المتبقي</th></tr></thead><tbody>'+advRows+'</tbody></table><h3>تفاصيل جميع الغرامات خلال الشهر</h3><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>سبب الغرامة</th><th>ملاحظات</th><th>المبلغ</th></tr></thead><tbody>'+fineRows+'</tbody></table><div style="display:flex;justify-content:space-between;gap:35px;margin-top:65px;text-align:center"><div style="width:45%">توقيع الموظف<br><br>..............................</div><div style="width:45%">توقيع المحاسب<br><br>..............................</div></div></div>';
+  const html='<div class="r"><div class="head"><div class="en">ATLAS CONCRETE</div></div><div class="title">كشف راتب الموظف</div><table class="data">'+details+'</table><h3>تفاصيل جميع السلف خلال الشهر</h3><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>ملاحظات</th><th>مبلغ السلفة</th><th>المستقطع</th><th>المتبقي</th></tr></thead><tbody>'+advRows+'</tbody></table><h3>تفاصيل جميع الغرامات خلال الشهر</h3><table class="data"><thead><tr><th>ت</th><th>التاريخ</th><th>سبب الغرامة</th><th>ملاحظات</th><th>المبلغ</th></tr></thead><tbody>'+fineRows+'</tbody></table><div style="display:flex;justify-content:space-between;gap:35px;margin-top:65px;text-align:center"><div style="width:45%">توقيع الموظف<br><br>..............................</div><div style="width:45%">توقيع المحاسب<br><br>..............................</div></div></div>';
   printDocA4('كشف راتب الموظف',html);return;
  }
  const returnPrintColors={quantity:'#D00000',returned_from:'#1769C2',supplied_to:'#16813A',resistance:'#E07812'};
@@ -5689,10 +5689,10 @@ function printOperationalRecord(type,id){
  }).join('');
  if(type==='concrete_returns'){
   const signatures='<table style="width:100%;margin-top:12mm;border-collapse:collapse;table-layout:fixed;page-break-inside:avoid"><tr><td style="width:50%;text-align:center;vertical-align:top;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;padding:2mm 5mm">توقيع المعمل<div style="height:15mm;border-bottom:1.5px solid #111;margin-top:2mm"></div></td><td style="width:50%;text-align:center;vertical-align:top;font-family:Tahoma,Arial,sans-serif;font-size:13px;font-weight:700;padding:2mm 5mm">توقيع المدير<div style="height:15mm;border-bottom:1.5px solid #111;margin-top:2mm"></div></td></tr></table>';
-  const html='<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">سند راجع كونكريت</div><table class="data">'+labels+'</table>'+signatures+'</div>';
+  const html='<div class="r"><div class="head"><div class="en">ATLAS CONCRETE</div></div><div class="title">سند راجع كونكريت</div><table class="data">'+labels+'</table>'+signatures+'</div>';
   printDocA4('كشف رواجع الكونكريت',html);return;
  }
- printDocA4(operationalConfig[type].title,'<div class="r"><div class="head"><h2>شركة أطلس للكونكريت</h2><div class="en">ATLAS CONCRETE</div></div><div class="title">'+esc(operationalConfig[type].title)+'</div><table class="data">'+labels+'</table></div>');
+ printDocA4(operationalConfig[type].title,'<div class="r"><div class="head"><div class="en">ATLAS CONCRETE</div></div><div class="title">'+esc(operationalConfig[type].title)+'</div><table class="data">'+labels+'</table></div>');
 }
 
 function openForm(title,fields,cb){
@@ -8982,7 +8982,7 @@ let o=data.orders.find(x=>String(x.no)===no);
 if(!o)return;
 printDocA5('وصل أمر تجهيز',`
 <div class="r">
-<div class="head"><h2>شركة أطلس للكونكريت للكونكريت الجاهز</h2><div class="en">ATLAS CONCRETE</div></div>
+<div class="head"><div class="en">ATLAS CONCRETE</div></div>
 <div class="title">وصل أمر تجهيز رقم ${esc(o.no)}</div>
 <div class="top"><div>التاريخ<br>${esc(dateOnly(o.date))}</div><div>رقم الأمر<br><span class="no">${esc(o.no)}</span></div></div>
 <table class="data">
@@ -9234,7 +9234,7 @@ let inv = data.invoices.find(i=>String(i.no)===String(no));
 if(!inv) return;
 printDocA4('فاتورة مبيعات A4',`
 <div class="r">
-<div class="head"><h2>شركة أطلس للكونكريت للكونكريت الجاهز</h2><div class="en">ATLAS CONCRETE - INVOICE</div></div>
+<div class="head"><div class="en">ATLAS CONCRETE - INVOICE</div></div>
 <div class="title">فاتورة مبيعات رقم ${esc(inv.no)}</div>
 <div class="top"><div>اسم العميل<br>${esc(inv.customer)}</div><div>رقم الأمر<br>${esc(inv.orderNo||'—')}</div></div>
 <table class="data">
@@ -9253,7 +9253,7 @@ let rec = data.receipts.find(r=>String(r.no)===String(no));
 if(!rec) return;
 printDocA4('سند قبض',`
 <div class="r">
-<div class="head"><h2>شركة أطلس للكونكريت للكونكريت الجاهز</h2><div class="en">RECEIPT VOUCHER</div></div>
+<div class="head"><div class="en">RECEIPT VOUCHER</div></div>
 <div class="title">سند قبض رقم ${esc(rec.no)}</div>
 <table class="data">
 <tr><td>التاريخ</td><td>${esc(rec.date)}</td></tr>
@@ -10712,7 +10712,7 @@ const loading={};
 function load(k){if(window[k==='excel'?'ExcelJS':'docx'])return Promise.resolve();if(!loading[k])loading[k]=new Promise((ok,no)=>{let el=document.createElement('script');el.src=libs[k];el.onload=ok;el.onerror=()=>{delete loading[k];no(Error('تعذر تحميل مكتبة التصدير'))};document.head.appendChild(el)});return loading[k]}
 const visible=e=>!!e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';
 const date=()=>new Date().toLocaleDateString('en-GB');
-const company='شركة أطلس للكونكريت الجاهز والمقاولات العامة', address='كربلاء المقدسة — الفرع الأول: الجمالية', phones='07703787978 / 07721252662';
+const company='', address='كربلاء المقدسة — الفرع الأول: الجمالية', phones='07703787978 / 07721252662';
 let logoPromise;
 function logo(){if(!logoPromise)logoPromise=(async()=>{let im=new Image();im.src='./atllas-logo.png?v=3';await im.decode();let c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;let ctx=c.getContext('2d');ctx.drawImage(im,0,0);let normal=c.toDataURL('image/png').split(',')[1];ctx.clearRect(0,0,c.width,c.height);ctx.globalAlpha=.12;ctx.drawImage(im,0,0);return {normal,pale:c.toDataURL('image/png').split(',')[1],ratio:c.width/c.height}})().catch(e=>{logoPromise=null;throw e});return logoPromise}
 function data(t,only){let rows=Array.from(t.rows).filter(visible);if(only){let heads=rows.filter(r=>r.parentElement.tagName==='THEAD'||Array.from(r.cells).every(c=>c.tagName==='TH'));rows=heads.concat(only)}return rows.map(r=>Array.from(r.cells).filter(visible).map(c=>{let n=c.cloneNode(true);n.querySelectorAll('button,input,select,textarea,.atlas-office-tools').forEach(x=>x.remove());return {v:n.textContent.trim(),head:c.tagName==='TH',span:c.colSpan}})).filter(r=>r.length)}
