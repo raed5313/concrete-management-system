@@ -14527,3 +14527,62 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 \n
+
+<style id="atlas-purchases-premium-v96">
+/* ATLAS v96 — purchases workspace visual refinement only */
+#purchases{color:#172536}
+#purchases .panel{
+  overflow:hidden;background:#fff;border:1px solid #e2eaf1;border-radius:15px;
+  box-shadow:0 5px 18px rgba(25,48,72,.045)
+}
+#purchases .head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin:0 0 12px;padding:15px 17px;
+  border-bottom:1px solid #e8edf3;
+  background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)
+}
+#purchases .head h3{
+  margin:0;color:#18324b;font-size:17px;font-weight:800;letter-spacing:.1px
+}
+#purchases .head .btn{
+  min-height:36px;padding:7px 13px;border-radius:9px;
+  font-size:12px;font-weight:750;box-shadow:none
+}
+#purchases .tablewrap{
+  max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+  scrollbar-width:thin;border-radius:0 0 14px 14px
+}
+#purchases table{
+  width:100%;min-width:900px;border-collapse:separate;border-spacing:0;font-size:12px
+}
+#purchases thead th{
+  position:sticky;top:0;z-index:2;padding:11px 10px;
+  color:#314b64;background:#edf3f8;border-bottom:1px solid #dbe5ee;
+  font-weight:800;text-align:center;white-space:nowrap
+}
+#purchases tbody td{
+  padding:10px 9px;color:#26394b;border-bottom:1px solid #edf1f5;
+  text-align:center;vertical-align:middle;white-space:nowrap
+}
+#purchases tbody tr:nth-child(even){background:#fafcfe}
+#purchases tbody tr:hover{background:#f0f6fb}
+#purchases tbody td:nth-child(6){
+  color:#17664d;font-weight:800;font-variant-numeric:tabular-nums
+}
+#purchases .btn{
+  min-height:30px;padding:5px 9px;border-radius:8px;
+  font-size:11px;box-shadow:none
+}
+#purchases input,#purchases select,#purchases textarea{
+  border-color:#d7e1ea;border-radius:9px;background:#fff
+}
+@media(max-width:700px){
+  #purchases .panel{border-radius:12px}
+  #purchases .head{padding:11px 12px;gap:8px;margin-bottom:8px}
+  #purchases .head h3{font-size:14px}
+  #purchases .head .btn{min-height:32px;padding:6px 9px;font-size:10px;white-space:nowrap}
+  #purchases thead th{padding:9px 8px;font-size:10px}
+  #purchases tbody td{padding:8px 7px;font-size:10px}
+}
+</style>
+\n
