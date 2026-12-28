@@ -15587,3 +15587,57 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #mainApp aside.side nav#nav>a{transition:none!important}
 }
 </style>
+
+
+<style id="atlas-responsive-performance-v122">
+/* ATLAS v122 — تقليل كلفة الرسم وتسريع استجابة الواجهة دون المساس بالبيانات أو الشبكة */
+@media screen{
+ #mainApp, #mainApp .main, #mainApp .side{
+  scroll-behavior:auto!important;
+ }
+ #mainApp .modal,
+ #mainApp .modal .panel,
+ #mainApp .card,
+ #mainApp .panel,
+ #mainApp .tablewrap,
+ #mainApp .stat,
+ #mainApp button,
+ #mainApp a,
+ #mainApp input,
+ #mainApp select,
+ #mainApp textarea{
+  animation-duration:.10s!important;
+  animation-delay:0s!important;
+  transition-duration:.08s!important;
+  transition-delay:0s!important;
+ }
+ #mainApp .modal .panel{
+  animation-duration:.12s!important;
+  transition-duration:.10s!important;
+  will-change:auto!important;
+ }
+ #mainApp .card,
+ #mainApp .panel,
+ #mainApp .tablewrap,
+ #mainApp .stat,
+ #mainApp .detail{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  box-shadow:0 2px 7px rgba(20,43,62,.045)!important;
+ }
+ #mainApp button:hover,
+ #mainApp a:hover,
+ #mainApp .btn:hover{
+  transform:none!important;
+  filter:none!important;
+ }
+ #mainApp .modal{
+  overscroll-behavior:contain!important;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ #mainApp *,#mainApp *::before,#mainApp *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+ }
+}
+</style>
