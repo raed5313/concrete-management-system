@@ -2451,7 +2451,7 @@ body{display:block!important}
 <div class="orders-filter-field"><label for="ordersStatusFilter">الحالة</label><select id="ordersStatusFilter"><option value="">الكل</option><option>قيد التجهيز</option><option>قيد العمل</option><option>مكتمل ومجهز</option><option>تم التسجيل</option></select></div>
 <div class="orders-filter-field orders-filter-search"><label for="ordersGeneralSearch">البحث العام</label><input type="search" id="ordersGeneralSearch" placeholder="رقم الأمر أو اسم العميل أو الموقع أو الصب"></div>
 <button type="button" class="btn primary" onclick="render()">⌕ بحث</button>
-<button type="button" class="btn" onclick="window.print()">▣ طباعة</button>
+<button type="button" class="btn atlas-orders-print-icon" onclick="window.print()" title="طباعة أوامر التجهيز" aria-label="طباعة أوامر التجهيز"><span aria-hidden="true">⎙</span></button>
 <button type="button" class="btn" onclick="clearOrdersFilters()">مسح</button>
 </div>
 <div class="atlas-order-color-legend" aria-label="دلالة ألوان أوامر التجهيز">
@@ -15479,5 +15479,120 @@ body.atlas-role-manager .main > header.top{display:none!important}
   -webkit-text-fill-color:#000!important;
   text-shadow:none!important;
   font-weight:1000!important;
+}
+</style>
+
+
+<style id="atlas-sidebar-refined-fixed-v120">
+/* ATLAS v120 — قائمة جانبية ثابتة ومختصرة دون تمرير داخلي */
+@media screen{
+ #mainApp aside.side{
+  position:fixed!important;top:0!important;right:0!important;bottom:0!important;
+  height:100vh!important;height:100dvh!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;
+  padding:9px 10px!important;gap:7px!important;
+  background:linear-gradient(180deg,#142b43 0%,#10243a 58%,#0c1d30 100%)!important;
+  border-inline-start:1px solid #38516a!important;
+  box-shadow:0 10px 30px rgba(9,25,42,.18)!important;
+ }
+ #mainApp aside.side nav#nav{
+  flex:1 1 auto!important;min-height:0!important;max-height:none!important;
+  overflow:hidden!important;overscroll-behavior:none!important;
+  padding:2px 1px!important;gap:4px!important;
+ }
+ #mainApp aside.side nav#nav>button,
+ #mainApp aside.side nav#nav>a,
+ #mainApp aside.side nav#nav .atlas-role-group{
+  min-height:32px!important;padding:6px 9px!important;
+  border:1px solid rgba(205,220,234,.13)!important;border-radius:8px!important;
+  background:linear-gradient(110deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;
+  color:#e8eef5!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.25!important;box-shadow:none!important;
+  transition:background .16s ease,border-color .16s ease,color .16s ease!important;
+ }
+ #mainApp aside.side nav#nav>button:hover,
+ #mainApp aside.side nav#nav>a:hover,
+ #mainApp aside.side nav#nav .atlas-role-group:hover{
+  background:rgba(177,138,67,.13)!important;border-color:rgba(218,185,120,.55)!important;
+  color:#fff!important;box-shadow:none!important;transform:none!important;
+ }
+ #mainApp aside.side nav#nav>button.active,
+ #mainApp aside.side nav#nav>a.active,
+ #mainApp aside.side nav#nav .active{
+  background:linear-gradient(100deg,#b18a43,#d2b574)!important;
+  border-color:#e2c98f!important;color:#172b40!important;font-weight:900!important;
+  box-shadow:inset -3px 0 #fff0c5!important;
+ }
+ #mainApp aside.side .brand{
+  flex:0 0 auto!important;padding:8px 8px 9px!important;margin:0!important;
+  border:1px solid #dce5ed!important;border-radius:11px!important;
+  background:#fff!important;box-shadow:0 3px 10px rgba(0,0,0,.08)!important;
+ }
+ #mainApp aside.side .brand .atlas-full-logo{
+  max-width:172px!important;max-height:86px!important;
+ }
+ #mainApp aside.side .brand #atlasMainBranchLabel{
+  min-height:34px!important;height:34px!important;margin:6px 0 0!important;
+  padding:4px 9px!important;border-radius:8px!important;
+  font-size:12px!important;font-weight:900!important;
+  background:#edf3f8!important;border:1px solid #d5e0e9!important;
+  color:#17324d!important;box-shadow:none!important;
+ }
+ #mainApp aside.side .brand #atlasMainBranchLabel::before{font-size:15px!important}
+ #mainApp aside.side .user-info{
+  flex:0 0 auto!important;min-height:34px!important;margin:0!important;
+  padding:6px 8px!important;border-radius:8px!important;
+  background:rgba(255,255,255,.07)!important;border:1px solid rgba(218,230,241,.16)!important;
+  color:#edf3f8!important;box-shadow:none!important;
+ }
+ #mainApp aside.side .user-info span{
+  margin:0!important;font-size:11px!important;line-height:1.35!important;
+  color:#e7d3a5!important;
+ }
+ #mainApp aside.side .side-logout-footer{
+  flex:0 0 auto!important;margin:0!important;padding:0!important;background:transparent!important;
+ }
+ #mainApp aside.side .side-logout-footer button{
+  min-height:34px!important;padding:6px 9px!important;border-radius:8px!important;
+  background:linear-gradient(110deg,#673743,#512b38)!important;
+  border:1px solid #98606b!important;color:#ffe7e9!important;
+  font-size:11px!important;font-weight:800!important;box-shadow:none!important;
+ }
+ .orders-filterbar .atlas-orders-print-icon{
+  flex:0 0 40px!important;width:40px!important;min-width:40px!important;
+  height:39px!important;padding:0!important;display:inline-flex!important;
+  align-items:center!important;justify-content:center!important;
+  border:1px solid #b8c6d3!important;border-radius:8px!important;
+  background:#edf2f6!important;color:#17324d!important;
+  font-size:0!important;box-shadow:none!important;
+ }
+ .orders-filterbar .atlas-orders-print-icon span{
+  display:block!important;font-family:Arial,sans-serif!important;
+  font-size:25px!important;line-height:1!important;color:#17324d!important;
+ }
+ .orders-filterbar .atlas-orders-print-icon:hover,
+ .orders-filterbar .atlas-orders-print-icon:active{
+  background:#e2eaf1!important;color:#17324d!important;
+  transform:none!important;box-shadow:none!important;
+ }
+}
+@media screen and (max-width:800px){
+ #mainApp aside.side{padding:6px 5px!important;gap:5px!important}
+ #mainApp aside.side .brand{padding:5px 4px!important}
+ #mainApp aside.side .brand .atlas-full-logo{max-width:118px!important;max-height:66px!important}
+ #mainApp aside.side .brand #atlasMainBranchLabel{min-height:29px!important;height:29px!important;font-size:10px!important;padding:3px 5px!important}
+ #mainApp aside.side nav#nav{gap:3px!important}
+ #mainApp aside.side nav#nav>button,
+ #mainApp aside.side nav#nav>a,
+ #mainApp aside.side nav#nav .atlas-role-group{
+  min-height:29px!important;padding:5px 5px!important;font-size:9px!important;
+ }
+ #mainApp aside.side .user-info{min-height:29px!important;padding:4px 4px!important}
+ #mainApp aside.side .user-info span{font-size:9px!important}
+ #mainApp aside.side .side-logout-footer button{min-height:30px!important;padding:5px 4px!important;font-size:9px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #mainApp aside.side nav#nav>button,
+ #mainApp aside.side nav#nav>a{transition:none!important}
 }
 </style>
