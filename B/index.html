@@ -5181,7 +5181,7 @@ let ls = atlasLoadsForOrder(o);
 let totalLoadQty = ls.reduce((sum, l) => sum + (Number(l.qty) || 0), 0);
 const qtyA = ls.filter(l => !isBBranchLoad(l)).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
 const qtyB = ls.filter(isBBranchLoad).reduce((sum,l)=>sum+(Number(l.qty)||0),0);
-const isSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId) || ls.some(l=>!!l.sourceLoadId));
+const isSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId));
 const isActiveSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId));
 const unitPrice = Number(o.price)||0;
 const valueA = qtyA*unitPrice;
@@ -5268,7 +5268,7 @@ data.loads.slice().reverse(),
 l=>{
 let o = data.orders.find(ord=>(l.orderId && ord.id ? String(ord.id)===String(l.orderId) : String(ord.no)===String(l.orderNo)))||{};
 const orderLoads=(data.loads||[]).filter(x=>(l.orderId&&x.orderId)?String(x.orderId)===String(l.orderId):String(x.orderNo)===String(o.no));
-const isSharedOrder=!!(o.sentToA||o.sentToB||(['A','B'].includes(o.sourceBranch)&&o.sourceOrderId)||orderLoads.some(x=>!!x.sourceLoadId));
+const isSharedOrder=!!(o.sentToA||o.sentToB||(['A','B'].includes(o.sourceBranch)&&o.sourceOrderId));
 return `<tr>
 <td>${esc(l.no)}</td>
 <td>${esc(l.orderNo)}</td>
@@ -9011,7 +9011,7 @@ function receiptLoad(loadId) {
             ? String(x.orderId) === String(l.orderId)
             : String(x.orderNo) === String(o.no)
     );
-    const isSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId) || allOrderLoads.some(x => !!x.sourceLoadId));
+    const isSharedOrder = !!(o.sentToA || o.sentToB || (['A','B'].includes(o.sourceBranch) && o.sourceOrderId));
     const loadSequence = allOrderLoads.findIndex(x => String(x.no) === String(l.no)) + 1;
     const orderLoads = allOrderLoads.slice(0, Math.max(loadSequence, 0));
     const accumulatedQty = orderLoads.reduce((sum, x) => sum + (Number(x.qty) || 0), 0);
