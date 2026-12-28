@@ -2159,6 +2159,69 @@ body{display:block!important}
 }
 </style>
 
+
+<style id="atlas-orders-search-premium-v107">
+/* ATLAS v107 — refined order search panel; visual-only */
+#orders .orders-filterbar{
+ display:grid!important;
+ grid-template-columns:minmax(130px,.85fr) minmax(130px,.85fr) minmax(145px,.9fr) minmax(240px,1.8fr) auto auto auto!important;
+ align-items:end!important;gap:10px!important;
+ margin:12px 0 16px!important;padding:15px!important;
+ background:#fff!important;color:#20364a!important;
+ border:1px solid #e3eaf1!important;border-radius:14px!important;
+ box-shadow:0 3px 12px rgba(25,48,72,.045)!important;
+}
+#orders .orders-filter-field{min-width:0!important;flex:initial!important;gap:6px!important}
+#orders .orders-filter-field label{
+ color:#405a70!important;font-size:11px!important;font-weight:800!important;
+ letter-spacing:0!important;text-shadow:none!important
+}
+#orders .orders-filter-field input,
+#orders .orders-filter-field select{
+ width:100%!important;min-width:0!important;min-height:42px!important;
+ padding:9px 11px!important;border:1px solid #d5e0e9!important;
+ border-radius:9px!important;background:#f9fbfd!important;
+ color:#20364a!important;font-size:12px!important;font-weight:600!important;
+ box-shadow:none!important;outline:none!important;
+ transition:border-color .15s ease,background .15s ease!important
+}
+#orders .orders-filter-field input::placeholder{color:#8a9aaa!important;opacity:1}
+#orders .orders-filter-field input:focus,
+#orders .orders-filter-field select:focus,
+#orders .orders-filter-field input:focus-visible,
+#orders .orders-filter-field select:focus-visible{
+ border-color:#7898b2!important;background:#fff!important;
+ outline:0!important;outline-offset:0!important;box-shadow:none!important
+}
+#orders .orders-filter-search{min-width:0!important;flex:initial!important}
+#orders .orders-filterbar>.btn{
+ min-height:42px!important;padding:8px 13px!important;border-radius:9px!important;
+ font-size:11px!important;font-weight:850!important;white-space:nowrap!important;
+ box-shadow:none!important;outline:none!important
+}
+#orders .orders-filterbar>.btn.primary{
+ background:#245f87!important;border:1px solid #245f87!important;color:#fff!important
+}
+#orders .orders-filterbar>.btn:not(.primary){
+ background:#f1f5f9!important;border:1px solid #dce5ed!important;color:#38546b!important
+}
+#orders .orders-filterbar>.btn:focus,
+#orders .orders-filterbar>.btn:focus-visible{
+ outline:0!important;box-shadow:none!important
+}
+@media(max-width:1050px){
+ #orders .orders-filterbar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #orders .orders-filter-search{grid-column:1/-1!important}
+ #orders .orders-filterbar>.btn{width:100%!important}
+}
+@media(max-width:420px){
+ #orders .orders-filterbar{gap:8px!important;padding:10px!important;border-radius:11px!important}
+ #orders .orders-filter-field{min-width:0!important}
+ #orders .orders-filter-field input,#orders .orders-filter-field select{min-height:39px!important;font-size:11px!important}
+ #orders .orders-filterbar>.btn{min-height:38px!important;padding:7px 8px!important;font-size:10px!important}
+}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 <div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
