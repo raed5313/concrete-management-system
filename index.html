@@ -14696,3 +14696,77 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #accounts .detail strong{font-size:17px}
 }
 </style>
+
+
+<style id="atlas-employee-finance-premium-v99">
+/* ATLAS v99 — employee payroll, advances, bonuses and fines presentation only */
+#payroll,#advances,#bonuses,#fines{color:#172536}
+#payroll>.panel,#advances>.panel,#bonuses>.panel,#fines>.panel{
+ overflow:hidden;background:#fff;border:1px solid #e1e9f0;border-radius:15px;
+ box-shadow:0 5px 18px rgba(25,48,72,.045)
+}
+#payroll .head,#advances .head,#bonuses .head,#fines .head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:14px 16px;margin:0 0 10px;border-bottom:1px solid #e8edf3;
+ background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)
+}
+#payroll .head{border-top:3px solid #3977a7}
+#advances .head{border-top:3px solid #d18a43}
+#bonuses .head{border-top:3px solid #26966b}
+#fines .head{border-top:3px solid #c65b5b}
+#payroll .head h3,#advances .head h3,#bonuses .head h3,#fines .head h3{
+ margin:0;color:#18354f;font-size:16px;font-weight:850
+}
+#payroll .head .btn,#advances .head .btn,#bonuses .head .btn,#fines .head .btn{
+ min-height:35px;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;box-shadow:none
+}
+#payroll .tablewrap,#advances .tablewrap,#bonuses .tablewrap,#fines .tablewrap{
+ max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+ margin:0 12px 13px;border:1px solid #e1e8ef;border-radius:10px;background:#fff;
+ scrollbar-width:thin
+}
+#payroll table,#advances table,#bonuses table,#fines table{
+ width:100%;border-collapse:separate;border-spacing:0;text-align:center;font-size:12px
+}
+#payroll table{min-width:950px}
+#advances table{min-width:820px}
+#bonuses table,#fines table{min-width:760px}
+#payroll thead th,#advances thead th,#bonuses thead th,#fines thead th{
+ position:sticky;top:0;z-index:2;padding:11px 9px;background:#edf3f8;color:#29445e;
+ border-bottom:1px solid #d9e3ec;font-weight:850;white-space:nowrap
+}
+#payroll tbody td,#advances tbody td,#bonuses tbody td,#fines tbody td{
+ padding:10px 9px;color:#2b4053;border-bottom:1px solid #edf1f5;
+ vertical-align:middle;white-space:nowrap
+}
+#payroll tbody tr:nth-child(even),#advances tbody tr:nth-child(even),
+#bonuses tbody tr:nth-child(even),#fines tbody tr:nth-child(even){background:#fafcfe}
+#payroll tbody tr:hover,#advances tbody tr:hover,#bonuses tbody tr:hover,#fines tbody tr:hover{background:#f0f6fb}
+#payroll tbody td:nth-child(4),#payroll tbody td:nth-child(5),#payroll tbody td:nth-child(6),
+#advances tbody td:nth-child(3),#advances tbody td:nth-child(4),#advances tbody td:nth-child(5),
+#bonuses tbody td:nth-child(4),#fines tbody td:nth-child(4){
+ font-variant-numeric:tabular-nums;font-weight:800
+}
+#payroll tbody td:nth-child(6),#advances tbody td:nth-child(5){color:#b56b35}
+#bonuses tbody td:nth-child(4){color:#16815b}
+#fines tbody td:nth-child(4){color:#b64d4d}
+#payroll .btn,#advances .btn,#bonuses .btn,#fines .btn{
+ min-height:29px;padding:5px 9px;border-radius:7px;font-size:10.5px;box-shadow:none
+}
+#payroll input,#payroll select,#advances input,#advances select,
+#bonuses input,#bonuses select,#fines input,#fines select,
+#bonuses textarea,#fines textarea{
+ border:1px solid #d7e1ea;border-radius:8px;background:#fff;color:#20364a
+}
+@media(max-width:700px){
+ #payroll>.panel,#advances>.panel,#bonuses>.panel,#fines>.panel{border-radius:12px}
+ #payroll .head,#advances .head,#bonuses .head,#fines .head{padding:11px 12px;margin-bottom:8px}
+ #payroll .head h3,#advances .head h3,#bonuses .head h3,#fines .head h3{font-size:14px}
+ #payroll .head .btn,#advances .head .btn,#bonuses .head .btn,#fines .head .btn{
+  min-height:32px;padding:6px 9px;font-size:10px
+ }
+ #payroll .tablewrap,#advances .tablewrap,#bonuses .tablewrap,#fines .tablewrap{margin:0 8px 10px}
+ #payroll thead th,#advances thead th,#bonuses thead th,#fines thead th{padding:9px 7px;font-size:10px}
+ #payroll tbody td,#advances tbody td,#bonuses tbody td,#fines tbody td{padding:8px 7px;font-size:10px}
+}
+</style>
