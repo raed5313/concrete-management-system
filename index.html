@@ -8333,6 +8333,47 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
  #plants tbody td{padding:8px 7px;font-size:10px}
 }
 </style>
+
+<style id="atlas-audit-workspace-v82">
+/* ATLAS v82 — clearer activity archive and audit workspace */
+#audit>.atlas-audit-panel{padding:clamp(12px,1.8vw,18px)!important;box-shadow:0 6px 20px rgba(24,48,68,.05)}
+#audit .atlas-audit-panel>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid #e7edf2}
+#audit .atlas-audit-panel>.head h3{font-size:17px;font-weight:900;letter-spacing:.1px}
+#audit .atlas-audit-panel>.head .muted{font-size:11px;color:#718092}
+#audit .atlas-audit-panel>.head>.btn{min-height:36px;padding:8px 13px;border-radius:8px;font-size:11px;font-weight:850;white-space:nowrap}
+#audit .atlas-audit-kpis{gap:12px;margin:14px 0 16px}
+#audit .atlas-audit-kpi{min-height:82px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(150deg,#fbfdff,#f0f5f8);border-color:#dce5ec;box-shadow:inset 0 1px 0 #fff}
+#audit .atlas-audit-kpi strong{font-variant-numeric:tabular-nums;line-height:1.2}
+#audit .atlas-audit-filters{gap:10px;padding:13px;background:#f7f9fb;border-color:#e1e8ee}
+#audit .atlas-audit-filters .field{min-width:0}
+#audit .atlas-audit-filters .field label{display:block;margin-bottom:5px;font-size:11px;font-weight:850;color:#344b60}
+#audit .atlas-audit-filters input{min-height:38px;font-size:12px;box-sizing:border-box}
+#audit .atlas-audit-filters>.btn{min-height:38px;padding:8px 12px;border-radius:8px;font-size:11px;font-weight:800;white-space:nowrap}
+#audit #atlasAuditResultCount{color:#66788a;font-size:11px;font-weight:750}
+#audit .atlas-audit-panel .tablewrap{max-height:min(62vh,680px);overflow:auto;overscroll-behavior:contain}
+#audit .atlas-audit-panel table{width:100%;min-width:650px;border-collapse:separate;border-spacing:0}
+#audit .atlas-audit-panel thead th{position:sticky;top:0;z-index:2;padding:11px 10px;font-size:11px;font-weight:900;white-space:nowrap;border-bottom:1px solid #d7e1e9}
+#audit .atlas-audit-panel tbody td{padding:10px;color:#2e4355;font-size:11px;line-height:1.55;border-bottom:1px solid #edf1f4;vertical-align:top}
+#audit .atlas-audit-panel tbody tr:nth-child(even) td{background:#f8fafc}
+#audit .atlas-audit-panel tbody tr:hover td{background:#eef6fa}
+@media(max-width:650px){
+ #audit>.atlas-audit-panel{padding:10px!important}
+ #audit .atlas-audit-panel>.head{align-items:stretch}
+ #audit .atlas-audit-panel>.head h3{font-size:14px}
+ #audit .atlas-audit-panel>.head>.btn{width:100%;min-height:35px}
+ #audit .atlas-audit-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:10px 0 12px}
+ #audit .atlas-audit-kpi{min-height:68px;padding:8px 4px}
+ #audit .atlas-audit-kpi span{font-size:9px;line-height:1.35}
+ #audit .atlas-audit-kpi strong{font-size:17px}
+ #audit .atlas-audit-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:9px}
+ #audit .atlas-audit-filters .field:first-child{grid-column:1/-1}
+ #audit .atlas-audit-filters .field label{font-size:10px}
+ #audit .atlas-audit-filters input{min-height:36px;padding:7px;font-size:11px}
+ #audit .atlas-audit-filters>.btn{grid-column:1/-1}
+ #audit .atlas-audit-panel .tablewrap{max-height:58vh}
+ #audit .atlas-audit-panel thead th,#audit .atlas-audit-panel tbody td{padding:8px 7px;font-size:10px}
+}
+</style>
 </body></html>`);
 w.document.close();
 }
