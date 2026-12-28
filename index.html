@@ -1945,6 +1945,65 @@ body{display:block!important}
  #orders #ordersBody .atlas-load-list .atlas-load-row>.atlas-load-qty{font-size:13px!important;min-width:44px!important}
 }
 </style>
+
+<style id="atlas-fleet-operations-premium-v103">
+/* ATLAS v103 — fleet, drivers and daily plant workspaces; presentation only */
+#drivers,#vehicles,#plants{color:#172536}
+#drivers>.panel,#vehicles>.panel,#plants>.panel{
+ overflow:hidden;background:#fff;border:1px solid #e1e9f0;border-radius:15px;
+ box-shadow:0 5px 18px rgba(25,48,72,.045)
+}
+#drivers>.panel>.head,#vehicles>.panel>.head,#plants>.panel>.head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:14px 16px;margin:0 0 10px;border-bottom:1px solid #e8edf3;
+ background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)
+}
+#drivers>.panel>.head{border-top:3px solid #3977a7}
+#vehicles>.panel>.head{border-top:3px solid #26966b}
+#plants>.panel>.head{border-top:3px solid #d18a43}
+#drivers>.panel>.head h3,#vehicles>.panel>.head h3,#plants>.panel>.head h3{
+ margin:0;color:#18354f;font-size:16px;font-weight:850
+}
+#drivers>.panel>.head .btn,#vehicles>.panel>.head .btn,#plants>.panel>.head .btn{
+ min-height:35px;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;box-shadow:none
+}
+#drivers .tablewrap,#vehicles .tablewrap,#plants .tablewrap{
+ max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+ margin:0 10px 12px;border:1px solid #e1e8ef;border-radius:10px;background:#fff;
+ scrollbar-width:thin
+}
+#drivers table,#vehicles table,#plants table{
+ width:100%;min-width:650px;border-collapse:separate;border-spacing:0;text-align:center;font-size:12px
+}
+#drivers thead th,#vehicles thead th,#plants thead th{
+ position:sticky;top:0;z-index:2;padding:10px 9px;background:#edf3f8;color:#29445e;
+ border-bottom:1px solid #d9e3ec;font-weight:850;text-align:center;white-space:nowrap
+}
+#drivers tbody td,#vehicles tbody td,#plants tbody td{
+ padding:9px 8px;color:#2b4053;border-bottom:1px solid #edf1f5;
+ text-align:center;vertical-align:middle;white-space:nowrap
+}
+#drivers tbody tr:nth-child(even),#vehicles tbody tr:nth-child(even),#plants tbody tr:nth-child(even){background:#fafcfe}
+#drivers tbody tr:hover,#vehicles tbody tr:hover,#plants tbody tr:hover{background:#f0f6fb}
+#drivers tbody tr:last-child td,#vehicles tbody tr:last-child td,#plants tbody tr:last-child td{border-bottom:0}
+#drivers .btn,#vehicles .btn,#plants .btn{
+ min-height:29px;padding:5px 9px;border-radius:7px;font-size:10.5px;box-shadow:none
+}
+#plants .head input{min-height:34px;padding:6px 9px;border:1px solid #d7e1ea;border-radius:8px;background:#fff;color:#20364a}
+@media(max-width:760px){
+ #drivers>.panel,#vehicles>.panel,#plants>.panel{border-radius:12px}
+ #drivers>.panel>.head,#vehicles>.panel>.head,#plants>.panel>.head{padding:11px 12px;margin-bottom:8px}
+ #drivers>.panel>.head h3,#vehicles>.panel>.head h3,#plants>.panel>.head h3{font-size:14px}
+ #drivers>.panel>.head .btn,#vehicles>.panel>.head .btn,#plants>.panel>.head .btn{min-height:32px;padding:6px 9px;font-size:10px}
+ #drivers .tablewrap,#vehicles .tablewrap,#plants .tablewrap{margin:0 7px 9px}
+ #drivers thead th,#vehicles thead th,#plants thead th{padding:8px 7px;font-size:10px}
+ #drivers tbody td,#vehicles tbody td,#plants tbody td{padding:7px 6px;font-size:10px}
+ #drivers .btn,#vehicles .btn,#plants .btn{min-height:27px;padding:4px 7px;font-size:9.5px}
+ #plants .head .actions{width:100%;gap:7px}
+ #plants .head .actions input,#plants .head .actions button{flex:1 1 auto;min-width:0}
+}
+</style>
+
 </head>
 <body>
 <div hidden id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
