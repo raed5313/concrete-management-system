@@ -8422,6 +8422,33 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
  #monthly_audit>.panel>.panel .actions .btn{min-height:31px;padding:6px 8px}
 }
 </style>
+
+<style id="atlas-attendance-register-v84">
+/* ATLAS v84 — attendance register clarity and compact interaction */
+#attendance>.panel{padding:clamp(12px,1.6vw,18px)!important}
+#attendance>.panel>.head{align-items:center;gap:10px;padding-bottom:11px;margin-bottom:12px}
+#attendance>.panel>.head .btn{min-height:35px;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800}
+#attendance .tablewrap{border-radius:10px;scrollbar-width:thin}
+#attendance table{min-width:590px}
+#attendance thead th{position:sticky;top:0;z-index:2;text-align:center;white-space:nowrap}
+#attendance tbody td{text-align:center;line-height:1.55}
+#attendance tbody td:nth-child(2){font-weight:800;color:#203e55}
+#attendance tbody td:nth-child(3){font-weight:800;white-space:nowrap}
+#attendance tbody td:last-child{white-space:nowrap}
+#attendance tbody tr{transition:background-color .15s ease}
+#attendance tbody tr:hover td{background:#eef5f8}
+#attendance tbody td .btn{min-width:30px;min-height:29px;padding:5px 7px}
+@media(max-width:700px){
+ #attendance>.panel{padding:10px!important}
+ #attendance>.panel>.head{align-items:stretch}
+ #attendance>.panel>.head .btn{min-height:33px}
+ #attendance table{min-width:550px}
+ #attendance thead th{padding:8px 7px}
+ #attendance tbody td{padding:7px;font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#attendance tbody tr{transition:none}}
+</style>
+
 </body></html>`);
 w.document.close();
 }
