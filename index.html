@@ -14979,3 +14979,71 @@ body.atlas-role-manager .main > header.top{display:none!important}
 }
 </style>
 
+
+
+
+<style id="atlas-suppliers-premium-v102">
+/* ATLAS v102 — supplier directory and payment workspace, presentation only */
+#suppliers,#supplier_payments{color:#172536}
+#suppliers>.panel,#supplier_payments>.panel{
+ overflow:hidden;background:#fff;border:1px solid #e1e9f0;border-radius:15px;
+ box-shadow:0 5px 18px rgba(25,48,72,.045)
+}
+#suppliers>.panel>.head,#supplier_payments>.panel>.head{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+ padding:14px 16px;margin:0 0 10px;border-bottom:1px solid #e8edf3;
+ background:linear-gradient(180deg,#fff 0%,#f8fafc 100%)
+}
+#suppliers>.panel>.head{border-top:3px solid #26966b}
+#supplier_payments>.panel>.head{border-top:3px solid #3977a7}
+#suppliers>.panel>.head h3,#supplier_payments>.panel>.head h3{
+ margin:0;color:#18354f;font-size:16px;font-weight:850
+}
+#suppliers>.panel>.head .btn,#supplier_payments>.panel>.head .btn{
+ min-height:35px;padding:7px 12px;border-radius:8px;font-size:11px;font-weight:800;box-shadow:none
+}
+#suppliers .tablewrap,#supplier_payments .tablewrap{
+ max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+ margin:0 10px 12px;border:1px solid #e1e8ef;border-radius:10px;background:#fff;
+ scrollbar-width:thin
+}
+#suppliers table,#supplier_payments table{
+ width:100%;min-width:720px;border-collapse:separate;border-spacing:0;text-align:center;font-size:12px
+}
+#suppliers thead th,#supplier_payments thead th{
+ position:sticky;top:0;z-index:2;padding:10px 9px;
+ color:#29445e;background:#edf3f8;border-bottom:1px solid #d9e3ec;
+ font-weight:850;text-align:center;white-space:nowrap
+}
+#suppliers tbody td,#supplier_payments tbody td{
+ padding:9px 8px;color:#2b4053;border-bottom:1px solid #edf1f5;
+ text-align:center;vertical-align:middle;white-space:nowrap
+}
+#suppliers tbody tr:nth-child(even),#supplier_payments tbody tr:nth-child(even){background:#fafcfe}
+#suppliers tbody tr:hover,#supplier_payments tbody tr:hover{background:#f0f6fb}
+#suppliers tbody tr:last-child td,#supplier_payments tbody tr:last-child td{border-bottom:0}
+#suppliers tbody td:nth-child(4),#supplier_payments tbody td:nth-child(3){
+ font-variant-numeric:tabular-nums;font-weight:850
+}
+#suppliers tbody td:nth-child(4){color:#17664d}
+#supplier_payments tbody td:nth-child(3){color:#1d5d83}
+#supplier_payments>.panel>p.muted{
+ margin:0 12px 11px;padding:10px 12px;border-right:3px solid #7394ad;
+ border-radius:8px;background:#f5f8fb;color:#52677a;font-size:11px;line-height:1.9
+}
+#suppliers .btn,#supplier_payments .btn{
+ min-height:29px;padding:5px 9px;border-radius:7px;font-size:10.5px;box-shadow:none
+}
+@media(max-width:760px){
+ #suppliers>.panel,#supplier_payments>.panel{border-radius:12px}
+ #suppliers>.panel>.head,#supplier_payments>.panel>.head{padding:11px 12px;margin-bottom:8px}
+ #suppliers>.panel>.head h3,#supplier_payments>.panel>.head h3{font-size:14px}
+ #suppliers>.panel>.head .btn,#supplier_payments>.panel>.head .btn{
+  min-height:32px;padding:6px 9px;font-size:10px;width:auto
+ }
+ #suppliers .tablewrap,#supplier_payments .tablewrap{margin:0 7px 9px}
+ #suppliers thead th,#supplier_payments thead th{padding:8px 7px;font-size:10px}
+ #suppliers tbody td,#supplier_payments tbody td{padding:7px 6px;font-size:10px}
+ #supplier_payments>.panel>p.muted{margin:0 8px 9px;padding:9px 10px;font-size:10px}
+}
+</style>
