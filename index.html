@@ -8208,6 +8208,78 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 }
 </style>
 
+
+<style id="atlas-orders-search-final-v108">
+/* ATLAS v108 — final override: defeat legacy luminous order-filter styles */
+#mainApp #orders .orders-filterbar,
+#orders .orders-filterbar{
+ display:grid!important;
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ align-items:end!important;gap:9px!important;
+ margin:12px 0 15px!important;padding:12px!important;
+ background:#fff!important;background-image:none!important;
+ color:#20364a!important;border:1px solid #dce5ed!important;
+ border-radius:12px!important;box-shadow:0 2px 8px rgba(25,48,72,.06)!important;
+}
+#mainApp #orders .orders-filter-field,
+#orders .orders-filter-field{
+ display:flex!important;flex-direction:column!important;
+ min-width:0!important;flex:initial!important;gap:5px!important;
+}
+#mainApp #orders .orders-filter-field label,
+#orders .orders-filter-field label{
+ color:#40566b!important;font-size:11px!important;font-weight:800!important;
+ text-shadow:none!important;letter-spacing:0!important;
+}
+#mainApp #orders .orders-filter-field input,
+#mainApp #orders .orders-filter-field select,
+#orders .orders-filter-field input,
+#orders .orders-filter-field select{
+ width:100%!important;min-width:0!important;min-height:40px!important;
+ padding:8px 10px!important;background:#f8fafc!important;
+ background-image:none!important;color:#20364a!important;
+ border:1px solid #d4dee8!important;border-radius:8px!important;
+ box-shadow:none!important;outline:0!important;font-size:12px!important;
+}
+#mainApp #orders .orders-filter-field input:focus,
+#mainApp #orders .orders-filter-field select:focus,
+#orders .orders-filter-field input:focus,
+#orders .orders-filter-field select:focus{
+ background:#fff!important;border-color:#7898b2!important;
+ box-shadow:none!important;outline:0!important;
+}
+#mainApp #orders .orders-filter-search,
+#orders .orders-filter-search{min-width:0!important;flex:initial!important;grid-column:span 1!important}
+#mainApp #orders .orders-filterbar>.btn,
+#orders .orders-filterbar>.btn{
+ min-width:0!important;min-height:40px!important;padding:7px 10px!important;
+ border-radius:8px!important;font-size:11px!important;font-weight:800!important;
+ box-shadow:none!important;outline:0!important;white-space:nowrap!important;
+}
+#mainApp #orders .orders-filterbar>.btn.primary,
+#orders .orders-filterbar>.btn.primary{
+ background:#245f87!important;background-image:none!important;
+ border:1px solid #245f87!important;color:#fff!important;
+}
+#mainApp #orders .orders-filterbar>.btn:not(.primary),
+#orders .orders-filterbar>.btn:not(.primary){
+ background:#f1f5f8!important;background-image:none!important;
+ border:1px solid #dce5ed!important;color:#38546b!important;
+}
+@media(max-width:700px){
+ #mainApp #orders .orders-filterbar,#orders .orders-filterbar{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;padding:10px!important;
+ }
+ #mainApp #orders .orders-filter-search,#orders .orders-filter-search{grid-column:1/-1!important}
+ #mainApp #orders .orders-filterbar>.btn,#orders .orders-filterbar>.btn{width:100%!important;min-height:37px!important}
+}
+@media(max-width:380px){
+ #mainApp #orders .orders-filterbar,#orders .orders-filterbar{gap:7px!important;padding:8px!important}
+ #mainApp #orders .orders-filter-field input,#mainApp #orders .orders-filter-field select,
+ #orders .orders-filter-field input,#orders .orders-filter-field select{min-height:36px!important;font-size:11px!important}
+}
+</style>
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
 /* إعادة خلفية بطاقة الحمولات إلى الأسود السابق */
