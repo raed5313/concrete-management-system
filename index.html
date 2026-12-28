@@ -14649,3 +14649,50 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #vouchers> .panel>p.muted{margin:0 9px 9px;font-size:10.5px}
 }
 </style>
+
+
+
+<style id="atlas-general-accounts-premium-v98">
+/* ATLAS v98 — general accounts overview visual refinement only */
+#accounts{color:#172536}
+#accounts>.panel{
+ overflow:hidden;padding:clamp(12px,1.8vw,20px);border:1px solid #dfe8ef;
+ border-radius:15px;background:linear-gradient(180deg,#fff 0%,#fbfdff 100%);
+ box-shadow:0 5px 18px rgba(25,48,72,.045)
+}
+#accounts>.panel>h3{
+ margin:0 0 14px;padding:0 0 12px;border-bottom:1px solid #e8eef3;
+ color:#18354f;font-size:clamp(16px,1.7vw,19px);font-weight:850
+}
+#accounts .details{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+ align-items:stretch
+}
+#accounts .detail{
+ display:flex;flex-direction:column;justify-content:space-between;gap:10px;
+ min-width:0;min-height:92px;padding:14px 13px;border:1px solid #e1e9ef;
+ border-radius:11px;background:#f8fafc;color:#52677a;
+ font-size:12px;font-weight:750
+}
+#accounts .detail strong{
+ display:block;color:#183d59;font-size:clamp(18px,2vw,24px);
+ font-weight:850;line-height:1.25;font-variant-numeric:tabular-nums;
+ overflow-wrap:anywhere
+}
+#accounts .detail:nth-child(1){border-top:3px solid #3977a7}
+#accounts .detail:nth-child(2){border-top:3px solid #26966b}
+#accounts .detail:nth-child(3){border-top:3px solid #d17a43}
+#accounts .detail:nth-child(4){border-top:3px solid #6c7eaa}
+@media(max-width:760px){
+ #accounts>.panel{padding:11px;border-radius:12px}
+ #accounts>.panel>h3{font-size:15px;margin-bottom:10px;padding-bottom:9px}
+ #accounts .details{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #accounts .detail{min-height:78px;padding:10px;border-radius:9px;font-size:10.5px;gap:7px}
+ #accounts .detail strong{font-size:19px}
+}
+@media(max-width:360px){
+ #accounts .details{gap:6px}
+ #accounts .detail{padding:8px;min-height:72px}
+ #accounts .detail strong{font-size:17px}
+}
+</style>
