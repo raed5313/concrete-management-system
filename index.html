@@ -6267,21 +6267,23 @@ const o=data.orders.find(x=>String(x.no)===String(no));if(!o)return;
 try{
  const {data:mix,error}=await supabaseClient.from('concrete_order_mix_recipes').select('*').eq('order_no',String(no)).maybeSingle();
  if(error)throw error;
- // اربط خلطة المعمل تلقائياً بمقاومة الأمر التي حددها المدير.
+ // اختيار الوصفة تلقائياً حسب مقاومة أمر التجهيز؛ مشغل المعمل يعدل الكميات فقط.
  const orderGrade=String(o.grade||'').trim();
- const matchingRecipe=(data.mixes||[]).find(x=>String(x.grade||'').trim().toUpperCase()===orderGrade.toUpperCase());
+ const normalizeGrade=v=>String(v||'').trim().toUpperCase().replace(/[\\s_]/g,'').replace(/-/g,'');
+ const matchingRecipe=(data.mixes||[]).find(x=>normalizeGrade(x.grade)===normalizeGrade(orderGrade));
+ const savedRecipeMatches=!!mix && (!matchingRecipe || String(mix.recipe_template||'')===String(matchingRecipe.name||''));
+ const source=savedRecipeMatches?mix:matchingRecipe;
  const fields=[
-  {name:'grade',label:'المقاومة المحددة من المدير في أمر التجهيز',type:'text',value:orderGrade||'غير محددة'},
-  {name:'recipe_template',label:'الخلطة المعتمدة المطابقة للمقاومة',value:mix?.recipe_template||matchingRecipe?.name||'',options:['',...(data.mixes||[]).map(x=>x.name)]},
-  {name:'cement_kg',label:'الأسمنت (كغم / للمتر المكعب)',type:'number',step:'0.01',min:0,value:mix?.cement_kg??matchingRecipe?.cement_kg??0,required:true},
-  {name:'gravel_kg',label:'الحصى (كغم / للمتر المكعب)',type:'number',step:'0.01',min:0,value:mix?.gravel_kg??matchingRecipe?.gravel_kg??0,required:true},
-  {name:'sand_kg',label:'الرمل (كغم / للمتر المكعب)',type:'number',step:'0.01',min:0,value:mix?.sand_kg??matchingRecipe?.sand_kg??0,required:true},
-  {name:'water_l',label:'الماء (لتر / للمتر المكعب)',type:'number',step:'0.01',min:0,value:mix?.water_l??matchingRecipe?.water_l??0,required:true},
-  {name:'admixture_l',label:'المادة المضافة (لتر / للمتر المكعب)',type:'number',step:'0.01',min:0,value:mix?.admixture_l??matchingRecipe?.admixture_l??0,required:true}
+  {name:'cement_kg',label:'الأسمنت (كغم / للمتر المكعب)',type:'number',step:'0.01',min:0,value:source?.cement_kg??0,required:true},
+  {name:'gravel_kg',label:'الحصى (كغم / للمتر المكعب)',type:'number',step:'0.01',min:0,value:source?.gravel_kg??0,required:true},
+  {name:'sand_kg',label:'الرمل (كغم / للمتر المكعب)',type:'number',step:'0.01',min:0,value:source?.sand_kg??0,required:true},
+  {name:'water_l',label:'الماء (لتر / للمتر المكعب)',type:'number',step:'0.01',min:0,value:source?.water_l??0,required:true},
+  {name:'admixture_l',label:'المادة المضافة (لتر / للمتر المكعب)',type:'number',step:'0.01',min:0,value:source?.admixture_l??0,required:true}
  ];
- openForm('تعديل مكونات الخلطة للمتر المكعب — الأمر '+no,fields,v=>{
+ const gradeLabel=orderGrade||'غير محددة';
+ openForm('تعديل مكونات الخلطة — مقاومة '+gradeLabel,fields,v=>{
   (async()=>{try{
-   const values={order_no:String(no),recipe_template:v.recipe_template||'',cement_kg:Number(v.cement_kg),gravel_kg:Number(v.gravel_kg),sand_kg:Number(v.sand_kg),water_l:Number(v.water_l),admixture_l:Number(v.admixture_l),updated_at:new Date().toISOString()};
+   const values={order_no:String(no),recipe_template:matchingRecipe?.name||mix?.recipe_template||'',cement_kg:Number(v.cement_kg),gravel_kg:Number(v.gravel_kg),sand_kg:Number(v.sand_kg),water_l:Number(v.water_l),admixture_l:Number(v.admixture_l),updated_at:new Date().toISOString()};
    if(Object.values(values).some(x=>typeof x==='number'&&(!Number.isFinite(x)||x<0)))throw new Error('تأكد من إدخال كميات صحيحة');
    const {data:authData}=await supabaseClient.auth.getSession();
    values.updated_by=authData?.session?.user?.id||null;
@@ -6289,11 +6291,9 @@ try{
    const {error:saveError}=await supabaseClient.from('concrete_order_mix_recipes').upsert(values,{onConflict:'branch_id,order_no'});
    if(saveError)throw saveError;
    logAction(currentUserName,'تعديل مكونات خلطة أمر تجهيز','رقم الأمر: '+no);
-   closeModal();toast('تم حفظ كميات مكونات الخلطة للمتر المكعب مركزياً');
+   closeModal();toast('تم حفظ كميات مكونات الخلطة للمتر المكعب');
   }catch(err){console.error(err);toast('تعذر حفظ الخلطة: '+(err.message||''));}})();
  });
- const templateSelect=$('form')?.elements?.recipe_template;
- if(templateSelect)templateSelect.addEventListener('change',()=>{const selected=(data.mixes||[]).find(x=>x.name===templateSelect.value);if(selected)['cement_kg','gravel_kg','sand_kg','water_l','admixture_l'].forEach(k=>{if($('form').elements[k])$('form').elements[k].value=selected[k]??0;});});
 }catch(err){console.error(err);toast('تعذر تحميل مكونات الخلطة: '+(err.message||''));}
 }
 
