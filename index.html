@@ -2222,6 +2222,15 @@ body{display:block!important}
 }
 </style>
 
+<style id="atlas-orders-export-style-v127">
+#orders .atlas-orders-export-toolbar{display:flex;direction:rtl;justify-content:flex-start;align-items:center;gap:14px;margin:12px 0 16px;padding:8px 4px;flex-wrap:wrap}
+#orders .atlas-orders-export-toolbar button{min-width:190px;min-height:58px;padding:10px 22px;border:0;border-radius:19px;color:#fff;font:800 20px Tahoma,Arial;box-shadow:0 3px 7px rgba(0,0,0,.13);cursor:pointer}
+#orders .atlas-orders-export-toolbar .atlas-orders-export-excel{background:#078c57}
+#orders .atlas-orders-export-toolbar .atlas-orders-export-word{background:#1458ad}
+#orders .atlas-orders-export-toolbar button:active{transform:translateY(1px);filter:brightness(.96)}
+@media(max-width:600px){#orders .atlas-orders-export-toolbar{gap:9px}#orders .atlas-orders-export-toolbar button{flex:1 1 145px;min-width:0;min-height:50px;font-size:16px;padding:9px 12px;border-radius:14px}}
+</style>
+
 </head>
 <body class="atlas-session-checking">
 <div id="atlas-session-startup" role="status" aria-live="polite"><div class="atlas-startup-card"><div class="atlas-startup-mark">ATLAS</div><div class="atlas-startup-ar">أطلس للكونكريت</div><div class="atlas-startup-spinner"></div><div class="atlas-startup-text">جارٍ فتح النظام واستعادة الجلسة…</div></div></div>
@@ -2451,8 +2460,11 @@ body{display:block!important}
 <div class="orders-filter-field orders-filter-search"><label for="ordersGeneralSearch">البحث العام</label><input type="search" id="ordersGeneralSearch" placeholder="رقم الأمر أو اسم العميل أو الموقع أو الصب"></div>
 <button type="button" class="btn primary" onclick="render()">⌕ بحث</button>
 <button type="button" class="btn atlas-orders-print-icon" onclick="window.print()" title="طباعة أوامر التجهيز" aria-label="طباعة أوامر التجهيز"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7zM18 11h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<button type="button" class="btn atlas-orders-export-excel" onclick="exportAtlasOrdersOffice('excel')">Excel</button>
-<button type="button" class="btn atlas-orders-export-word" onclick="exportAtlasOrdersOffice('word')">Word</button><button type="button" class="btn" onclick="clearOrdersFilters()">مسح</button>
+<button type="button" class="btn" onclick="clearOrdersFilters()">مسح</button>
+</div>
+<div class="atlas-orders-export-toolbar" aria-label="تصدير أوامر التجهيز">
+<button type="button" class="atlas-orders-export-excel" onclick="exportAtlasOrdersOffice('excel')">تصدير Excel</button>
+<button type="button" class="atlas-orders-export-word" onclick="exportAtlasOrdersOffice('word')">تصدير Word</button>
 </div>
 <div class="atlas-order-color-legend" aria-label="دلالة ألوان أوامر التجهيز">
   <span class="atlas-legend-title">دلالة الألوان:</span>
