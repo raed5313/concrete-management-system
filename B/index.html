@@ -10734,13 +10734,13 @@ const date=()=>new Date().toLocaleDateString('en-GB');
 const company='', address='كربلاء المقدسة — الفرع الأول: الجمالية', phones='07703787978 / 07721252662';
 let logoPromise;
 function logo(){if(!logoPromise)logoPromise=(async()=>{let im=new Image();im.src='./atllas-logo.png?v=3';await im.decode();let c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;let ctx=c.getContext('2d');ctx.drawImage(im,0,0);let normal=c.toDataURL('image/png').split(',')[1];ctx.clearRect(0,0,c.width,c.height);ctx.globalAlpha=.12;ctx.drawImage(im,0,0);return {normal,pale:c.toDataURL('image/png').split(',')[1],ratio:c.width/c.height}})().catch(e=>{logoPromise=null;throw e});return logoPromise}
-function data(t,only){let rows=Array.from(t.rows).filter(visible);if(only){let heads=rows.filter(r=>r.parentElement.tagName==='THEAD'||Array.from(r.cells).every(c=>c.tagName==='TH'));rows=heads.concat(only)}return rows.map(r=>Array.from(r.cells).filter(visible).map(c=>{let n=c.cloneNode(true);n.querySelectorAll('button,input,select,textarea,.atlas-office-tools').forEach(x=>x.remove());return {v:n.textContent.trim(),head:c.tagName==='TH',span:c.colSpan}})).filter(r=>r.length)}
+function tableRows(t,only){let rows=Array.from(t.rows).filter(visible);if(only){let heads=rows.filter(r=>r.parentElement.tagName==='THEAD'||Array.from(r.cells).every(c=>c.tagName==='TH'));rows=heads.concat(only)}return rows.map(r=>Array.from(r.cells).filter(visible).map(c=>{let n=c.cloneNode(true);n.querySelectorAll('button,input,select,textarea,.atlas-office-tools').forEach(x=>x.remove());return {v:n.textContent.trim(),head:c.tagName==='TH',span:c.colSpan}})).filter(r=>r.length)}
 function title(t){let sec=t.closest('section,.page,.panel');let h=sec&&sec.querySelector('h2,h3');return h?h.textContent.trim():'كشف الحركات'}
 function save(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 function bytes(b){return Uint8Array.from(atob(b),c=>c.charCodeAt(0))}
 const numeric=v=>/^[\s\d٠-٩۰-۹,٬.٫]+(?:\s*د\.?ع)?$/.test(String(v).trim()) && /[0-9٠-٩۰-۹]/.test(String(v));
 async function exportFile(k,t,only,provided,nameOverride){
- await load(k);let l=await logo(),rows=provided||data(t,only),name=nameOverride||title(t);if(!rows.length)throw Error('لا توجد بيانات');
+ await load(k);let l=await logo(),rows=provided||tableRows(t,only),name=nameOverride||title(t);if(!rows.length)throw Error('لا توجد بيانات');
  let count=Math.max(1,...rows.map(r=>r.reduce((a,c)=>a+c.span,0)));
  if(k==='excel'){
   let wb=new ExcelJS.Workbook(),ws=wb.addWorksheet('كشف الحركات',{views:[{rightToLeft:true,zoomScale:80}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.25,right:.25,top:.3,bottom:.3,header:.15,footer:.15}}});
