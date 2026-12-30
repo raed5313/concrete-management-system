@@ -2451,7 +2451,8 @@ body{display:block!important}
 <div class="orders-filter-field orders-filter-search"><label for="ordersGeneralSearch">البحث العام</label><input type="search" id="ordersGeneralSearch" placeholder="رقم الأمر أو اسم العميل أو الموقع أو الصب"></div>
 <button type="button" class="btn primary" onclick="render()">⌕ بحث</button>
 <button type="button" class="btn atlas-orders-print-icon" onclick="window.print()" title="طباعة أوامر التجهيز" aria-label="طباعة أوامر التجهيز"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7zM18 11h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-<button type="button" class="btn" onclick="clearOrdersFilters()">مسح</button>
+<button type="button" class="btn atlas-orders-export-excel" onclick="exportAtlasOrdersOffice('excel')">Excel</button>
+<button type="button" class="btn atlas-orders-export-word" onclick="exportAtlasOrdersOffice('word')">Word</button><button type="button" class="btn" onclick="clearOrdersFilters()">مسح</button>
 </div>
 <div class="atlas-order-color-legend" aria-label="دلالة ألوان أوامر التجهيز">
   <span class="atlas-legend-title">دلالة الألوان:</span>
@@ -10691,6 +10692,12 @@ body:has(#mainApp) .main{padding-top:0!important}
 #wallet{position:relative}
 </style>
 
+<style id="atlas-orders-export-style-v126">
+#orders .atlas-orders-export-excel,#orders .atlas-orders-export-word{border:0;border-radius:7px;padding:7px 12px;color:#fff;font:700 13px Tahoma,Arial;white-space:nowrap}
+#orders .atlas-orders-export-excel{background:#187b50}
+#orders .atlas-orders-export-word{background:#245ba8}
+@media(max-width:600px){#orders .orders-filterbar .atlas-orders-export-excel,#orders .orders-filterbar .atlas-orders-export-word{flex:1 1 70px}}
+</style>
 <style id="atlas-office-style">
 .atlas-office-tools{display:flex;gap:6px;justify-content:flex-end;direction:rtl;margin:6px 0}
 .atlas-office-tools button{border:0;border-radius:7px;padding:7px 12px;color:white;font:600 13px Tahoma,Arial;cursor:pointer}
@@ -10768,6 +10775,32 @@ HTMLAnchorElement.prototype.click=function(){
  overlay.appendChild(panel);document.body.appendChild(overlay);
 };
 function tools(t,row){let w=document.createElement('span');w.className='atlas-office-tools';if(row)w.style.display='inline-flex';[['excel','Excel','#187b50'],['word','Word','#245ba8']].forEach(([k,label,color])=>{let b=document.createElement('button');b.type='button';b.textContent=row?label:'تصدير '+label;b.style.background=color;b.onclick=async()=>{b.disabled=true;try{await exportFile(k,t,row)}catch(e){alert('تعذر التصدير: '+e.message)}finally{b.disabled=false}};w.appendChild(b)});return w}
+
+window.exportAtlasOrdersOffice=async function(kind){
+ try{
+  const from=document.getElementById('ordersFromDate')?.value||'';
+  const to=document.getElementById('ordersToDate')?.value||'';
+  const status=document.getElementById('ordersStatusFilter')?.value||'';
+  const query=(document.getElementById('ordersGeneralSearch')?.value||'').trim().toLowerCase();
+  const orders=(window.data?.orders||[]).filter(o=>{
+   const raw=String(o.date||'').slice(0,10);
+   const d=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?raw:'';
+   const hay=[o.no,o.customer,o.site,o.pour,o.grade,o.status,o.phone,o.admixture_type].join(' ').toLowerCase();
+   return (!from||(d&&d>=from))&&(!to||(d&&d<=to))&&(!status||String(o.status||'')===status)&&(!query||hay.includes(query));
+  }).slice().reverse();
+  if(!orders.length){alert('لا توجد أوامر تجهيز مطابقة للفلاتر الحالية');return;}
+  const headers=['رقم الأمر No','التاريخ','اسم الزبون','العنوان','نوع الصب','الكمية/التقديرية','السعر الكلي','الكمية الفعلية','نوع المضاف','إجراءات'];
+  const rows=[headers.map(v=>({v,head:true,span:1}))];
+  orders.forEach(o=>{
+   const actual=typeof window.atlasOrderDeliveredQty==='function'?window.atlasOrderDeliveredQty(o):(Number(o.actualQty)||0);
+   const estimated=Number(o.qty)||0,unit=Number(o.price)||0;
+   const total=(actual>0?actual:estimated)*unit;
+   const values=[o.no??'',typeof window.dateOnly==='function'?window.dateOnly(o.date):String(o.date||'').slice(0,10),o.customer||'',o.site||'',o.pour||'',estimated,total.toLocaleString('en-US',{maximumFractionDigits:2})+' د.ع',actual||0,o.admixture_type||'—',o.note||'—'];
+   rows.push(values.map(v=>({v:String(v??''),head:false,span:1})));
+  });
+  await exportFile(kind,null,null,rows,'أوامر التجهيز');
+ }catch(e){alert('تعذر تصدير أوامر التجهيز: '+(e?.message||e));}
+};
 function init(){let app=document.getElementById('mainApp');if(!app)return;
 function install(){app.querySelectorAll('#orders .atlas-office-tools').forEach(e=>e.remove());app.querySelectorAll('table').forEach(t=>{if(!visible(t)||t.closest('#plants,#orders'))return;if(!t.previousElementSibling?.classList.contains('atlas-office-tools'))t.before(tools(t));Array.from(t.tBodies).forEach(b=>Array.from(b.rows).forEach(r=>{let a=r.querySelector('.actions');if(a&&!a.querySelector('.atlas-office-tools'))a.appendChild(tools(t,r))}))})}
 let pending=false;new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;install()})}).observe(app,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});install()}
