@@ -5500,7 +5500,7 @@ function renderOperationalTables(canManage){
     const card=cardFields.map(([label,value])=>'<div class="atlas-payroll-field '+(label==='صافي المستحق'?'atlas-payroll-net':'')+'"><strong>'+esc(label)+'</strong><span>'+esc(value??'—')+(String(label).includes('راتب')||['المكافآت','السلف المستقطعة','الغرامات','صافي المستحق','المبلغ المستلم','المتبقي'].includes(label)?' د.ع':'')+'</span></div>').join('');
     return '<tr class="atlas-payroll-row"><td colspan="'+(fields.length+1)+'"><article class="atlas-payroll-card">'+card+'<div class="atlas-payroll-actions">'+actions+'</div></article></td></tr>';
    }
-   const cells=type==='purchases'?['date','item','quantity','unit','unit_price','total','shop','receipt_no','notes'].map(key=>'<td>'+esc(r[key]??'—')+'</td>').join(''):fields.map(([key])=>'<td>'+esc(r[key]??'—')+'</td>').join('');
+   const cells=type==='purchases'?['date','item','quantity','unit','unit_price','total','shop','receipt_no','notes'].map(key=>'<td>'+esc(r[key]??'—')+'</td>').join(''):fields.map(([key])=>{if(type==='attendance'&&key==='status'){const present=String(r.status||'')==='حاضر';return '<td><span class="atlas-attendance-status '+(present?'is-present':'is-absent')+'">'+(present?'● حاضر':'● غائب')+'</span></td>';}return '<td>'+esc(r[key]??'—')+'</td>';}).join('');
    return '<tr>'+cells+'<td><div class="actions">'+actions+'</div></td></tr>';
   },fields.length+1);
  });
@@ -8302,6 +8302,13 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
  #mainApp #orders .orders-filter-field input,#mainApp #orders .orders-filter-field select,
  #orders .orders-filter-field input,#orders .orders-filter-field select{min-height:36px!important;font-size:11px!important}
 }
+</style>
+
+<style id="atlas-attendance-status-v134">
+/* Clear attendance status distinction */
+#attendance .atlas-attendance-status{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:76px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:850;white-space:nowrap;border:1px solid transparent}
+#attendance .atlas-attendance-status.is-present{color:#12643b;background:#e3f6eb;border-color:#a9dfbf}
+#attendance .atlas-attendance-status.is-absent{color:#a3222b;background:#fde8e9;border-color:#f2b8bc}
 </style>
 </body>
 <style id="atlas-load-black-and-quantity-divider-20261126">
