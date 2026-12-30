@@ -10805,7 +10805,7 @@ window.exportAtlasOrdersOffice=async function(kind){
   const query=(document.getElementById('ordersGeneralSearch')?.value||'').trim().toLowerCase();
   const orders=(data?.orders||[]).filter(o=>{
    const raw=String(o.date||'').slice(0,10);
-   const d=/^\\d{4}-\\d{2}-\\d{2}$/.test(raw)?raw:'';
+   const d=/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw:'';
    const hay=[o.no,o.customer,o.site,o.pour,o.grade,o.status,o.phone,o.admixture_type].join(' ').toLowerCase();
    return (!from||(d&&d>=from))&&(!to||(d&&d<=to))&&(!status||String(o.status||'')===status)&&(!query||hay.includes(query));
   }).slice().reverse();
