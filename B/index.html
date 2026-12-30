@@ -15711,3 +15711,27 @@ body.atlas-role-manager .main > header.top{display:none!important}
   text-shadow:.18px 0 currentColor!important;
 }
 </style>
+
+<style id="atlas-sidebar-scroll-v133">
+/* ATLAS v133 — تثبيت الإطار الجانبي مع تمكين التمرير العمودي داخل روابط القوائم */
+@media screen{
+ #mainApp aside.side{
+  overflow:hidden!important;
+  position:fixed!important;
+ }
+ #mainApp aside.side nav#nav{
+  flex:1 1 0!important;
+  min-height:0!important;
+  max-height:100%!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  touch-action:pan-y!important;
+  scrollbar-width:thin!important;
+  scrollbar-color:rgba(210,181,116,.75) rgba(255,255,255,.08)!important;
+  padding-bottom:12px!important;
+ }
+ #mainApp aside.side nav#nav>*{flex-shrink:0!important}
+}
+</style>
