@@ -10804,7 +10804,7 @@ window.exportAtlasOrdersOffice=async function(kind){
    const actual=typeof atlasOrderDeliveredQty==='function'?atlasOrderDeliveredQty(o):(Number(o.actualQty)||0);
    const estimated=Number(o.qty)||0,unit=Number(o.price)||0;
    const total=(actual>0?actual:estimated)*unit;
-   const values=[o.no??'',typeof dateOnly==='function'?dateOnly(o.date):String(o.date||'').slice(0,10),o.customer||'',o.site||'',o.pour||'',estimated,total.toLocaleString('en-US',{maximumFractionDigits:2})+' د.ع',actual||0,o.admixture_type||'—',o.note||'—'];
+   const values=[o.no??'',typeof dateOnly==='function'?dateOnly(o.date):String(o.date||'').slice(0,10),o.customer||'',o.site||'',o.pour||'',estimated,total.toLocaleString('en-US',{maximumFractionDigits:2})+' د.ع',actual||0,o.admixture_type||'—','—'];
    rows.push(values.map(v=>({v:String(v??''),head:false,span:1})));
   });
   await exportFile(kind,null,null,rows,'أوامر التجهيز');
