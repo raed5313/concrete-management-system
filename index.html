@@ -6270,7 +6270,7 @@ try{
  // اختيار الوصفة تلقائياً حسب مقاومة أمر التجهيز؛ مشغل المعمل يعدل الكميات فقط.
  const orderGrade=String(o.grade||'').trim();
  const normalizeGrade=v=>String(v||'').trim().toUpperCase().replace(/[\\s_]/g,'').replace(/-/g,'');
- const matchingRecipe=(data.mixes||[]).find(x=>normalizeGrade(x.grade)===normalizeGrade(orderGrade));
+ const matchingRecipe=(data.mixes||[]).find(x=>normalizeGrade(x.grade||x.name)===normalizeGrade(orderGrade));
  const savedRecipeMatches=!!mix && (!matchingRecipe || String(mix.recipe_template||'')===String(matchingRecipe.name||''));
  const source=savedRecipeMatches?mix:matchingRecipe;
  const fields=[
