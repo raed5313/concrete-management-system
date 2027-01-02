@@ -18,10 +18,12 @@
     login.style.removeProperty('visibility');
     login.style.removeProperty('opacity');
     login.style.removeProperty('pointer-events');
+    // لا تعرض خطأ استعادة قديم فوق نموذج الدخول؛ رسالة handleLogin هي المرجع بعد المحاولة اليدوية.
     var msg=document.getElementById('loginError');
-    if(msg && !msg.textContent.trim()) msg.textContent='تعذر استعادة الجلسة تلقائياً. أدخل بيانات الدخول مجدداً أو تحقق من الاتصال.';
+    var user=document.getElementById('loginUser'), pass=document.getElementById('loginPass');
+    if(msg && (!user || !user.value) && (!pass || !pass.value)) msg.textContent='أدخل اسم المستخدم وكلمة المرور ثم اضغط تسجيل الدخول.';
   }
-  window.setTimeout(recover,9000);
+  window.setTimeout(recover,20000);
   window.addEventListener('error',function(){
     if(document.body && (document.body.classList.contains('atlas-session-checking') || document.getElementById('atlas-session-startup'))) window.setTimeout(recover,700);
   });
@@ -30,7 +32,7 @@
   });
 })();
 </script>
-<meta name="atlas-release" content="20261227-73">
+<meta name="atlas-release" content="20270102-143">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142b43">
 <meta name="description" content="نظام أطلس للإدارة والتشغيل — إدارة أوامر التجهيز والإنتاج والمخزون والحسابات والتقارير للخرسانة الجاهزة.">
