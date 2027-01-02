@@ -5,10 +5,13 @@
 <script id="atlas-startup-recovery">
 (function(){
   function recover(){
-    var app=document.getElementById('mainApp'), login=document.getElementById('loginScreen');
     if(!document.body) return;
+    var overlay=document.getElementById('atlas-session-startup');
+    // لا تتدخل آلية الاسترداد بعد انتهاء فحص الجلسة؛ خصوصاً أثناء تسجيل الدخول اليدوي.
+    if(!document.body.classList.contains('atlas-session-checking') && !overlay) return;
+    var app=document.getElementById('mainApp'), login=document.getElementById('loginScreen');
     document.body.classList.remove('atlas-session-checking');
-    var overlay=document.getElementById('atlas-session-startup'); if(overlay) overlay.remove();
+    if(overlay) overlay.remove();
     if(app && !app.classList.contains('hidden')) return;
     if(!login) return;
     login.classList.remove('hidden');
@@ -19,8 +22,12 @@
     if(msg && !msg.textContent.trim()) msg.textContent='تعذر استعادة الجلسة تلقائياً. أدخل بيانات الدخول مجدداً أو تحقق من الاتصال.';
   }
   window.setTimeout(recover,9000);
-  window.addEventListener('error',function(){window.setTimeout(recover,700);});
-  window.addEventListener('unhandledrejection',function(){window.setTimeout(recover,700);});
+  window.addEventListener('error',function(){
+    if(document.body && (document.body.classList.contains('atlas-session-checking') || document.getElementById('atlas-session-startup'))) window.setTimeout(recover,700);
+  });
+  window.addEventListener('unhandledrejection',function(){
+    if(document.body && (document.body.classList.contains('atlas-session-checking') || document.getElementById('atlas-session-startup'))) window.setTimeout(recover,700);
+  });
 })();
 </script>
 <meta name="atlas-release" content="20261227-73">
