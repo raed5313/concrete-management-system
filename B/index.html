@@ -15854,6 +15854,12 @@ body.atlas-role-manager .main > header.top{display:none!important}
  function check(){
   var app=document.getElementById('mainApp');
   if(!app||app.classList.contains('hidden')||!document.body.contains(app))return;
+  var params=new URLSearchParams(window.location.search||'');
+  if(params.get('atlas-occasion-preview')==='1'&&!window.__atlasOccasionPreviewShown){
+   var previewType=params.get('type')==='mourning'?'mourning':'joy',preview=null,previewKey='';
+   Object.keys(occasions).some(function(k){if(occasions[k].type===previewType){preview=occasions[k];previewKey='preview-'+previewType+'-'+Date.now();return true;}return false;});
+   if(preview){window.__atlasOccasionPreviewShown=true;show(preview,previewKey);return;}
+  }
   var h=hijriToday();if(!h)return;
   var item=occasions[h.day+'-'+h.month];if(!item)return;
   var key=(window.ATLAS_BRANCH_ID||'main')+'-'+h.year+'-'+h.month+'-'+h.day;
@@ -15861,10 +15867,21 @@ body.atlas-role-manager .main > header.top{display:none!important}
   show(item,key);
  }
  function start(){
-  var app=document.getElementById('mainApp');if(!app)return;
-  check();
-  var ob=new MutationObserver(function(){check();});
-  ob.observe(app,{attributes:true,attributeFilter:['class','style']});
+  function attach(){
+   var app=document.getElementById('mainApp');if(!app)return false;
+   check();
+   if(!app.__atlasOccasionObserver){
+    var ob=new MutationObserver(function(){check();});
+    ob.observe(app,{attributes:true,attributeFilter:['class','style']});
+    app.__atlasOccasionObserver=ob;
+   }
+   return true;
+  }
+  if(attach())return;
+  var wait=new MutationObserver(function(){
+   if(attach())wait.disconnect();
+  });
+  wait.observe(document.documentElement,{childList:true,subtree:true});
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
