@@ -15762,3 +15762,104 @@ body.atlas-role-manager .main > header.top{display:none!important}
  #mainApp aside.side nav#nav>*{flex-shrink:0!important}
 }
 </style>
+
+
+<!-- ATLAS OCCASIONS CELEBRATION MODULE -->
+<script id="atlas-occasions-20270102">
+(function(){
+ 'use strict';
+ if(window.__atlasOccasionsInstalled) return;
+ window.__atlasOccasionsInstalled=true;
+ var occasions={
+  '1-1':{type:'joy',title:'رأس السنة الهجرية',sub:'عام هجري جديد — نسأل الله أن يجعله عام خير وبركة',emoji:'🌙'},
+  '2-1':{type:'mourning',title:'ذكرى ورود الإمام الحسين إلى كربلاء',sub:'السلام على الحسين وعلى علي بن الحسين وعلى أولاد الحسين وأصحاب الحسين',emoji:'🖤'},
+  '7-1':{type:'mourning',title:'ذكرى استشهاد الإمام الحسن المجتبى',sub:'عظم الله أجورنا وأجوركم',emoji:'🖤'},
+  '9-1':{type:'mourning',title:'يوم تاسوعاء — ذكرى أبي الفضل العباس',sub:'السلام على حامل لواء الحسين وساقي عطاشى كربلاء',emoji:'🏴'},
+  '10-1':{type:'mourning',title:'عاشوراء — ذكرى استشهاد الإمام الحسين',sub:'السلام على الحسين وعلى الأرواح التي حلّت بفنائه',emoji:'🏴'},
+  '20-2':{type:'mourning',title:'زيارة الأربعين',sub:'السلام على الحسين وعلى أربعين الحسين',emoji:'🏴'},
+  '28-2':{type:'mourning',title:'ذكرى وفاة الرسول الأعظم واستشهاد الإمام الحسن',sub:'اللهم صل على محمد وآل محمد',emoji:'🖤'},
+  '30-2':{type:'mourning',title:'ذكرى استشهاد الإمام علي بن موسى الرضا',sub:'السلام عليك يا غريب طوس',emoji:'🖤'},
+  '8-4':{type:'mourning',title:'ذكرى استشهاد الإمام الحسن العسكري',sub:'عظم الله أجورنا وأجوركم',emoji:'🖤'},
+  '13-5':{type:'mourning',title:'ذكرى استشهاد السيدة فاطمة الزهراء',sub:'السلام على الصديقة الشهيدة',emoji:'🖤'},
+  '3-6':{type:'mourning',title:'ذكرى استشهاد السيدة فاطمة الزهراء',sub:'عظم الله أجورنا وأجوركم',emoji:'🖤'},
+  '20-6':{type:'joy',title:'ذكرى ولادة السيدة فاطمة الزهراء',sub:'مبارك عليكم ميلاد سيدة نساء العالمين',emoji:'🌸'},
+  '13-7':{type:'joy',title:'ذكرى ولادة أمير المؤمنين الإمام علي',sub:'مبارك عليكم ميلاد يعسوب الدين',emoji:'✨'},
+  '25-7':{type:'mourning',title:'ذكرى استشهاد الإمام موسى الكاظم',sub:'السلام على المعذّب في قعر السجون',emoji:'🖤'},
+  '27-7':{type:'joy',title:'ذكرى المبعث النبوي الشريف',sub:'مبارك عليكم ذكرى بعثة النبي محمد ﷺ',emoji:'✨'},
+  '3-8':{type:'joy',title:'ذكرى ولادة الإمام الحسين',sub:'مبارك عليكم ميلاد سيد الشهداء',emoji:'🌹'},
+  '4-8':{type:'joy',title:'ذكرى ولادة أبي الفضل العباس',sub:'مبارك عليكم ميلاد قمر بني هاشم',emoji:'🌹'},
+  '5-8':{type:'joy',title:'ذكرى ولادة الإمام زين العابدين',sub:'مبارك عليكم ميلاد الإمام السجاد',emoji:'🌹'},
+  '11-8':{type:'joy',title:'ذكرى ولادة علي الأكبر',sub:'مبارك عليكم ميلاد شبيه رسول الله',emoji:'🌹'},
+  '15-8':{type:'joy',title:'ذكرى ولادة الإمام المهدي',sub:'عجّل الله تعالى فرجه الشريف',emoji:'🌙'},
+  '15-9':{type:'joy',title:'ذكرى ولادة الإمام الحسن المجتبى',sub:'مبارك عليكم ميلاد كريم أهل البيت',emoji:'🌙'},
+  '19-9':{type:'mourning',title:'ذكرى جرح أمير المؤمنين الإمام علي',sub:'عظم الله أجورنا وأجوركم',emoji:'🖤'},
+  '21-9':{type:'mourning',title:'ذكرى استشهاد أمير المؤمنين الإمام علي',sub:'السلام على يعسوب الدين وقائد الغر المحجلين',emoji:'🏴'},
+  '1-10':{type:'joy',title:'عيد الفطر المبارك',sub:'كل عام وأنتم بخير — تقبل الله طاعاتكم',emoji:'🌙'},
+  '1-3':{type:'joy',title:'ذكرى ولادة الرسول الأعظم محمد ﷺ',sub:'اللهم صل على محمد وآل محمد',emoji:'✨'},
+  '17-3':{type:'joy',title:'ذكرى ولادة الرسول الأعظم والإمام جعفر الصادق',sub:'مبارك عليكم المولد النبوي الشريف',emoji:'✨'},
+  '1-11':{type:'joy',title:'ذكرى ولادة السيدة فاطمة المعصومة',sub:'مبارك عليكم هذه الذكرى المباركة',emoji:'🌸'},
+  '11-11':{type:'joy',title:'ذكرى ولادة الإمام علي بن موسى الرضا',sub:'مبارك عليكم ميلاد شمس الشموس',emoji:'🌹'},
+  '10-12':{type:'joy',title:'عيد الأضحى المبارك',sub:'أضحى مبارك — تقبل الله أعمالكم',emoji:'🕋'},
+  '18-12':{type:'joy',title:'عيد الغدير الأغر',sub:'من كنت مولاه فهذا علي مولاه — كل عام وأنتم بخير',emoji:'✨'},
+  '24-12':{type:'joy',title:'ذكرى يوم المباهلة',sub:'السلام على أهل بيت النبوة',emoji:'🌿'}
+ };
+ function hijriToday(){
+  try{
+   var f=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'numeric',year:'numeric'});
+   var p=f.formatToParts(new Date()),o={};
+   p.forEach(function(x){if(x.type==='day'||x.type==='month'||x.type==='year')o[x.type]=Number(x.value);});
+   if(o.day&&o.month)return o;
+  }catch(e){}
+  return null;
+ }
+ function playSound(kind){
+  try{
+   var C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+   var c=new C();if(c.state==='suspended')c.resume();
+   var now=c.currentTime,notes=kind==='joy'?[523.25,659.25,783.99,1046.5]:[392,349.23,329.63];
+   notes.forEach(function(h,i){
+    var o=c.createOscillator(),g=c.createGain();
+    o.type=kind==='joy'?'sine':'triangle';o.frequency.value=h;
+    g.gain.setValueAtTime(.0001,now+i*.19);
+    g.gain.exponentialRampToValueAtTime(kind==='joy'?.075:.035,now+i*.19+.035);
+    g.gain.exponentialRampToValueAtTime(.0001,now+i*.19+.42);
+    o.connect(g);g.connect(c.destination);o.start(now+i*.19);o.stop(now+i*.19+.45);
+   });
+   setTimeout(function(){try{c.close();}catch(e){}},1800);
+  }catch(e){}
+ }
+ function show(item,key){
+  if(document.getElementById('atlasOccasionOverlay'))return;
+  var old=document.getElementById('atlasOccasionStyle');if(!old){
+   var st=document.createElement('style');st.id='atlasOccasionStyle';
+   st.textContent='#atlasOccasionOverlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:18px;background:rgba(8,14,22,.78);backdrop-filter:blur(7px);direction:rtl}#atlasOccasionOverlay .ao-card{position:relative;width:min(440px,100%);overflow:hidden;text-align:center;border:1px solid rgba(255,255,255,.22);border-radius:22px;padding:30px 22px 22px;color:#fff;box-shadow:0 24px 80px #0008;background:linear-gradient(145deg,#172c3b,#263c4a)}#atlasOccasionOverlay.mourning .ao-card{background:linear-gradient(145deg,#101214,#292929);border-color:#555}#atlasOccasionOverlay .ao-mark{font-size:48px;margin:0 0 12px}#atlasOccasionOverlay h2{font-size:23px;line-height:1.6;margin:8px 0 10px;color:#f4d58d}#atlasOccasionOverlay.mourning h2{color:#eee}#atlasOccasionOverlay p{font-size:15px;line-height:1.9;color:#e5e9ed;margin:0 0 22px}#atlasOccasionOverlay .ao-tag{font-size:11px;letter-spacing:.5px;color:#d5bd8d;border:1px solid #b69b68;border-radius:30px;padding:6px 14px;display:inline-block}#atlasOccasionOverlay .ao-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}#atlasOccasionOverlay button{border:0;border-radius:10px;padding:11px 18px;font:inherit;font-size:13px;cursor:pointer}#atlasOccasionOverlay .ao-close{background:#e9edf0;color:#182530}#atlasOccasionOverlay .ao-sound{background:#b99453;color:#171717}#atlasOccasionOverlay .ao-stars{position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:23px 23px}';
+   document.head.appendChild(st);
+  }
+  var root=document.createElement('div');root.id='atlasOccasionOverlay';root.className=item.type==='mourning'?'mourning':'joy';
+  root.innerHTML='<div class="ao-card"><div class="ao-stars"></div><div class="ao-tag">'+(item.type==='joy'?'مناسبة مباركة':'ذكرى ومناسبة عزاء')+'</div><div class="ao-mark">'+item.emoji+'</div><h2></h2><p></p><div class="ao-actions"><button type="button" class="ao-sound">♪ تشغيل الصوت</button><button type="button" class="ao-close">متابعة إلى النظام</button></div></div>';
+  root.querySelector('h2').textContent=item.title;root.querySelector('p').textContent=item.sub;
+  root.querySelector('.ao-sound').addEventListener('click',function(){playSound(item.type);});
+  root.querySelector('.ao-close').addEventListener('click',function(){root.remove();});
+  root.addEventListener('click',function(e){if(e.target===root)root.remove();});
+  document.body.appendChild(root);
+  try{localStorage.setItem('atlas-occasion-shown-'+key,new Date().toISOString().slice(0,10));}catch(e){}
+  playSound(item.type);
+ }
+ function check(){
+  var app=document.getElementById('mainApp');
+  if(!app||app.classList.contains('hidden')||!document.body.contains(app))return;
+  var h=hijriToday();if(!h)return;
+  var item=occasions[h.day+'-'+h.month];if(!item)return;
+  var key=(window.ATLAS_BRANCH_ID||'main')+'-'+h.year+'-'+h.month+'-'+h.day;
+  try{if(localStorage.getItem('atlas-occasion-shown-'+key))return;}catch(e){}
+  show(item,key);
+ }
+ function start(){
+  var app=document.getElementById('mainApp');if(!app)return;
+  check();
+  var ob=new MutationObserver(function(){check();});
+  ob.observe(app,{attributes:true,attributeFilter:['class','style']});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();
+</script>
