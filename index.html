@@ -9001,6 +9001,102 @@ body{zoom:.92;font-family:Tahoma,Arial,sans-serif;color:#111;margin:0;padding:0;
 }
 </style>
 
+
+<style id="atlas-safe-occasions-v1">
+#atlasOccasionToast{position:fixed;z-index:2147483000;top:14px;left:50%;transform:translate(-50%,-18px);width:min(440px,calc(100vw - 24px));padding:15px 17px 13px;border:1px solid rgba(193,157,91,.55);border-radius:16px;background:linear-gradient(135deg,#fffdf7,#f4f0e6);color:#243342;box-shadow:0 12px 36px rgba(12,25,35,.2);font-family:inherit;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease}
+#atlasOccasionToast.atlas-show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#atlasOccasionToast.atlas-sad{background:linear-gradient(135deg,#252a31,#111820);border-color:#69717a;color:#f0e8df}
+#atlasOccasionToast .atlas-occ-title{font-size:17px;font-weight:900;margin:0 30px 5px}
+#atlasOccasionToast .atlas-occ-sub{font-size:12px;line-height:1.7;opacity:.88}
+#atlasOccasionToast .atlas-occ-mark{font-size:23px;margin-bottom:3px}
+#atlasOccasionToast .atlas-occ-close{position:absolute;top:7px;left:9px;border:0;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer;padding:5px 8px}
+@media(prefers-reduced-motion:reduce){#atlasOccasionToast{transition:none}}
+</style>
+<script id="atlas-safe-occasions-v1">
+(function(){
+ 'use strict';
+ try{
+  if(window.__atlasSafeOccasionsV1)return;
+  window.__atlasSafeOccasionsV1=true;
+  var hijri=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'numeric'});
+  var events=[
+   [1,1,'رأس السنة الهجرية','عام هجري جديد، نسأل الله أن يجعله عام خير وبركة.','joy'],
+   [1,2,'ذكرى ورود الإمام الحسين إلى كربلاء','السلام على الحسين وعلى علي بن الحسين وعلى أولاد الحسين وأصحاب الحسين.','sad'],
+   [1,7,'ذكرى استشهاد الإمام محمد الباقر','عظّم الله أجوركم بذكرى شهادة الإمام محمد الباقر عليه السلام.','sad'],
+   [1,9,'يوم تاسوعاء','عظّم الله أجوركم بذكرى تاسوعاء الحسين عليه السلام.','sad'],
+   [1,10,'عاشوراء','السلام على الحسين، وعلى الأرواح التي حلّت بفنائه.','sad'],
+   [1,11,'ذكرى استشهاد أبي الفضل العباس','عظّم الله أجوركم بذكرى استشهاد قمر بني هاشم أبي الفضل العباس عليه السلام.','sad'],
+   [1,25,'ذكرى استشهاد الإمام زين العابدين','عظّم الله أجوركم بذكرى استشهاد الإمام السجاد عليه السلام.','sad'],
+   [2,7,'ذكرى استشهاد الإمام الحسن المجتبى','عظّم الله أجوركم بذكرى شهادة الإمام الحسن المجتبى عليه السلام.','sad'],
+   [2,20,'زيارة الأربعين','السلام على الحسين وعلى علي بن الحسين وعلى أصحاب الحسين.','sad'],
+   [2,28,'ذكرى استشهاد الرسول محمد','عظّم الله أجوركم بذكرى رحيل الرسول الأعظم محمد صلى الله عليه وآله.','sad'],
+   [3,8,'ذكرى استشهاد الإمام الحسن العسكري','عظّم الله أجوركم بذكرى شهادة الإمام الحسن العسكري عليه السلام.','sad'],
+   [3,17,'ولادة الرسول محمد والإمام جعفر الصادق','مبارك عليكم ذكرى ولادة النبي محمد والإمام جعفر الصادق صلى الله عليهما وآلهما.','joy'],
+   [4,8,'ولادة الإمام الحسن العسكري','مبارك عليكم ميلاد الإمام الحسن العسكري عليه السلام.','joy'],
+   [5,5,'ولادة السيدة زينب','مبارك عليكم ميلاد السيدة زينب الكبرى عليها السلام.','joy'],
+   [6,3,'ذكرى استشهاد السيدة فاطمة الزهراء','عظّم الله أجوركم بذكرى شهادة السيدة فاطمة الزهراء عليها السلام.','sad'],
+   [6,13,'ذكرى شهادة السيدة فاطمة الزهراء','عظّم الله أجوركم بذكرى شهادة الزهراء عليها السلام.','sad'],
+   [6,20,'ولادة السيدة فاطمة الزهراء','مبارك عليكم ميلاد سيدة نساء العالمين فاطمة الزهراء عليها السلام.','joy'],
+   [7,1,'ذكرى ولادة الإمام محمد الباقر','مبارك عليكم ميلاد الإمام محمد الباقر عليه السلام.','joy'],
+   [7,3,'ذكرى استشهاد الإمام علي الهادي','عظّم الله أجوركم بذكرى شهادة الإمام علي الهادي عليه السلام.','sad'],
+   [7,10,'ولادة الإمام محمد الجواد','مبارك عليكم ميلاد الإمام محمد الجواد عليه السلام.','joy'],
+   [7,13,'ولادة الإمام علي','مبارك عليكم ذكرى ولادة أمير المؤمنين الإمام علي عليه السلام.','joy'],
+   [7,15,'ذكرى وفاة السيدة زينب','عظّم الله أجوركم بذكرى رحيل السيدة زينب عليها السلام.','sad'],
+   [7,25,'ذكرى استشهاد الإمام موسى الكاظم','عظّم الله أجوركم بذكرى استشهاد الإمام موسى بن جعفر الكاظم عليه السلام.','sad'],
+   [7,27,'ذكرى المبعث النبوي الشريف','مبارك عليكم ذكرى المبعث النبوي الشريف.','joy'],
+   [8,3,'ولادة الإمام الحسين','مبارك عليكم ميلاد سيد الشهداء الإمام الحسين عليه السلام.','joy'],
+   [8,4,'ولادة أبي الفضل العباس','مبارك عليكم ميلاد أبي الفضل العباس عليه السلام.','joy'],
+   [8,5,'ولادة الإمام زين العابدين','مبارك عليكم ميلاد الإمام علي بن الحسين السجاد عليه السلام.','joy'],
+   [8,11,'ولادة علي الأكبر','مبارك عليكم ميلاد علي الأكبر عليه السلام.','joy'],
+   [8,15,'ولادة الإمام المهدي','مبارك عليكم ذكرى ولادة الإمام المهدي عجل الله فرجه الشريف.','joy'],
+   [9,10,'ذكرى وفاة السيدة خديجة','عظّم الله أجوركم بذكرى رحيل السيدة خديجة الكبرى عليها السلام.','sad'],
+   [9,19,'ضربة الإمام علي','عظّم الله أجوركم بذكرى جرح أمير المؤمنين الإمام علي عليه السلام.','sad'],
+   [9,21,'ذكرى استشهاد الإمام علي','عظّم الله أجوركم بذكرى استشهاد أمير المؤمنين الإمام علي عليه السلام.','sad'],
+   [10,1,'عيد الفطر المبارك','تقبّل الله طاعاتكم، وكل عام وأنتم بخير.','joy'],
+   [10,25,'ذكرى استشهاد الإمام جعفر الصادق','عظّم الله أجوركم بذكرى شهادة الإمام جعفر الصادق عليه السلام.','sad'],
+   [11,11,'ولادة الإمام علي الرضا','مبارك عليكم ميلاد الإمام علي بن موسى الرضا عليه السلام.','joy'],
+   [11,29,'ذكرى استشهاد الإمام محمد الجواد','عظّم الله أجوركم بذكرى شهادة الإمام محمد الجواد عليه السلام.','sad'],
+   [12,7,'ذكرى استشهاد الإمام محمد الباقر','عظّم الله أجوركم بذكرى شهادة الإمام محمد الباقر عليه السلام.','sad'],
+   [12,9,'يوم عرفة','نسأل الله لكم القبول واستجابة الدعاء في يوم عرفة.','joy'],
+   [12,10,'عيد الأضحى المبارك','أضحى مبارك، أعاده الله عليكم بالخير واليُمن والبركات.','joy'],
+   [12,15,'ولادة الإمام علي الهادي','مبارك عليكم ميلاد الإمام علي الهادي عليه السلام.','joy'],
+   [12,18,'عيد الغدير الأغر','مبارك عليكم عيد الله الأكبر، عيد الغدير الأغر.','joy'],
+   [12,24,'ذكرى المباهلة','السلام على أهل بيت النبوة وموضع الرسالة.','joy'],
+   [12,25,'ذكرى نزول سورة هل أتى','السلام على أهل بيت النبي الأطهار.','joy']
+  ];
+  var shown=false, observer=null, timer=null;
+  function getHijri(){var p=hijri.formatToParts(new Date()),d=0,m=0;p.forEach(function(x){if(x.type==='day')d=Number(x.value);if(x.type==='month')m=Number(x.value)});return {day:d,month:m};}
+  function activeApp(){var app=document.getElementById('mainApp'),login=document.getElementById('loginScreen');if(!app)return false;var a=getComputedStyle(app),l=login?getComputedStyle(login):null;return !app.classList.contains('hidden')&&a.display!=='none'&&a.visibility!=='hidden'&&(!login||login.classList.contains('hidden')||!l||l.display==='none'||l.visibility==='hidden');}
+  function show(event){
+   if(shown)return;shown=true;
+   var box=document.createElement('section');box.id='atlasOccasionToast';box.className=event[4]==='sad'?'atlas-sad':'';
+   box.setAttribute('role','status');box.setAttribute('aria-live','polite');
+   var mark=document.createElement('div');mark.className='atlas-occ-mark';mark.textContent=event[4]==='sad'?'🕯️':'✨';
+   var title=document.createElement('div');title.className='atlas-occ-title';title.textContent=event[2];
+   var sub=document.createElement('div');sub.className='atlas-occ-sub';sub.textContent=event[3];
+   var close=document.createElement('button');close.className='atlas-occ-close';close.type='button';close.setAttribute('aria-label','إغلاق');close.textContent='×';
+   close.addEventListener('click',function(){box.remove();});
+   box.append(mark,title,sub,close);document.body.appendChild(box);
+   requestAnimationFrame(function(){box.classList.add('atlas-show');});
+   timer=setTimeout(function(){if(box.isConnected){box.classList.remove('atlas-show');setTimeout(function(){if(box.isConnected)box.remove();},300);}},9000);
+  }
+  function check(){
+   if(shown||!activeApp())return;
+   var now=new Date(), event=null;
+   if(now.getMonth()===0&&now.getDate()===1)event=[0,0,'عام ميلادي جديد','كل عام وأنتم بخير، نتمنى لكم عاماً مليئاً بالنجاح والإنجاز.','joy'];
+   else{var h=getHijri();event=events.find(function(e){return e[0]===h.month&&e[1]===h.day;})||null;}
+   if(event)show(event);
+  }
+  function start(){
+   check();
+   if(shown)return;
+   if(window.MutationObserver){observer=new MutationObserver(check);observer.observe(document.body,{subtree:true,attributes:true,attributeFilter:['class','style','hidden']});}
+   var attempts=0;var poll=setInterval(function(){check();if(shown||++attempts>90){clearInterval(poll);if(observer)observer.disconnect();}},1000);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ }catch(err){try{console.warn('ATLAS occasion display skipped safely',err);}catch(_){}}
+})();
+</script>
 </body></html>`);
 w.document.close();
 }
