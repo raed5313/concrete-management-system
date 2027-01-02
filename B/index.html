@@ -3000,22 +3000,14 @@ if (ATLAS_BRANCH_ID === 'B') {
   document.title = 'أطلس للكونكريت | ATLAS B - الفرع الثاني';
   const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if (appTitle) appTitle.content = 'ATLAS B';
-  document.documentElement.dataset.atlasBranch = 'B';
-  const branchMarker = document.createElement('div');
-  branchMarker.id = 'atlasBranchMarker';
-  branchMarker.textContent = 'ATLAS B · الفرع الثاني';
-  branchMarker.setAttribute('aria-label', 'أنت داخل نظام الفرع B');
-  const addBranchMarker = () => { if (document.body && !document.getElementById('atlasBranchMarker')) document.body.appendChild(branchMarker); };
-  addBranchMarker();
-  if (!document.body) document.addEventListener('DOMContentLoaded', addBranchMarker, {once:true});
 }
 let currentRole = '';
 let currentUserName = '';
 let currentUserId = '';
 const atlasLastPageKey = () => 'atlas-last-page-' + ATLAS_BRANCH_ID + '-' + (currentUserId || 'guest');
 
-const SUPABASE_URL = 'https://lnccpommcksrilekelvk.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_5nooVdw5hjgd97KuGVYEOw_SDcM2pAp';
+const SUPABASE_URL = 'https://nwhmcbwjjpusvxyyquaz.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_N_nx0pUqoOFCGsrsPjK4Uw_6LgY9ZjL';
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
