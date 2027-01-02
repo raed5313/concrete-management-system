@@ -8317,6 +8317,11 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
 #atlas-occasion-overlay.mourning .atlas-occ-card{border-color:rgba(170,180,190,.35);background:linear-gradient(145deg,#20262d,#101419)}
 #atlas-occasion-overlay.mourning h2{color:#d8dde3}
 #atlas-occasion-overlay.mourning button{background:#aeb7c1;color:#171b20}
+#atlas-occasion-overlay .atlas-occ-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+#atlas-occasion-overlay .atlas-occ-actions button{min-width:132px}
+#atlas-occasion-overlay .atlas-occ-actions .atlas-occ-mute{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;padding:11px 16px;font-size:12px}
+#atlas-occasion-overlay.mourning .atlas-occ-actions .atlas-occ-mute{background:rgba(255,255,255,.08);color:#e2e6eb;border-color:rgba(255,255,255,.22)}
+
 @media(prefers-reduced-motion:no-preference){#atlas-occasion-overlay .atlas-occ-card{animation:atlasOccIn .7s ease-out}@keyframes atlasOccIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}}
 </style>
 <script id="atlas-annual-occasions">
@@ -8346,6 +8351,19 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
   {m:3,d:17,t:'ولادة الرسول الأكرم والإمام الصادق عليهما السلام',kind:'joy',msg:'اللهم صلّ على محمد وآل محمد.'}
  ];
  function hijri(){try{const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(new Date());return {d:+p.find(x=>x.type==='day').value,m:+p.find(x=>x.type==='month').value}}catch(e){return null}}
+ function playOccasionSound(kind){
+  try{
+   if(localStorage.getItem('atlasOccasionSoundMuted')==='1')return false;
+   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+   const ctx=window.__atlasOccasionAudioContext||(window.__atlasOccasionAudioContext=new AC());
+   const start=()=>{const t=ctx.currentTime+0.04;
+    const notes=kind==='mourning'?[{f:220,d:0.65},{f:196,d:0.75},{f:174.6,d:0.9}]:[{f:523.25,d:0.28},{f:659.25,d:0.28},{f:783.99,d:0.34},{f:1046.5,d:0.62}];
+    notes.forEach((n,i)=>{const at=t+notes.slice(0,i).reduce((v,x)=>v+x.d*0.78,0);const osc=ctx.createOscillator(),gain=ctx.createGain();osc.type=kind==='mourning'?'sine':'triangle';osc.frequency.setValueAtTime(n.f,at);gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(kind==='mourning'?0.055:0.075,at+0.035);gain.gain.exponentialRampToValueAtTime(0.0001,at+n.d);osc.connect(gain);gain.connect(ctx.destination);osc.start(at);osc.stop(at+n.d+0.04);});
+   };
+   if(ctx.state==='running'){start();return true;}
+   ctx.resume().then(start).catch(()=>{});return false;
+  }catch(e){return false;}
+ }
  function show(){
   const now=new Date(),h=hijri();let ev=null;
   if(now.getMonth()===0&&now.getDate()===1)ev={t:'عام ميلادي جديد',kind:'joy',msg:'عام جديد مليء بالخير والنجاح والإنجازات، تتمنى لكم أسرة أطلس عاماً مباركاً.'};
@@ -8354,9 +8372,12 @@ font-size:0!important;line-height:1!important;overflow:visible!important}
   const key='atlas-occ-'+now.toISOString().slice(0,10)+'-'+ev.t;
   try{if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1')}catch(e){}
   const root=document.createElement('div');root.id='atlas-occasion-overlay';if(ev.kind==='mourning')root.classList.add('mourning');
-  root.innerHTML='<div class="atlas-occ-card"><div class="atlas-occ-mark">'+(ev.kind==='mourning'?'🕯️':'✨')+'</div><h2></h2><p></p><button type="button">دخول النظام</button></div>';
+  root.innerHTML='<div class="atlas-occ-card"><div class="atlas-occ-mark">'+(ev.kind==='mourning'?'🕯️':'✨')+'</div><h2></h2><p></p><div class="atlas-occ-actions"><button type="button" class="atlas-occ-enter">دخول النظام</button><button type="button" class="atlas-occ-mute"></button></div></div>';
   root.querySelector('h2').textContent=ev.t;root.querySelector('p').textContent=ev.msg;
-  root.querySelector('button').addEventListener('click',()=>root.remove());document.body.appendChild(root);
+  const mute=root.querySelector('.atlas-occ-mute'),refreshMute=()=>{mute.textContent=localStorage.getItem('atlasOccasionSoundMuted')==='1'?'🔇 تشغيل الصوت':'🔊 كتم الصوت';};
+  refreshMute();mute.addEventListener('click',()=>{const next=localStorage.getItem('atlasOccasionSoundMuted')!=='1';localStorage.setItem('atlasOccasionSoundMuted',next?'1':'0');refreshMute();if(!next)playOccasionSound(ev.kind);});
+  root.querySelector('.atlas-occ-enter').addEventListener('click',()=>{playOccasionSound(ev.kind);root.remove();});document.body.appendChild(root);
+  playOccasionSound(ev.kind);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',show,{once:true});else show();
 })();
